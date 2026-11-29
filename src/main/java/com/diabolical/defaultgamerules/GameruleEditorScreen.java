@@ -86,7 +86,7 @@ public final class GameruleEditorScreen extends Screen {
     private void rebuildMods() {
         mods.clear();
         java.util.TreeSet<String> uniqueMods = new java.util.TreeSet<>();
-        for (String id : gamerules.keySet()) uniqueMods.add(namespace(id));
+        for (String id : gamerules.keySet()) { String mod = namespace(id); if (!mod.equals(DiabolicalDefaultGamerules.MOD_ID)) uniqueMods.add(mod); }
         mods.addAll(uniqueMods);
     }
 
@@ -131,8 +131,9 @@ public final class GameruleEditorScreen extends Screen {
     private int configLabelWidth() { return Math.max(80, configControlX() - configLabelX() - 12); }
 
     private int sidebarX() { return 12; }
-    private int sidebarWidth() { return Math.min(SIDEBAR_WIDTH, Math.max(64, (width - 48) / 4)); }
-    private int listLeft() { return sidebarX() + sidebarWidth() + 12; }
+    private boolean showModSidebar() { return !gamerules.isEmpty() && mods.size() > 1; }
+    private int sidebarWidth() { return showModSidebar() ? Math.min(SIDEBAR_WIDTH, Math.max(64, (width - 48) / 4)) : 0; }
+    private int listLeft() { return showModSidebar() ? sidebarX() + sidebarWidth() + 12 : 12; }
     private int listRight() { return width - 12; }
     private int listWidth() { return Math.max(80, listRight() - listLeft()); }
     private int controlWidth() { return Math.min(80, Math.max(52, listWidth() / 3)); }
@@ -219,7 +220,7 @@ public final class GameruleEditorScreen extends Screen {
             }));
         }
 
-        int modCount = Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll()));
+        int modCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < modCount; i++) {
             String mod = mods.get(modScrollOffset + i);
             int y = LIST_TOP + i * ROW_HEIGHT + 3;
@@ -308,8 +309,7 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 179, 0xFFFFFF);
         graphics.drawString(font, fitText("Editor buttons visible", configLabelWidth()), configLabelX(), 154, 0xFFFFFF);
         graphics.drawCenteredString(font, "Gamerules", center, 198, 0xFFFF55);
-        graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
-        graphics.drawString(font, "Saved overrides: " + gamerules.size(), listLeft(), LIST_TOP - 15, 0xFFFFFF);
+        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
 
         List<String> rows = displayRows();
         graphics.enableScissor(listLeft(), LIST_TOP - 2, listRight(), listBottom());
