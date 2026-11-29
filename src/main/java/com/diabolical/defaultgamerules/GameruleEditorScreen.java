@@ -68,6 +68,7 @@ public final class GameruleEditorScreen extends Screen {
                 default -> { if (key.startsWith("rule:")) gamerules.put(key.substring(5), value); }
             }
         }
+        GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible);
     }
 
     private String snapshot() {
