@@ -1,6 +1,5 @@
 package com.diabolical.defaultgamerules;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -86,19 +85,24 @@ public class DiabolicalDefaultGamerules {
                                     );
                                     return count;
                                 }))
-                        .then(Commands.literal("test_prompt")
-                                .then(Commands.argument("real_prompt", BoolArgumentType.bool())
-                                        .executes(context -> {
-                                            boolean realPrompt = BoolArgumentType.getBool(context, "real_prompt");
-                                            NetworkHandler.openPrompt(context.getSource().getPlayerOrException(), realPrompt, true);
-                                            context.getSource().sendSuccess(
-                                                    () -> Component.literal(realPrompt
-                                                            ? "Opened a real sync prompt."
-                                                            : "Opened a debug prompt. Responses won't change anything."),
-                                                    false
-                                            );
-                                            return 1;
-                                        })))
+                        .then(Commands.literal("open_sync_prompt")
+                                .executes(context -> {
+                                    NetworkHandler.openPrompt(context.getSource().getPlayerOrException(), true, true);
+                                    context.getSource().sendSuccess(
+                                            () -> Component.literal("Opened the real sync prompt."),
+                                            false
+                                    );
+                                    return 1;
+                                }))
+                        .then(Commands.literal("open_debug_prompt")
+                                .executes(context -> {
+                                    NetworkHandler.openPrompt(context.getSource().getPlayerOrException(), false, true);
+                                    context.getSource().sendSuccess(
+                                            () -> Component.literal("Opened the debug prompt. Responses won't change anything."),
+                                            false
+                                    );
+                                    return 1;
+                                }))
         );
     }
 
@@ -116,7 +120,10 @@ public class DiabolicalDefaultGamerules {
                 "commands.diabolical_default_gamerules.help.sync_gamerules"
         ).withStyle(ChatFormatting.GREEN), false);
         source.sendSuccess(() -> Component.translatable(
-                "commands.diabolical_default_gamerules.help.test_prompt"
+                "commands.diabolical_default_gamerules.help.open_sync_prompt"
+        ).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.open_debug_prompt"
         ).withStyle(ChatFormatting.GREEN), false);
         source.sendSuccess(() -> Component.translatable(
                 "commands.diabolical_default_gamerules.help.help"
