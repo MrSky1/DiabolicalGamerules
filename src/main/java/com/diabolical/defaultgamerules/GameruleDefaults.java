@@ -288,13 +288,13 @@ public final class GameruleDefaults {
         output.append("# Ask before applying configured gamerules to existing worlds.\n");
         output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\n");
         output.append("# If enabled, the Editor button outline scrolls through colors of the rainbow while being hovered on.\n");
-        output.append("rainbowOutlineOnHover = ").append(rainbowOutlineOnHover).append("\\n");
+        output.append("rainbowOutlineOnHover = ").append(rainbowOutlineOnHover).append("\n");
         output.append("# If enabled, the Editor button text will shrink and grow in a sine wave while being hovered on.\n");
-        output.append("editorButtonTextGrowsAndShrinks = ").append(editorButtonTextGrowsAndShrinks).append("\\n");
+        output.append("editorButtonTextGrowsAndShrinks = ").append(editorButtonTextGrowsAndShrinks).append("\n");
         output.append("# Automatically save editor changes after the configured interval.\n");
-        output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\\n");
+        output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n");
         output.append("# Autosave interval in seconds (1-300).\n");
-        output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\\n");
+        output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n");
         output.append("\n");
         output.append("# Any gamerules changed will be saved here\n");
         output.append("# Gamerules are grouped by what mod they come from\n");
