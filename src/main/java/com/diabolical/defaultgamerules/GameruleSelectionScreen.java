@@ -18,7 +18,7 @@ public final class GameruleSelectionScreen extends Screen {
     private final List<String> available = new ArrayList<>();
     private final List<String> mods = new ArrayList<>();
     private int scrollOffset, modScrollOffset;
-    private static final int TOP = 62, ROW = 24;
+    private static final int TOP = 62, ROW = 26;
 
     public GameruleSelectionScreen(GameruleEditorScreen parent, Map<String, String> existing) {
         super(Component.literal("Add Gamerule"));
@@ -64,9 +64,23 @@ public final class GameruleSelectionScreen extends Screen {
         return rows;
     }
 
-    private int visibleRows() { return Math.max(1, (height - TOP - 48) / ROW); }
+    private int sidebarX() { return 12; }
+    private int sidebarWidth() { return Math.min(112, Math.max(64, (width - 48) / 4)); }
+    private int listLeft() { return sidebarX() + sidebarWidth() + 12; }
+    private int listRight() { return width - 12; }
+    private int listWidth() { return Math.max(80, listRight() - listLeft()); }
+    private int listBottom() { return height - 42; }
+    private int visibleRows() { return Math.max(1, (listBottom() - TOP) / ROW); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
+
+    private String fitText(String value, int maxWidth) {
+        if (font.width(value) <= maxWidth) return value;
+        String ellipsis = "...";
+        int end = value.length();
+        while (end > 0 && font.width(value.substring(0, end) + ellipsis) > maxWidth) end--;
+        return end == 0 ? "" : value.substring(0, end) + ellipsis;
+    }
 
     @Override protected void init() {
         // A mod jump near the end can exceed the maximum scroll position.
@@ -79,16 +93,16 @@ public final class GameruleSelectionScreen extends Screen {
             String item = rows.get(scrollOffset + i);
             if (item.startsWith("#")) continue;
             String id = item.substring(0, item.indexOf('='));
-            addRenderableWidget(Button.builder(Component.literal(path(item)), b -> {
+            addRenderableWidget(Button.builder(Component.literal(fitText(path(item), listWidth() - 20)), b -> {
                 parent.addGamerule(id, item.substring(item.indexOf('=') + 1));
                 minecraft.setScreen(parent);
-            }).bounds(center - 170, TOP + i * ROW, 300, 20).build());
+            }).bounds(listLeft(), TOP + i * ROW + 3, listWidth(), 20).build());
         }
         int sideCount = Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll()));
         for (int i = 0; i < sideCount; i++) {
             String mod = mods.get(modScrollOffset + i);
-            addRenderableWidget(Button.builder(Component.literal(mod), b -> jumpToMod(mod))
-                    .bounds(center - 300, TOP + i * ROW, 112, 20).build());
+            addRenderableWidget(Button.builder(Component.literal(fitText(mod, sidebarWidth() - 12)), b -> jumpToMod(mod))
+                    .bounds(sidebarX(), TOP + i * ROW + 3, sidebarWidth(), 20).build());
         }
         addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.setScreen(parent))
                 .bounds(center - 45, height - 30, 90, 20).build());
@@ -106,8 +120,8 @@ public final class GameruleSelectionScreen extends Screen {
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int center = width / 2;
         if (mouseY >= TOP && mouseY < height - 36) {
-            if (mouseX >= center - 310 && mouseX < center - 180) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, maxModScroll());
-            else if (mouseX >= center - 180 && mouseX < center + 140) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, maxScroll());
+            if (mouseX >= sidebarX() && mouseX < listLeft()) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, maxModScroll());
+            else if (mouseX >= listLeft() && mouseX < listRight()) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, maxScroll());
             else return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
             rebuildWidgets();
             return true;
@@ -121,18 +135,18 @@ public final class GameruleSelectionScreen extends Screen {
         int center = width / 2;
         graphics.drawCenteredString(font, title, center, 20, 0xFFFFFF);
         graphics.drawCenteredString(font, "Select a gamerule to add", center, 38, 0xAAAAAA);
-        graphics.drawString(font, "Mods", center - 300, TOP - 15, 0xFFFF55);
-        graphics.drawString(font, "Available gamerules", center - 170, TOP - 15, 0xFFFFFF);
+        graphics.drawString(font, "Mods", sidebarX(), TOP - 15, 0xFFFF55);
+        graphics.drawString(font, "Available gamerules", listLeft(), TOP - 15, 0xFFFFFF);
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
         int count = Math.min(visibleRows(), rows.size() - rowStart);
-        graphics.enableScissor(center - 175, TOP - 2, center + 135, height - 34);
+        graphics.enableScissor(listLeft(), TOP - 2, listRight(), listBottom());
         for (int i = 0; i < count; i++) {
             String item = rows.get(rowStart + i);
             if (item.startsWith("#")) {
                 int y = TOP + i * ROW;
-                graphics.fill(center - 170, y, center + 130, y + 20, 0x884A4A4A);
-                graphics.drawString(font, item.substring(1), center - 164, y + 6, 0xFFFFFF55);
+                graphics.fill(listLeft(), y + 1, listRight(), y + ROW - 2, 0x884A4A4A);
+                graphics.drawString(font, fitText(item.substring(1), listWidth() - 16), listLeft() + 8, y + 8, 0xFFFFFF55);
             }
         }
         graphics.disableScissor();
