@@ -35,7 +35,10 @@ public final class GameruleSelectionScreen extends Screen {
                 if (!existing.containsKey(id)) available.add(id + "=" + value);
             }
         });
-        available.sort(Comparator.comparing((String v) -> namespace(v)).thenComparing(GameruleSelectionScreen::path));
+        available.sort(Comparator
+                .comparing((String v) -> !namespace(v).equals("minecraft"))
+                .thenComparing(GameruleSelectionScreen::namespace)
+                .thenComparing(GameruleSelectionScreen::path));
         TreeSet<String> groups = new TreeSet<>();
         for (String item : available) groups.add(namespace(item));
         mods.addAll(groups);
@@ -147,7 +150,10 @@ public final class GameruleSelectionScreen extends Screen {
             if (item.startsWith("#")) {
                 int y = TOP + i * ROW;
                 graphics.fill(listLeft(), y + 1, listRight(), y + ROW - 2, 0x884A4A4A);
-                graphics.drawString(font, fitText(item.substring(1), listWidth() - 16), listLeft() + 8, y + 8, 0xFFFFFF55);
+                String heading = fitText(item.substring(1), listWidth() - 16);
+                int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
+                graphics.drawString(font, heading, headingX, y + 8, 0xFFFFD700, true);
+                graphics.fill(headingX, y + 18, headingX + font.width(heading), y + 19, 0xFFFFD700);
             }
         }
         graphics.disableScissor();
