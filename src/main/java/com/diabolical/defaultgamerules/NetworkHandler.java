@@ -57,10 +57,13 @@ public final class NetworkHandler {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record EditorSaveResult(boolean success) implements CustomPacketPayload {
+    public record EditorSaveResult(boolean success, boolean rainbowOutline, boolean animatedText) implements CustomPacketPayload {
         public static final Type<EditorSaveResult> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(DiabolicalDefaultGamerules.MOD_ID, "editor_save_result"));
         public static final StreamCodec<RegistryFriendlyByteBuf, EditorSaveResult> STREAM_CODEC =
-                StreamCodec.composite(ByteBufCodecs.BOOL, EditorSaveResult::success, EditorSaveResult::new);
+                StreamCodec.composite(ByteBufCodecs.BOOL, EditorSaveResult::success,
+                        ByteBufCodecs.BOOL, EditorSaveResult::rainbowOutline,
+                        ByteBufCodecs.BOOL, EditorSaveResult::animatedText,
+                        EditorSaveResult::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -101,10 +104,10 @@ public final class NetworkHandler {
                         try {
                             GameruleDefaults.applyEditorSnapshot(payload.snapshot());
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Editor configuration saved."));
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(true));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
                         } catch (java.io.IOException exception) {
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
                         }
                     }
                 }));
