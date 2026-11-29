@@ -111,7 +111,7 @@ public final class GameruleEditorScreen extends Screen {
     private int listRight() { return width - 12; }
     private int listWidth() { return Math.max(80, listRight() - listLeft()); }
     private int controlWidth() { return Math.min(80, Math.max(52, listWidth() / 3)); }
-    private int controlX() { return listRight() - controlWidth() - 8; }
+    private int controlX() { return listRight() - 28 - controlWidth() - 8; }
     private int labelX() { return listLeft() + 8; }
     private int labelWidth() { return Math.max(24, controlX() - labelX() - 10); }
     private int listBottom() { return height - 80; }
@@ -176,6 +176,14 @@ public final class GameruleEditorScreen extends Screen {
                 input.setResponder(v -> { if (v.matches("-?\\d+")) { gamerules.put(id, v); changed(); } });
                 addRenderableWidget(input);
             }
+            addRenderableWidget(Button.builder(Component.literal("×"), b -> {
+                gamerules.remove(id);
+                rebuildMods();
+                scrollOffset = clamp(scrollOffset, 0, maxScroll());
+                modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
+                changed();
+                rebuildWidgets();
+            }).bounds(listRight() - 24, y, 20, 20).build());
         }
 
         int modCount = Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll()));
