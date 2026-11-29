@@ -24,10 +24,10 @@ public final class GameruleSelectionScreen extends Screen {
         this.existing = existing;
         GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
             @Override public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
-                add(key.getId(), "false");
+                add(key.getId(), new GameRules().getRule(key).serialize());
             }
             @Override public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
-                add(key.getId(), "0");
+                add(key.getId(), new GameRules().getRule(key).serialize());
             }
             private void add(String name, String value) {
                 String id = GameruleDefaults.editorRuleId(name);
