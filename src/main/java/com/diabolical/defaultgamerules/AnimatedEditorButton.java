@@ -6,8 +6,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
 public final class AnimatedEditorButton extends Button {
-    private static final long BOUNCE_DURATION_MS = 320L;
-    private static final long LETTER_STAGGER_MS = 85L;
+    private static final long BOUNCE_DURATION_MS = 160L;
+    private static final long LETTER_STAGGER_MS = 160L;
     private static final float BOUNCE_HEIGHT = 4.0F;
 
     public AnimatedEditorButton(int x, int y, int width, int height, Component message, OnPress onPress) {
