@@ -50,6 +50,13 @@ public final class NetworkHandler {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    public record EditorSaveResult(boolean success) implements CustomPacketPayload {
+        public static final Type<EditorSaveResult> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(DiabolicalDefaultGamerules.MOD_ID, "editor_save_result"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EditorSaveResult> STREAM_CODEC =
+                StreamCodec.composite(ByteBufCodecs.BOOL, EditorSaveResult::success, EditorSaveResult::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void openEditor(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new OpenEditor(GameruleDefaults.editorSnapshot()));
     }
@@ -66,6 +73,8 @@ public final class NetworkHandler {
                         ClientPromptHandler.open(payload.realPrompt(), payload.testPrompt());
                     }
                 }));
+        registrar.playToClient(EditorSaveResult.TYPE, EditorSaveResult.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> ClientEditorHandler.updateSaveResult(payload.success())));
         registrar.playToClient(OpenEditor.TYPE, OpenEditor.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> ClientEditorHandler.openServerEditor(payload.snapshot())));
         registrar.playToServer(SaveEditor.TYPE, SaveEditor.STREAM_CODEC, (payload, context) ->
@@ -74,8 +83,10 @@ public final class NetworkHandler {
                         try {
                             GameruleDefaults.applyEditorSnapshot(payload.snapshot());
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Editor configuration saved."));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(true));
                         } catch (java.io.IOException exception) {
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false));
                         }
                     }
                 }));
