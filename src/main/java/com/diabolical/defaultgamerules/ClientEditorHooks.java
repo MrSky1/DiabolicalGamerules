@@ -85,8 +85,6 @@ public final class ClientEditorHooks {
         return null;
     }
 
-
-
     private static Integer findUtilityRowY(ScreenEvent.Init.Post event) {
         String languageLabel = Component.translatable("options.language").getString();
         String accessibilityLabel = Component.translatable("narrator.button.accessibility").getString();
