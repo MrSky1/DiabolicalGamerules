@@ -102,17 +102,9 @@ public final class GameruleSelectionScreen extends Screen {
         graphics.drawCenteredString(font, "Select a gamerule to add", center, 38, 0xAAAAAA);
         graphics.drawString(font, "Mods", center - 300, TOP - 15, 0xFFFF55);
         graphics.drawString(font, "Available gamerules", center - 170, TOP - 15, 0xFFFFFF);
-        graphics.enableScissor(center - 300, TOP - 2, center - 188, height - 36);
-        for (int i = 0; i < Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())); i++) {
-            graphics.drawString(font, mods.get(modScrollOffset + i), center - 296, TOP + i * ROW + 6, 0xFFCCCCCC);
-        }
-        graphics.disableScissor();
-        graphics.enableScissor(center - 180, TOP - 2, center + 140, height - 36);
-        for (int i = 0; i < Math.min(visibleRows(), available.size() - Math.min(scrollOffset, maxScroll())); i++) {
-            String item = available.get(scrollOffset + i);
-            graphics.drawString(font, item.substring(0, item.indexOf('=')), center - 166, TOP + i * ROW + 6, 0xFFDDDDDD);
-        }
-        graphics.disableScissor();
+        // Mod names and gamerule IDs are rendered by their corresponding buttons.
+        // Drawing them again here caused overlapping duplicate text.
+
     }
     @Override public boolean isPauseScreen() { return false; }
 }
