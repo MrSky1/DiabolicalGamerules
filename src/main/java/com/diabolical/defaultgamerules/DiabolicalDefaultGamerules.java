@@ -46,7 +46,7 @@ public class DiabolicalDefaultGamerules {
                                 .executes(context -> {
                                     int count = GameruleDefaults.saveDefaults(context.getSource().getServer());
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("Saved " + count + " gamerule changes to the config."),
+                                            () -> Component.literal("Saved gamerule defaults to the config."),
                                             true
                                     );
                                     return count;
@@ -61,7 +61,7 @@ public class DiabolicalDefaultGamerules {
                                         return 0;
                                     }
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("Reset the config and removed " + removed + " saved gamerule overrides."),
+                                            () -> Component.literal("Reset the saved gamerules in the config."),
                                             true
                                     );
                                     return 1;
@@ -76,7 +76,7 @@ public class DiabolicalDefaultGamerules {
                                         return 0;
                                     }
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("Applied " + count + " gamerule changes to this world."),
+                                            () -> Component.literal("Applied the configured gamerules to this world."),
                                             true
                                     );
                                     return count;
