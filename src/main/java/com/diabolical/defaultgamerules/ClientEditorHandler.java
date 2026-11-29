@@ -5,6 +5,13 @@ import net.minecraft.client.Minecraft;
 public final class ClientEditorHandler {
     private ClientEditorHandler() {}
 
+    public static void openFromMenu(net.minecraft.client.gui.screens.Screen parent) {
+        if (Minecraft.getInstance().getConnection() != null) {
+            NetworkHandler.requestServerEditor();
+        }
+        Minecraft.getInstance().setScreen(new GameruleEditorScreen(parent));
+    }
+
     public static void updateSaveResult(boolean success) {
         if (Minecraft.getInstance().screen instanceof GameruleEditorScreen screen) {
             screen.setSaveResult(success);
