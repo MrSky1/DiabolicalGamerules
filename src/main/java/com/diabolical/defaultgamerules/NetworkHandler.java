@@ -116,7 +116,6 @@ public final class NetworkHandler {
                         if (player.hasPermissions(2)) {
                             try {
                                 GameruleDefaults.applyEditorSnapshot(payload.snapshot());
-                                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Editor configuration saved."));
                                 PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
                             } catch (java.io.IOException exception) {
                                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
