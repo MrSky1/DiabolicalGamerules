@@ -7,9 +7,9 @@
   "message.diabolical_default_gamerules.sync_success": "Successfully synced gamerules to this world (%s changed).",
   "message.diabolical_default_gamerules.prompt_again": "This prompt will appear again the next time you join. If you don't want to see it, click Don't ask again before pressing No.",
   "commands.diabolical_default_gamerules.help.header": "Diabolical Gamerules commands:",
-  "commands.diabolical_default_gamerules.help.save_defaults": "/diabolical_gamerules save_defaults - Save the current world's changed gamerules as config defaults.",
-  "commands.diabolical_default_gamerules.help.remove_defaults": "/diabolical_gamerules remove_defaults - Remove all saved gamerule defaults from the config.",
-  "commands.diabolical_default_gamerules.help.sync_gamerules": "/diabolical_gamerules sync_gamerules - Apply the configured gamerule defaults to the current world.",
-  "commands.diabolical_default_gamerules.help.test_prompt": "/diabolical_gamerules test_prompt <real_prompt> - Open the old-world prompt for testing (true for real, false for debug).",
-  "commands.diabolical_default_gamerules.help.help": "/diabolical_gamerules help - Show this list of commands."
+  "commands.diabolical_default_gamerules.help.save_defaults": "save_defaults - Save the current world's changed gamerules as config defaults.",
+  "commands.diabolical_default_gamerules.help.remove_defaults": "remove_defaults - Remove all saved gamerule defaults from the config.",
+  "commands.diabolical_default_gamerules.help.sync_gamerules": "sync_gamerules - Apply the configured gamerule defaults to the current world.",
+  "commands.diabolical_default_gamerules.help.test_prompt": "test_prompt - Open the gamerule sync prompt for testing (true for real, false for debug).",
+  "commands.diabolical_default_gamerules.help.help": "help - Show this list of commands."
 }
