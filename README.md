@@ -1,47 +1,37 @@
 Diabolical Default Gamerules
 =======
 
-I was looking for a default gamerule mod that would allow me to set gamerules with one command, and I couldn't find
-what I wanted, so I asked ChatGPT (AI) to create this abomination.
+A Minecraft 1.21.1 NeoForge mod that lets you save changed gamerules as defaults and apply those defaults to new or existing worlds.
 
-What this mod does is self explanetory. You can change gamerule defaults when you make a new world,
-or turn on a config value to resync your gamerules in an already existing world!
+## Install Instructions
 
-I created this repo to keep track of all the changes made throughout the life of this mod, whatever that may be.
+1. Download the repository using the green **Code** button and **Download ZIP**.
+2. Extract the ZIP file.
+3. Open PowerShell in the extracted project folder.
+4. Run `./gradlew build`.
+5. When the build finishes, find the mod JAR in `build/libs`.
+6. Install the JAR in your Minecraft `mods` folder.
 
-Install Instructions
-=======
+## Commands
 
-If you want to download this mod, follow these steps:
+All commands are under `/diabolical_gamerules` and require operator permission level 2.
 
-1. Click the green Code button and press Download ZIP
-2. Extract the contents of the ZIP file somewhere you can access
-3. Open a powershell window inside your extracted folder by holding down Ctrl+Shift while right clicking the window
-4. Type out the command ./gradlew build
-5. Once the gradle build finishes, close out the window and locate the builds folder
-6. Open the builds folder and then open the libs folder
-7. Drag the mod out the folder and place where you need it
+- `/diabolical_gamerules` — Displays the command help.
+- `/diabolical_gamerules help` — Displays the command help.
+- `/diabolical_gamerules save_defaults` — Saves gamerule changes from the current world's overworld to the config file.
+- `/diabolical_gamerules remove_defaults` — Removes all saved gamerule overrides from the config file.
+- `/diabolical_gamerules sync_gamerules` — Applies the configured gamerule defaults to the current world.
+- `/diabolical_gamerules open_sync_prompt` — Opens the real old-world synchronization prompt. Its responses work normally and can apply the configured defaults or update the saved prompt state.
+- `/diabolical_gamerules open_debug_prompt` — Opens a visual-only version of the synchronization prompt. Its responses do not change gamerules or saved world data.
 
-Extra Info
-=======
+## Usage
 
-Commands:
+Change gamerules in-game as usual. When you're happy with the changes, run `/diabolical_gamerules save_defaults` to save them to the config.
 
-/diabolical_gamerules - Main Command Syntax
- - save_defaults - Saves any gamerule changes you made to the config file
- - sync_gamerules - Applies gamerule changes to the current world you're in
- - test_prompt - Shows a debug pop up asking to sync the world's gamerules to your config defaults. If you set the argument to true, it will show you the real prompt instead.
+For an existing world, use `/diabolical_gamerules sync_gamerules` to apply the saved defaults manually. You can also enable `syncDefaultsInOldWorld` in the mod config to show a prompt when joining an unsynced world.
 
-When using this mod, all you have to do is change your gamerules like normal.
-When you're satisfied with what you have set, simply run the save command and every change you made will be written to the config file.
+The config groups gamerules by their owning mod. Removing defaults clears the saved gamerule overrides while preserving the other config options.
 
-If you join an old or already existing world, you also have the option of using the sync command.
-What this will do is read what changes you added to the config, and apply them to the world you've joined.
+## License
 
-If you don't want to use a command, you can turn on a config option to show a pop up prompt ingame asking if you wish to
-sync the world's gamerules to your config defaults.
-
-Lastly, this mod's license is MIT.
-
-I had this made because I couldn't find anything to my liking,
-but now that this exists, people can fork and make this into something better.
+This project is licensed under the MIT License.
