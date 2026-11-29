@@ -95,7 +95,7 @@ public final class NetworkHandler {
                     }
                 }));
         registrar.playToClient(EditorSaveResult.TYPE, EditorSaveResult.STREAM_CODEC, (payload, context) ->
-                context.enqueueWork(() -> ClientEditorHandler.updateSaveResult(payload.success())));
+                context.enqueueWork(() -> ClientEditorHandler.updateSaveResult(payload.success(), payload.rainbowOutline(), payload.animatedText())));
         registrar.playToClient(OpenEditor.TYPE, OpenEditor.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> ClientEditorHandler.openServerEditor(payload.snapshot())));
         registrar.playToServer(SaveEditor.TYPE, SaveEditor.STREAM_CODEC, (payload, context) ->
