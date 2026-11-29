@@ -37,10 +37,35 @@ public final class ClientEditorHooks {
 
         if (!GameruleDefaults.gameruleEditorButtonsVisible()) return;
 
-        // Keep the shortcut independent of vanilla's changing menu-button layout.
-        int x = 8;
-        int y = 8;
-        event.addListener(new AnimatedEditorButton(x, y, 104, 20,
+        boolean pauseMenu = event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen;
+        AbstractWidget modsButton = null;
+        String modsLabel = Component.translatable("fml.menu.mods").getString();
+        for (GuiEventListener listener : event.getScreen().children()) {
+            if (listener instanceof AbstractWidget widget
+                    && widget instanceof Button
+                    && (widget.getMessage().getString().equals(modsLabel)
+                    || widget.getMessage().getString().equals("Mods"))) {
+                modsButton = widget;
+                break;
+            }
+        }
+
+        // Insert the shortcut into the existing centered button column and move
+        // the affected buttons down to make room without overlapping them.
+        if (modsButton == null) return;
+        int modsY = modsButton.getY();
+        int centerX = modsButton.getX() + modsButton.getWidth() / 2;
+        for (GuiEventListener listener : event.getScreen().children()) {
+            if (listener instanceof AbstractWidget widget
+                    && widget.getX() + widget.getWidth() / 2 == centerX
+                    && (pauseMenu ? widget.getY() > modsY : widget.getY() >= modsY)) {
+                widget.setY(widget.getY() + 24);
+            }
+        }
+
+        int editorY = pauseMenu ? modsY + 24 : modsY;
+        event.addListener(new AnimatedEditorButton(modsButton.getX(), editorY,
+                modsButton.getWidth(), modsButton.getHeight(),
                 Component.literal("Diabolical Editor"),
                 button -> ClientEditorHandler.openFromMenu(event.getScreen())));
     }
