@@ -55,6 +55,31 @@ public final class GameruleEditorScreen extends Screen {
         addRenderableWidget(intervalInput);
 
         addRenderableWidget(Button.builder(Component.literal("Add gamerule"), b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules))).bounds(center - 150, 174, 145, 20).build());
+
+        int rowY = 222;
+        int rowCount = 0;
+        for (var entry : gamerules.entrySet()) {
+            if (rowCount >= 8) break;
+            String id = entry.getKey();
+            String value = entry.getValue();
+            int y = rowY + rowCount * 24;
+            addRenderableWidget(Button.builder(Component.literal(id), b -> {}).bounds(12, y, 190, 20).build());
+            if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
+                addRenderableWidget(Button.builder(Component.literal(Boolean.parseBoolean(value) ? "On" : "Off"), b -> {
+                    String next = Boolean.toString(!Boolean.parseBoolean(gamerules.get(id)));
+                    gamerules.put(id, next);
+                    b.setMessage(Component.literal(Boolean.parseBoolean(next) ? "On" : "Off"));
+                    changed();
+                }).bounds(center + 35, y, 75, 20).build());
+            } else {
+                EditBox valueInput = new EditBox(font, center + 15, y, 100, 20, Component.literal(id));
+                valueInput.setValue(value);
+                valueInput.setFilter(v -> v.isEmpty() || v.matches("-?\\\\d{0,10}"));
+                valueInput.setResponder(v -> { if (v.matches("-?\\\\d+")) { gamerules.put(id, v); changed(); } });
+                addRenderableWidget(valueInput);
+            }
+            rowCount++;
+        }
         addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(center + 5, bottom, 70, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent)).bounds(center + 80, bottom, 70, 20).build());
     }
