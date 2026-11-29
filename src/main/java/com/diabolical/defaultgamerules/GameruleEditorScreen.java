@@ -118,10 +118,6 @@ public final class GameruleEditorScreen extends Screen {
         });
         addRenderableWidget(intervalInput);
 
-        addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
-                b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
-                .bounds(center - 90, 190, 180, 20).build());
-
         List<Map.Entry<String,String>> entries = new ArrayList<>(gamerules.entrySet());
         int rowStart = Math.min(scrollOffset, maxScroll());
         int count = Math.min(visibleRows(), entries.size() - rowStart);
@@ -152,8 +148,11 @@ public final class GameruleEditorScreen extends Screen {
         }
 
         int bottom = height - 52;
-        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(center - 78, bottom, 70, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent)).bounds(center + 8, bottom, 70, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(center - 123, bottom, 70, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
+                b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
+                .bounds(center - 45, bottom, 90, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent)).bounds(center + 53, bottom, 70, 20).build());
     }
 
     private void jumpToMod(String mod) {
