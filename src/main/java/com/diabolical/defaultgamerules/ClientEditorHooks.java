@@ -41,7 +41,6 @@ public final class ClientEditorHooks {
 
         if (!GameruleDefaults.gameruleEditorButtonsVisible()) return;
 
-        boolean pauseMenu = event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen;
         AbstractWidget modsButton = null;
         String modsLabel = Component.translatable("fml.menu.mods").getString();
         for (GuiEventListener listener : event.getScreen().children()) {
