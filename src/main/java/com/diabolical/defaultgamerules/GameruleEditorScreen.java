@@ -88,6 +88,10 @@ public final class GameruleEditorScreen extends Screen {
         java.util.TreeSet<String> uniqueMods = new java.util.TreeSet<>();
         for (String id : gamerules.keySet()) { String mod = namespace(id); if (!mod.equals(DiabolicalDefaultGamerules.MOD_ID)) uniqueMods.add(mod); }
         mods.addAll(uniqueMods);
+        mods.sort((first, second) -> {
+            if (first.equals("minecraft") != second.equals("minecraft")) return first.equals("minecraft") ? -1 : 1;
+            return first.compareTo(second);
+        });
     }
 
     private static String namespace(String id) {
