@@ -80,8 +80,9 @@ public final class GameruleEditorScreen extends Screen {
 
     private void rebuildMods() {
         mods.clear();
-        for (String id : gamerules.keySet()) mods.add(namespace(id));
-        mods.sort(String::compareTo);
+        java.util.TreeSet<String> uniqueMods = new java.util.TreeSet<>();
+        for (String id : gamerules.keySet()) uniqueMods.add(namespace(id));
+        mods.addAll(uniqueMods);
     }
 
     private static String namespace(String id) {
@@ -213,14 +214,6 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, "Saved overrides: " + gamerules.size(), center - 170, LIST_TOP - 15, 0xFFFFFF);
 
         List<Map.Entry<String,String>> entries = new ArrayList<>(gamerules.entrySet());
-        graphics.enableScissor(center - 300, LIST_TOP - 2, center - 188, height - 42);
-        for (int i = 0; i < Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())); i++) {
-            String mod = mods.get(modScrollOffset + i);
-            int y = LIST_TOP + i * ROW_HEIGHT;
-            graphics.drawString(font, mod, center - 296, y + 6, 0xFFCCCCCC);
-        }
-        graphics.disableScissor();
-
         graphics.enableScissor(center - 180, LIST_TOP - 2, center + 120, height - 42);
         String previous = "";
         for (int i = 0; i < Math.min(visibleRows(), entries.size() - Math.min(scrollOffset, maxScroll())); i++) {
