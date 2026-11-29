@@ -200,7 +200,7 @@ public final class GameruleDefaults {
      * If registration did not come directly from a recognized mod class,
      * treat the rule as vanilla instead of guessing from its name.
      */
-    private static String qualifiedId(String ruleName) {
+    public static String editorRuleId(String ruleName) {
         return RULE_OWNERS.getOrDefault(ruleName, "minecraft") + ":" + ruleName;
     }
 
@@ -287,7 +287,7 @@ public final class GameruleDefaults {
             @Override
             public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key,
                                      GameRules.Type<GameRules.BooleanValue> type) {
-                String id = qualifiedId(key.getId());
+                String id = editorRuleId(key.getId());
                 found.add(id);
                 String configuredValue = configured.get(id);
                 if (configuredValue == null) {
