@@ -111,17 +111,19 @@ public final class NetworkHandler {
                 }));
         registrar.playToServer(SaveEditor.TYPE, SaveEditor.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> {
-                    if (context.player() instanceof ServerPlayer player && player.hasPermissions(2)) {
-                        try {
-                            GameruleDefaults.applyEditorSnapshot(payload.snapshot());
-                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Editor configuration saved."));
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
-                        } catch (java.io.IOException exception) {
-                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
+                    if (context.player() instanceof ServerPlayer player) {
+                        if (player.hasPermissions(2)) {
+                            try {
+                                GameruleDefaults.applyEditorSnapshot(payload.snapshot());
+                                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Editor configuration saved."));
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
+                            } catch (java.io.IOException exception) {
+                                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
+                            }
+                        } else {
                             PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
                         }
-                    } else if (context.player() instanceof ServerPlayer player) {
-                        PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
                     }
                 }));
         registrar.playToServer(PromptResponse.TYPE, PromptResponse.STREAM_CODEC, (payload, context) ->
