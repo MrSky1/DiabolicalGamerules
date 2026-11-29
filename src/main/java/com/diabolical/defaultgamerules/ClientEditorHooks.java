@@ -78,7 +78,7 @@ public final class ClientEditorHooks {
         int editorY = modsY + 24;
         event.addListener(new AnimatedEditorButton(modsButton.getX(), editorY,
                 modsButton.getWidth(), modsButton.getHeight(),
-                Component.literal("Diabolical Editor"),
+                Component.literal("Diabolical Gamerules Editor"),
                 button -> ClientEditorHandler.openFromMenu(event.getScreen())));
     }
 }
