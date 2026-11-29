@@ -195,6 +195,10 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawCenteredString(font, status, width / 2, height - 48, statusColor);
     }
 
+    public void setSaveResult(boolean success) {
+        status = success ? "All changes saved successfully" : "Save failed - check the server log";
+    }
+
     void addGamerule(String id, String value) {
         gamerules.putIfAbsent(id, value);
         changed();
