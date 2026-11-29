@@ -40,7 +40,7 @@ public final class GameruleSelectionScreen extends Screen {
                 .thenComparing(GameruleSelectionScreen::namespace)
                 .thenComparing(GameruleSelectionScreen::path));
         TreeSet<String> groups = new TreeSet<>();
-        for (String item : available) groups.add(namespace(item));
+        for (String item : available) { String mod = namespace(item); if (!mod.equals(DiabolicalDefaultGamerules.MOD_ID)) groups.add(mod); }
         mods.addAll(groups);
     }
 
@@ -68,8 +68,9 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     private int sidebarX() { return 12; }
-    private int sidebarWidth() { return Math.min(112, Math.max(64, (width - 48) / 4)); }
-    private int listLeft() { return sidebarX() + sidebarWidth() + 12; }
+    private boolean showModSidebar() { return mods.size() > 1; }
+    private int sidebarWidth() { return showModSidebar() ? Math.min(112, Math.max(64, (width - 48) / 4)) : 0; }
+    private int listLeft() { return showModSidebar() ? sidebarX() + sidebarWidth() + 12 : 12; }
     private int listRight() { return width - 12; }
     private int listWidth() { return Math.max(80, listRight() - listLeft()); }
     private int listBottom() { return height - 42; }
@@ -102,7 +103,7 @@ public final class GameruleSelectionScreen extends Screen {
                 minecraft.setScreen(parent);
             }));
         }
-        int sideCount = Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll()));
+        int sideCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < sideCount; i++) {
             String mod = mods.get(modScrollOffset + i);
             addRenderableWidget(Button.builder(Component.literal(fitText(mod, sidebarWidth() - 12)), b -> jumpToMod(mod))
@@ -139,7 +140,7 @@ public final class GameruleSelectionScreen extends Screen {
         int center = width / 2;
         graphics.drawCenteredString(font, title, center, 20, 0xFFFFFF);
         graphics.drawCenteredString(font, "Select a gamerule to add", center, 38, 0xAAAAAA);
-        graphics.drawString(font, "Mods", sidebarX(), TOP - 15, 0xFFFF55);
+        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), TOP - 15, 0xFFFF55);
         graphics.drawString(font, "Available gamerules", listLeft(), TOP - 15, 0xFFFFFF);
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
