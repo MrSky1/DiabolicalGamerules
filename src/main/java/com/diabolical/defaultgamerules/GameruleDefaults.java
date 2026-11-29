@@ -185,11 +185,10 @@ public final class GameruleDefaults {
         output.append("# Ask before applying configured gamerules to existing worlds.\n");
         output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\n");
         output.append("\n");
-        output.append("# Any gamerules changed and saved will be saved here\n");
+        output.append("# Any gamerules changed will be saved here\n");
         output.append("# Gamerules are grouped by what mod they come from\n");
         output.append("\n");
         output.append("# Example\n");
-        output.append("\n");
         output.append("# [gamerule.mod_name]\n");
         output.append("# \"testGamerule\" = false\n");
         output.append("# \"testGamerule2\" = 999\n");
