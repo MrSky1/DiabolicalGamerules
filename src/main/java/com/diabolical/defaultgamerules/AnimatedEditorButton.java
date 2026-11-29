@@ -20,7 +20,7 @@ public final class AnimatedEditorButton extends Button {
     }
 
     private int rainbowColor() {
-        float hue = (System.currentTimeMillis() % 5000L) / 5000.0F;
+        float hue = (System.currentTimeMillis() % 5500L) / 5500.0F;
         // Keep the rainbow vivid while lifting the colors away from their darker,
         // fully saturated primary shades.
         return java.awt.Color.HSBtoRGB(hue, 0.72F, 1.0F) | 0xFF000000;
