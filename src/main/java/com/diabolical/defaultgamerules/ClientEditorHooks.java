@@ -66,16 +66,16 @@ public final class ClientEditorHooks {
             int widgetLeft = widget.getX();
             int widgetRight = widgetLeft + widget.getWidth();
             boolean overlapsButtonColumn = widgetLeft < columnRight && widgetRight > columnLeft;
-            boolean isAtOrBelowInsertionPoint = pauseMenu
-                    ? widget.getY() > modsY
-                    : widget.getY() >= modsY;
+            // Keep the Mods button in place and insert the editor directly
+            // beneath it in both menus.
+            boolean isAtOrBelowInsertionPoint = widget.getY() > modsY;
 
             if (overlapsButtonColumn && isAtOrBelowInsertionPoint) {
                 widget.setY(widget.getY() + 24);
             }
         }
 
-        int editorY = pauseMenu ? modsY + 24 : modsY;
+        int editorY = modsY + 24;
         event.addListener(new AnimatedEditorButton(modsButton.getX(), editorY,
                 modsButton.getWidth(), modsButton.getHeight(),
                 Component.literal("Diabolical Editor"),
