@@ -93,10 +93,10 @@ public final class GameruleSelectionScreen extends Screen {
             String item = rows.get(scrollOffset + i);
             if (item.startsWith("#")) continue;
             String id = item.substring(0, item.indexOf('='));
-            addRenderableWidget(Button.builder(Component.literal(fitText(path(item), listWidth() - 20)), b -> {
+            addRenderableWidget(new GamerulePickerButton(listLeft(), TOP + i * ROW + 3, listWidth(), 20,\n                    Component.literal(fitText(path(item), listWidth() - 20)), b -> {
                 parent.addGamerule(id, item.substring(item.indexOf('=') + 1));
                 minecraft.setScreen(parent);
-            }).bounds(listLeft(), TOP + i * ROW + 3, listWidth(), 20).build());
+            }));
         }
         int sideCount = Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll()));
         for (int i = 0; i < sideCount; i++) {
