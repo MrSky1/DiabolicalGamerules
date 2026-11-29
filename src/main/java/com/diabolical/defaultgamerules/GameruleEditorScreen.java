@@ -45,7 +45,7 @@ public final class GameruleEditorScreen extends Screen {
 
     private void loadSnapshot(String snapshot) {
         gamerules.clear();
-        for (String line : snapshot.split("\\n")) {
+        for (String line : snapshot.split("\n")) {
             int split = line.indexOf('=');
             if (split < 1) continue;
             String key = line.substring(0, split);
@@ -68,12 +68,12 @@ public final class GameruleEditorScreen extends Screen {
 
     private String snapshot() {
         StringBuilder out = new StringBuilder();
-        out.append("syncDefaultsInOldWorld=").append(syncOldWorlds).append("\\n");
-        out.append("rainbowOutlineOnHover=").append(rainbowOutline).append("\\n");
-        out.append("editorButtonTextGrowsAndShrinks=").append(animatedText).append("\\n");
-        out.append("autoSaveEditorChanges=").append(autoSave).append("\\n");
-        out.append("autoSaveEditorInterval=").append(autoSaveInterval).append("\\n");
-        gamerules.forEach((id, value) -> out.append("rule:").append(id).append("=").append(value).append("\\n"));
+        out.append("syncDefaultsInOldWorld=").append(syncOldWorlds).append("\n");
+        out.append("rainbowOutlineOnHover=").append(rainbowOutline).append("\n");
+        out.append("editorButtonTextGrowsAndShrinks=").append(animatedText).append("\n");
+        out.append("autoSaveEditorChanges=").append(autoSave).append("\n");
+        out.append("autoSaveEditorInterval=").append(autoSaveInterval).append("\n");
+        gamerules.forEach((id, value) -> out.append("rule:").append(id).append("=").append(value).append("\n"));
         return out.toString();
     }
 
