@@ -1,8 +1,11 @@
 package com.diabolical.defaultgamerules;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -10,25 +13,26 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Shared editor UI. Local menu sessions save locally; command sessions save on the server. */
+/** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
     private final Screen parent;
     private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>();
-    private boolean syncOldWorlds;
-    private boolean rainbowOutline;
-    private boolean animatedText;
-    private boolean autoSave;
+    private final List<String> mods = new ArrayList<>();
+    private boolean syncOldWorlds, rainbowOutline, animatedText, autoSave;
     private int autoSaveInterval;
     private String status = "All changes saved";
     private boolean dirty;
     private int autosaveTicks;
-    private int page;
+    private int scrollOffset;
+    private int modScrollOffset;
     private EditBox intervalInput;
+    private static final int ROW_HEIGHT = 24;
+    private static final int LIST_TOP = 226;
+    private static final int SIDEBAR_WIDTH = 112;
+    private static final int ROWS_VISIBLE_MIN = 1;
 
-    public GameruleEditorScreen(Screen parent) {
-        this(parent, null);
-    }
+    public GameruleEditorScreen(Screen parent) { this(parent, null); }
 
     public GameruleEditorScreen(Screen parent, String serverSnapshot) {
         super(Component.literal("Diabolical Default Gamerules"));
@@ -41,6 +45,7 @@ public final class GameruleEditorScreen extends Screen {
         autoSave = GameruleDefaults.autoSaveEditorChanges();
         autoSaveInterval = GameruleDefaults.autoSaveEditorInterval();
         if (serverSnapshot != null) loadSnapshot(serverSnapshot);
+        rebuildMods();
     }
 
     private void loadSnapshot(String snapshot) {
@@ -48,8 +53,7 @@ public final class GameruleEditorScreen extends Screen {
         for (String line : snapshot.split("\n")) {
             int split = line.indexOf('=');
             if (split < 1) continue;
-            String key = line.substring(0, split);
-            String value = line.substring(split + 1);
+            String key = line.substring(0, split), value = line.substring(split + 1);
             switch (key) {
                 case "syncDefaultsInOldWorld" -> syncOldWorlds = Boolean.parseBoolean(value);
                 case "rainbowOutlineOnHover" -> rainbowOutline = Boolean.parseBoolean(value);
@@ -59,9 +63,7 @@ public final class GameruleEditorScreen extends Screen {
                     try { autoSaveInterval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
                     catch (NumberFormatException ignored) { autoSaveInterval = 30; }
                 }
-                default -> {
-                    if (key.startsWith("rule:")) gamerules.put(key.substring(5), value);
-                }
+                default -> { if (key.startsWith("rule:")) gamerules.put(key.substring(5), value); }
             }
         }
     }
@@ -77,73 +79,108 @@ public final class GameruleEditorScreen extends Screen {
         return out.toString();
     }
 
-    @Override
-    protected void init() {
-        int center = width / 2;
-        int bottom = height - 58;
+    private void rebuildMods() {
+        mods.clear();
+        for (String id : gamerules.keySet()) mods.add(namespace(id));
+        mods.sort(String::compareTo);
+    }
 
-        addRenderableWidget(new EditorToggleButton(center + 75, 48, 75, 20, syncOldWorlds,
+    private static String namespace(String id) {
+        int colon = id.indexOf(':');
+        return colon < 0 ? "minecraft" : id.substring(0, colon);
+    }
+
+    private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (height - LIST_TOP - 58) / ROW_HEIGHT); }
+    private int maxScroll() { return Math.max(0, gamerules.size() - visibleRows()); }
+    private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
+
+    @Override protected void init() {
+        int center = width / 2;
+        int configLeft = center - 190;
+        addRenderableWidget(new EditorToggleButton(center + 105, 52, 75, 20, syncOldWorlds,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds));
-        addRenderableWidget(new EditorToggleButton(center + 75, 72, 75, 20, rainbowOutline,
+        addRenderableWidget(new EditorToggleButton(center + 105, 76, 75, 20, rainbowOutline,
                 b -> { rainbowOutline = !rainbowOutline; changed(); }, () -> rainbowOutline,
                 "If enabled, the Editor button outline scrolls through colors of the rainbow while being hovered on."));
-        addRenderableWidget(new EditorToggleButton(center + 75, 96, 75, 20, animatedText,
+        addRenderableWidget(new EditorToggleButton(center + 105, 100, 75, 20, animatedText,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
                 "If enabled, the Editor button text will shrink and grow in a sine wave while being hovered on."));
-        addRenderableWidget(new EditorToggleButton(center + 75, 120, 75, 20, autoSave,
+        addRenderableWidget(new EditorToggleButton(center + 105, 124, 75, 20, autoSave,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave));
-
-        intervalInput = new EditBox(font, center + 55, 146, 95, 20, Component.literal("Autosave interval"));
+        intervalInput = new EditBox(font, center + 85, 150, 95, 20, Component.literal("Autosave interval"));
         intervalInput.setValue(Integer.toString(autoSaveInterval));
         intervalInput.setFilter(v -> v.isEmpty() || v.matches("\\d{1,3}"));
         intervalInput.setResponder(v -> {
             try {
-                int parsed = Integer.parseInt(v);
-                int clamped = Math.max(1, Math.min(300, parsed));
+                int parsed = Integer.parseInt(v), clamped = Math.max(1, Math.min(300, parsed));
                 if (parsed != clamped) intervalInput.setValue(Integer.toString(clamped));
                 if (clamped != autoSaveInterval) { autoSaveInterval = clamped; changed(); }
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException ignored) { }
         });
         addRenderableWidget(intervalInput);
 
-        addRenderableWidget(Button.builder(Component.literal("Add"), b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules))).bounds(center - 150, 174, 75, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Previous"), b -> { page = Math.max(0, page - 1); rebuildWidgets(); }).bounds(center - 70, 174, 75, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Next"), b -> { if ((page + 1) * 8 < gamerules.size()) page++; rebuildWidgets(); }).bounds(center + 10, 174, 75, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
+                b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
+                .bounds(center - 90, 190, 180, 20).build());
 
-        int rowY = 222;
-        int rowCount = 0;
-        int skipped = 0;
-        for (var entry : gamerules.entrySet()) {
-            if (skipped++ < page * 8) continue;
-            if (rowCount >= 8) break;
-            String id = entry.getKey();
-            String value = entry.getValue();
-            int y = rowY + rowCount * 24;
+        List<Map.Entry<String,String>> entries = new ArrayList<>(gamerules.entrySet());
+        int rowStart = Math.min(scrollOffset, maxScroll());
+        int count = Math.min(visibleRows(), entries.size() - rowStart);
+        int listX = center - 170;
+        for (int i = 0; i < count; i++) {
+            var entry = entries.get(rowStart + i);
+            String id = entry.getKey(), value = entry.getValue();
+            int y = LIST_TOP + i * ROW_HEIGHT;
             if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
-                addRenderableWidget(new EditorToggleButton(center + 35, y, 75, 20, Boolean.parseBoolean(value),
-                        b -> { gamerules.put(id, Boolean.toString(!Boolean.parseBoolean(gamerules.get(id)))); changed(); },
+                addRenderableWidget(new EditorToggleButton(listX + 210, y, 68, 20, Boolean.parseBoolean(value),
+                        b -> { gamerules.put(id, Boolean.toString(!Boolean.parseBoolean(gamerules.get(id)))); changed(); rebuildWidgets(); },
                         () -> Boolean.parseBoolean(gamerules.get(id))));
             } else {
-                EditBox valueInput = new EditBox(font, center + 15, y, 100, 20, Component.literal(id));
-                valueInput.setValue(value);
-                valueInput.setFilter(v -> v.isEmpty() || v.matches("-?\\d{0,10}"));
-                valueInput.setResponder(v -> {
-                    if (v.matches("-?\\d+")) { gamerules.put(id, v); changed(); }
-                });
-                addRenderableWidget(valueInput);
+                EditBox input = new EditBox(font, listX + 198, y, 80, 20, Component.literal(id));
+                input.setValue(value);
+                input.setFilter(v -> v.isEmpty() || v.matches("-?\\d{0,10}"));
+                input.setResponder(v -> { if (v.matches("-?\\d+")) { gamerules.put(id, v); changed(); } });
+                addRenderableWidget(input);
             }
-            rowCount++;
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(center + 5, bottom, 70, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent)).bounds(center + 80, bottom, 70, 20).build());
+        int modCount = Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll()));
+        for (int i = 0; i < modCount; i++) {
+            String mod = mods.get(modScrollOffset + i);
+            int y = LIST_TOP + i * ROW_HEIGHT;
+            addRenderableWidget(Button.builder(Component.literal(mod), b -> jumpToMod(mod))
+                    .bounds(center - 300, y, SIDEBAR_WIDTH, 20).build());
+        }
+
+        int bottom = height - 32;
+        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(center - 78, bottom, 70, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent)).bounds(center + 8, bottom, 70, 20).build());
     }
 
-    private void changed() {
-        dirty = true;
-        status = "Unsaved changes";
-        autosaveTicks = 0;
+    private void jumpToMod(String mod) {
+        int index = 0;
+        for (String id : gamerules.keySet()) {
+            if (namespace(id).equals(mod)) { scrollOffset = index; break; }
+            index++;
+        }
+        rebuildWidgets();
     }
+
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int center = width / 2;
+        if (mouseY >= LIST_TOP && mouseY < height - 48) {
+            if (mouseX >= center - 310 && mouseX < center - 180) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, 0, maxModScroll());
+            else if (mouseX >= center - 180 && mouseX < center + 130) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, 0, maxScroll());
+            else return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+            rebuildWidgets();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
+
+    private void changed() { dirty = true; status = "Unsaved changes"; autosaveTicks = 0; }
 
     private void save() {
         try {
@@ -154,68 +191,61 @@ public final class GameruleEditorScreen extends Screen {
                 GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOutline, animatedText, autoSave, autoSaveInterval);
                 status = "All changes saved successfully";
             }
-            dirty = false;
-            autosaveTicks = 0;
-        } catch (IOException exception) {
-            status = "Save failed - check the log";
-        }
+            dirty = false; autosaveTicks = 0;
+        } catch (IOException exception) { status = "Save failed - check the log"; }
     }
 
-    @Override
-    public void tick() {
-        if (autoSave && dirty) {
-            if (++autosaveTicks >= autoSaveInterval * 20) save();
-        }
+    @Override public void tick() {
+        if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save();
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 20, 0xFFFFFF);
-        graphics.drawString(font, "Config", 12, 50, 0xFFFF55);
-        graphics.drawString(font, "Sync defaults in old worlds", width / 2 - 150, 54, 0xFFFFFF);
-        graphics.drawString(font, "Rainbow outline on hover", width / 2 - 150, 78, 0xFFFFFF);
-        graphics.drawString(font, "Editor text grows and shrinks", width / 2 - 150, 102, 0xFFFFFF);
-        graphics.drawString(font, "Automatically save editor changes", width / 2 - 150, 126, 0xFFFFFF);
-        graphics.drawString(font, "Autosave interval (seconds)", width / 2 - 150, 152, 0xFFFFFF);
-        graphics.drawString(font, "Gamerules", 12, 202, 0xFFFF55);
-        graphics.drawString(font, "Saved gamerule overrides: " + gamerules.size() + " | Page " + (page + 1), 12, 212, 0xFFFFFF);
-        int rowY = 228;
-        int row = 0;
-        int skipped = 0;
-        String previousMod = "";
-        for (var entry : gamerules.entrySet()) {
-            if (skipped++ < page * 8) continue;
-            if (row >= 8) break;
-            String id = entry.getKey();
-            int separator = id.indexOf(':');
-            String modId = separator >= 0 ? id.substring(0, separator) : "minecraft";
-            String ruleName = separator >= 0 ? id.substring(separator + 1) : id;
-            String label = modId.equals(previousMod) ? "  " + ruleName : modId + " / " + ruleName;
-            graphics.drawString(font, label, 18, rowY + row * 24 + 6, 0xDDDDDD);
-            previousMod = modId;
-            row++;
+        int center = width / 2;
+        graphics.drawCenteredString(font, title, center, 18, 0xFFFFFF);
+        graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
+        graphics.drawString(font, "Sync defaults in old worlds", center - 185, 58, 0xFFFFFF);
+        graphics.drawString(font, "Rainbow outline on hover", center - 185, 82, 0xFFFFFF);
+        graphics.drawString(font, "Editor text grows and shrinks", center - 185, 106, 0xFFFFFF);
+        graphics.drawString(font, "Automatically save editor changes", center - 185, 130, 0xFFFFFF);
+        graphics.drawString(font, "Autosave interval (seconds)", center - 185, 155, 0xFFFFFF);
+        graphics.drawCenteredString(font, "Gamerules", center, 174, 0xFFFF55);
+        graphics.drawString(font, "Mods", center - 300, LIST_TOP - 15, 0xFFFF55);
+        graphics.drawString(font, "Saved overrides: " + gamerules.size(), center - 170, LIST_TOP - 15, 0xFFFFFF);
+
+        List<Map.Entry<String,String>> entries = new ArrayList<>(gamerules.entrySet());
+        graphics.enableScissor(center - 300, LIST_TOP - 2, center - 188, height - 42);
+        for (int i = 0; i < Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())); i++) {
+            String mod = mods.get(modScrollOffset + i);
+            int y = LIST_TOP + i * ROW_HEIGHT;
+            graphics.drawString(font, mod, center - 296, y + 6, 0xFFCCCCCC);
         }
-        graphics.fill(width / 2 - 160, height - 26, width / 2 + 160, height - 6, 0xCC202020);
-        graphics.renderOutline(width / 2 - 160, height - 26, 320, 20, 0xFF777777);
-        int statusColor = status.startsWith("Save failed") ? 0xFFFF5555
-                : status.startsWith("Unsaved") ? 0xFFFFFF55
-                : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
-        graphics.drawCenteredString(font, status, width / 2, height - 20, statusColor);
+        graphics.disableScissor();
+
+        graphics.enableScissor(center - 180, LIST_TOP - 2, center + 120, height - 42);
+        String previous = "";
+        for (int i = 0; i < Math.min(visibleRows(), entries.size() - Math.min(scrollOffset, maxScroll())); i++) {
+            var entry = entries.get(scrollOffset + i);
+            String mod = namespace(entry.getKey());
+            String path = entry.getKey().substring(entry.getKey().indexOf(':') + 1);
+            String label = mod.equals(previous) ? path : mod + " / " + path;
+            graphics.drawString(font, label, center - 176, LIST_TOP + i * ROW_HEIGHT + 6, 0xFFDDDDDD);
+            previous = mod;
+        }
+        graphics.disableScissor();
+
+        graphics.fill(center - 160, height - 25, center + 160, height - 5, 0xCC202020);
+        graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
+        int color = status.startsWith("Save failed") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
+        graphics.drawCenteredString(font, status, center, height - 19, color);
     }
 
     public void setSaveResult(boolean success) {
         status = success ? (dirty ? "Unsaved changes" : "All changes saved successfully") : "Save failed - check the server log";
     }
-
-    void addGamerule(String id, String value) {
-        gamerules.putIfAbsent(id, value);
-        changed();
-    }
-
+    void addGamerule(String id, String value) { gamerules.putIfAbsent(id, value); rebuildMods(); changed(); }
     Map<String, String> gamerules() { return gamerules; }
-
     @Override public boolean isPauseScreen() { return false; }
     @Override public void onClose() { minecraft.setScreen(parent); }
 }
