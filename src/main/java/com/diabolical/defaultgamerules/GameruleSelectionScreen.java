@@ -49,8 +49,23 @@ public final class GameruleSelectionScreen extends Screen {
         String id = item.substring(0, item.indexOf('='));
         return id.substring(id.indexOf(':') + 1);
     }
+    /** List rows contain a mod heading followed by that mod's available gamerules. */
+    private List<String> displayRows() {
+        List<String> rows = new ArrayList<>();
+        String previousMod = null;
+        for (String item : available) {
+            String mod = namespace(item);
+            if (!mod.equals(previousMod)) {
+                rows.add("#" + mod);
+                previousMod = mod;
+            }
+            rows.add(item);
+        }
+        return rows;
+    }
+
     private int visibleRows() { return Math.max(1, (height - TOP - 48) / ROW); }
-    private int maxScroll() { return Math.max(0, available.size() - visibleRows()); }
+    private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
 
     @Override protected void init() {
@@ -58,11 +73,13 @@ public final class GameruleSelectionScreen extends Screen {
         scrollOffset = clamp(scrollOffset, maxScroll());
         modScrollOffset = clamp(modScrollOffset, maxModScroll());
         int center = width / 2;
-        int count = Math.min(visibleRows(), available.size() - Math.min(scrollOffset, maxScroll()));
+        List<String> rows = displayRows();
+        int count = Math.min(visibleRows(), rows.size() - Math.min(scrollOffset, maxScroll()));
         for (int i = 0; i < count; i++) {
-            String item = available.get(scrollOffset + i);
+            String item = rows.get(scrollOffset + i);
+            if (item.startsWith("#")) continue;
             String id = item.substring(0, item.indexOf('='));
-            addRenderableWidget(Button.builder(Component.literal(id), b -> {
+            addRenderableWidget(Button.builder(Component.literal(path(item)), b -> {
                 parent.addGamerule(id, item.substring(item.indexOf('=') + 1));
                 minecraft.setScreen(parent);
             }).bounds(center - 170, TOP + i * ROW, 300, 20).build());
@@ -78,8 +95,9 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     private void jumpToMod(String mod) {
-        for (int i = 0; i < available.size(); i++) {
-            if (namespace(available.get(i)).equals(mod)) { scrollOffset = i; break; }
+        List<String> rows = displayRows();
+        for (int i = 0; i < rows.size(); i++) {
+            if (rows.get(i).equals("#" + mod)) { scrollOffset = i; break; }
         }
         rebuildWidgets();
     }
@@ -105,8 +123,19 @@ public final class GameruleSelectionScreen extends Screen {
         graphics.drawCenteredString(font, "Select a gamerule to add", center, 38, 0xAAAAAA);
         graphics.drawString(font, "Mods", center - 300, TOP - 15, 0xFFFF55);
         graphics.drawString(font, "Available gamerules", center - 170, TOP - 15, 0xFFFFFF);
-        // Mod names and gamerule IDs are rendered by their corresponding buttons.
-        // Drawing them again here caused overlapping duplicate text.
+        List<String> rows = displayRows();
+        int rowStart = Math.min(scrollOffset, maxScroll());
+        int count = Math.min(visibleRows(), rows.size() - rowStart);
+        graphics.enableScissor(center - 175, TOP - 2, center + 135, height - 34);
+        for (int i = 0; i < count; i++) {
+            String item = rows.get(rowStart + i);
+            if (item.startsWith("#")) {
+                int y = TOP + i * ROW;
+                graphics.fill(center - 170, y, center + 130, y + 20, 0x884A4A4A);
+                graphics.drawString(font, item.substring(1), center - 164, y + 6, 0xFFFFFF55);
+            }
+        }
+        graphics.disableScissor();
 
     }
     @Override public boolean isPauseScreen() { return false; }
