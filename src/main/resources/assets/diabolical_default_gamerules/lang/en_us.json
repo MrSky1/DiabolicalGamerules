@@ -12,5 +12,6 @@
   "commands.diabolical_default_gamerules.help.sync_gamerules": "sync_gamerules - Apply the configured gamerule defaults to the current world.",
   "commands.diabolical_default_gamerules.help.help": "help - Show this list of commands.",
   "commands.diabolical_default_gamerules.help.open_sync_prompt": "open_sync_prompt - Open the gamerule sync prompt.",
-  "commands.diabolical_default_gamerules.help.open_debug_prompt": "open_debug_prompt - Open a debug version of the gamerule sync prompt."
+  "commands.diabolical_default_gamerules.help.open_debug_prompt": "open_debug_prompt - Open a debug version of the gamerule sync prompt.",
+  "commands.diabolical_default_gamerules.help.open_editor": "open_editor - Open the Diabolical Default Gamerules editor."
 }
