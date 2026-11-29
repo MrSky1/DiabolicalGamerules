@@ -12,7 +12,7 @@ public final class ClientEditorHandler {
         Minecraft.getInstance().setScreen(new GameruleEditorScreen(parent));
     }
 
-    public static void updateSaveResult(boolean success) {
+    public static void updateSaveResult(boolean success, boolean rainbowOutline, boolean animatedText) {\n        GameruleDefaults.updateRuntimeMenuEffects(rainbowOutline, animatedText);
         if (Minecraft.getInstance().screen instanceof GameruleEditorScreen screen) {
             screen.setSaveResult(success);
         }
