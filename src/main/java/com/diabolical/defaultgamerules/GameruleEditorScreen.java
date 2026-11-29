@@ -26,7 +26,6 @@ public final class GameruleEditorScreen extends Screen {
     private int autosaveTicks;
     private int scrollOffset;
     private int modScrollOffset;
-    private EditBox intervalInput;
     private static final int ROW_HEIGHT = 26;
     private static final int LIST_TOP = 250;
     private static final int ROWS_VISIBLE_MIN = 1;
@@ -178,7 +177,7 @@ public final class GameruleEditorScreen extends Screen {
         addRenderableWidget(new EditorToggleButton(configControlX, 148, 75, 20, buttonsVisible,
                 b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
                 "If enabled, a button to bring up the Config / Gamerules editor will appear on the main and pause menu."));
-        intervalInput = new EditBox(font, configControlX - 10, 174, 85, 20, Component.literal("Autosave interval"));
+        EditBox intervalInput = new EditBox(font, configControlX - 10, 174, 85, 20, Component.literal("Autosave interval"));
         intervalInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Interval between autosaves, in seconds. Default is 30 seconds.")));
         intervalInput.setValue(Integer.toString(autoSaveInterval));
@@ -195,7 +194,6 @@ public final class GameruleEditorScreen extends Screen {
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
         int count = Math.min(visibleRows(), rows.size() - rowStart);
-        int rowLabelX = labelX();
         int rowControlX = controlX();
         int rowControlWidth = controlWidth();
         for (int i = 0; i < count; i++) {
@@ -253,7 +251,6 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int center = width / 2;
         if (mouseY >= LIST_TOP && mouseY < listBottom()) {
             if (mouseX >= sidebarX() && mouseX < listLeft()) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, 0, maxModScroll());
             else if (mouseX >= listLeft() && mouseX < listRight()) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, 0, maxScroll());
@@ -344,7 +341,6 @@ public final class GameruleEditorScreen extends Screen {
         status = success ? (dirty ? "Unsaved changes" : "All changes saved successfully") : "Save failed - check the server log";
     }
     void addGamerule(String id, String value) { gamerules.putIfAbsent(id, value); rebuildMods(); changed(); }
-    Map<String, String> gamerules() { return gamerules; }
     @Override public boolean isPauseScreen() { return false; }
     @Override public void onClose() { minecraft.setScreen(parent); }
 }
