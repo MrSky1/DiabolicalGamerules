@@ -109,13 +109,21 @@ public final class ClientEditorHooks {
         if (utilityButtons.size() != 2) {
             utilityButtons.clear();
             int screenBottom = event.getScreen().height;
+            int screenWidth = event.getScreen().width;
             for (var listener : event.getScreen().children()) {
                 if (!(listener instanceof AbstractWidget widget)) continue;
-                boolean compact = widget.getWidth() <= 24 && widget.getHeight() <= 24;
-                boolean nearBottom = widget.getY() >= screenBottom - 40;
-                boolean outsideEditorColumn = widget.getX() + widget.getWidth() <= editorX - 2
-                        || widget.getX() >= editorX + editorWidth + 2;
-                if (compact && nearBottom && outsideEditorColumn) utilityButtons.add(widget);
+
+                // The title-screen Language and Accessibility controls can be
+                // rendered as larger icon buttons (e.g. by other menu mods).
+                // Identify the pair by their outer-corner placement instead
+                // of assuming the vanilla 20x20 dimensions.
+                boolean compact = widget.getWidth() <= 48 && widget.getHeight() <= 48;
+                boolean nearBottom = widget.getY() >= screenBottom - 64;
+                boolean atLeftEdge = widget.getX() <= screenWidth / 4;
+                boolean atRightEdge = widget.getX() + widget.getWidth() >= screenWidth * 3 / 4;
+                if (compact && nearBottom && (atLeftEdge || atRightEdge)) {
+                    utilityButtons.add(widget);
+                }
             }
         }
 
