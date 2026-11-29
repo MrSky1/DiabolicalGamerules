@@ -306,7 +306,7 @@ public final class GameruleEditorScreen extends Screen {
             String row = rows.get(rowStart + i);
             int y = LIST_TOP + i * ROW_HEIGHT;
             if (row.startsWith("#")) {
-                graphics.fill(listLeft(), y + 1, listRight(), y + ROW_HEIGHT - 2, 0x884A4A4A);
+                graphics.fill(listLeft(), y + 1, listRight(), y + ROW_HEIGHT - 2, 0x88000000);
                 String heading = fitText(row.substring(1), listWidth() - 16);
                 int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
                 graphics.drawString(font, heading, headingX, y + 8, 0xFFFFD700, true);
