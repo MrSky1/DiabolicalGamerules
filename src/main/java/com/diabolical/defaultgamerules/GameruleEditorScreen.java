@@ -181,7 +181,7 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, "Automatically save editor changes", width / 2 - 150, 126, 0xFFFFFF);
         graphics.drawString(font, "Autosave interval (seconds)", width / 2 - 150, 152, 0xFFFFFF);
         graphics.drawString(font, "Gamerules", 12, 202, 0xFFFF55);
-        graphics.drawString(font, "Saved gamerule overrides: " + gamerules.size() + " | Page " + (page + 1), 12, 206, 0xFFFFFF);
+        graphics.drawString(font, "Saved gamerule overrides: " + gamerules.size() + " | Page " + (page + 1), 12, 212, 0xFFFFFF);
         int rowY = 228;
         int row = 0;
         int skipped = 0;
