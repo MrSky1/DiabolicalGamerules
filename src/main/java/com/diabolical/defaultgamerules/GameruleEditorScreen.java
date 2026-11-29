@@ -172,7 +172,7 @@ public final class GameruleEditorScreen extends Screen {
                 "If enabled, the editor will autosave your changes every interval."));
         addRenderableWidget(new EditorToggleButton(configControlX, 148, 75, 20, buttonsVisible,
                 b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
-                "If enabled, the Editor button will be visible on the main menu and pause menu."));
+                "If enabled, a button to bring up the Config/Gamerules Editor will appear on the main menu and pause menu."));
         intervalInput = new EditBox(font, configControlX - 10, 174, 85, 20, Component.literal("Autosave interval"));
         intervalInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Interval between autosaves, in seconds. Default is 30 seconds.")));
