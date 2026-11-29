@@ -319,7 +319,7 @@ public final class GameruleEditorScreen extends Screen {
 
         graphics.fill(center - 160, height - 25, center + 160, height - 5, 0xCC202020);
         graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
-        int color = status.startsWith("Save failed") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
+        int color = status.startsWith("Save failed") || status.equals("Gamerules reset") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
         graphics.drawCenteredString(font, status, center, height - 19, color);
     }
 
