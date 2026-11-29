@@ -41,6 +41,10 @@ public final class GameruleDefaults {
     public static boolean editorButtonTextGrowsAndShrinks() { return editorButtonTextGrowsAndShrinks; }
     public static boolean autoSaveEditorChanges() { return autoSaveEditorChanges; }
     public static int autoSaveEditorInterval() { return autoSaveEditorInterval; }
+    public static void updateRuntimeMenuEffects(boolean rainbow, boolean animated) {
+        rainbowOutlineOnHover = rainbow;
+        editorButtonTextGrowsAndShrinks = animated;
+    }
 
     public static synchronized String editorSnapshot() {
         StringBuilder snapshot = new StringBuilder();
