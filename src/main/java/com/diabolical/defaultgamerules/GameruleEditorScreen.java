@@ -295,7 +295,6 @@ public final class GameruleEditorScreen extends Screen {
                 String heading = fitText(row.substring(1), listWidth() - 16);
                 int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
                 graphics.drawString(font, heading, headingX, y + 8, 0xFFFFD700, true);
-                graphics.fill(headingX, y + 18, headingX + font.width(heading), y + 19, 0xFFFFD700);
             } else {
                 String path = row.substring(row.indexOf(':') + 1);
                 graphics.drawString(font, fitText(path, labelWidth()), labelX(), y + 8, 0xFFDDDDDD);
