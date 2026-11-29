@@ -153,7 +153,6 @@ public final class GameruleSelectionScreen extends Screen {
                 String heading = fitText(item.substring(1), listWidth() - 16);
                 int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
                 graphics.drawString(font, heading, headingX, y + 8, 0xFFFFD700, true);
-                graphics.fill(headingX, y + 18, headingX + font.width(heading), y + 19, 0xFFFFD700);
             }
         }
         graphics.disableScissor();
