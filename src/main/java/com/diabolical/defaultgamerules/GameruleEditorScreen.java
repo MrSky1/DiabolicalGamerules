@@ -19,7 +19,7 @@ public final class GameruleEditorScreen extends Screen {
     private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
     private final List<String> mods = new ArrayList<>();
-    private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave;
+    private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave, buttonsVisible;
     private int autoSaveInterval;
     private String status = "All changes saved";
     private boolean dirty;
@@ -28,7 +28,7 @@ public final class GameruleEditorScreen extends Screen {
     private int modScrollOffset;
     private EditBox intervalInput;
     private static final int ROW_HEIGHT = 26;
-    private static final int LIST_TOP = 226;
+    private static final int LIST_TOP = 250;
     private static final int ROWS_VISIBLE_MIN = 1;
     private static final int SIDEBAR_WIDTH = 112;
 
@@ -44,6 +44,7 @@ public final class GameruleEditorScreen extends Screen {
         animatedText = GameruleDefaults.editorButtonTextGrowsAndShrinks();
         autoSave = GameruleDefaults.autoSaveEditorChanges();
         autoSaveInterval = GameruleDefaults.autoSaveEditorInterval();
+        buttonsVisible = GameruleDefaults.gameruleEditorButtonsVisible();
         if (serverSnapshot != null) loadSnapshot(serverSnapshot);
         rebuildMods();
     }
@@ -59,6 +60,7 @@ public final class GameruleEditorScreen extends Screen {
                 case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
                 case "editorButtonTextGrowsAndShrinks" -> animatedText = Boolean.parseBoolean(value);
                 case "autoSaveEditorChanges" -> autoSave = Boolean.parseBoolean(value);
+                case "gameruleEditorButtonsVisible" -> buttonsVisible = Boolean.parseBoolean(value);
                 case "autoSaveEditorInterval" -> {
                     try { autoSaveInterval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
                     catch (NumberFormatException ignored) { autoSaveInterval = 30; }
@@ -75,6 +77,7 @@ public final class GameruleEditorScreen extends Screen {
         out.append("editorButtonTextGrowsAndShrinks=").append(animatedText).append("\n");
         out.append("autoSaveEditorChanges=").append(autoSave).append("\n");
         out.append("autoSaveEditorInterval=").append(autoSaveInterval).append("\n");
+        out.append("gameruleEditorButtonsVisible=").append(buttonsVisible).append("\n");
         gamerules.forEach((id, value) -> out.append("rule:").append(id).append("=").append(value).append("\n"));
         return out.toString();
     }
@@ -166,7 +169,10 @@ public final class GameruleEditorScreen extends Screen {
         addRenderableWidget(new EditorToggleButton(configControlX, 124, 75, 20, autoSave,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
                 "If enabled, the editor will autosave your changes every interval."));
-        intervalInput = new EditBox(font, configControlX - 10, 150, 85, 20, Component.literal("Autosave interval"));
+        addRenderableWidget(new EditorToggleButton(configControlX, 148, 75, 20, buttonsVisible,
+                b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
+                "If enabled, the Editor button will be visible on the main menu and pause menu."));
+        intervalInput = new EditBox(font, configControlX - 10, 174, 85, 20, Component.literal("Autosave interval"));
         intervalInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Interval between autosaves, in seconds. Default is 30 seconds.")));
         intervalInput.setValue(Integer.toString(autoSaveInterval));
@@ -228,7 +234,7 @@ public final class GameruleEditorScreen extends Screen {
                 .bounds(center - 92, bottom, 90, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Reset").withStyle(ChatFormatting.RED),
                 b -> resetGamerules()).bounds(center + 2, bottom, 90, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> cancelAndSave())
                 .bounds(center + 96, bottom, 90, 20).build());
     }
 
@@ -266,13 +272,18 @@ public final class GameruleEditorScreen extends Screen {
         rebuildWidgets();
     }
 
+    private void cancelAndSave() {
+        save();
+        minecraft.setScreen(parent);
+    }
+
     private void save() {
         try {
             if (serverMode) {
                 NetworkHandler.saveEditor(snapshot());
                 status = "Saving changes...";
             } else {
-                GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval);
+                GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval, buttonsVisible);
                 status = "All changes saved successfully";
             }
             dirty = false; autosaveTicks = 0;
@@ -293,8 +304,9 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, fitText("Rainbow on hover", configLabelWidth()), configLabelX(), 82, 0xFFFFFF);
         graphics.drawString(font, fitText("Editor text grows and shrinks", configLabelWidth()), configLabelX(), 106, 0xFFFFFF);
         graphics.drawString(font, fitText("Automatically save editor changes", configLabelWidth()), configLabelX(), 130, 0xFFFFFF);
-        graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 155, 0xFFFFFF);
-        graphics.drawCenteredString(font, "Gamerules", center, 174, 0xFFFF55);
+        graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 179, 0xFFFFFF);
+        graphics.drawString(font, fitText("Editor buttons visible", configLabelWidth()), configLabelX(), 154, 0xFFFFFF);
+        graphics.drawCenteredString(font, "Gamerules", center, 198, 0xFFFF55);
         graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
         graphics.drawString(font, "Saved overrides: " + gamerules.size(), listLeft(), LIST_TOP - 15, 0xFFFFFF);
 
