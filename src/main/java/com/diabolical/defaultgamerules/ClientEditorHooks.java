@@ -91,24 +91,38 @@ public final class ClientEditorHooks {
     private static void alignTitleScreenUtilityButtons(ScreenEvent.Init.Post event,
                                                         int editorX, int editorY,
                                                         int editorWidth, int editorHeight) {
-        List<AbstractWidget> sideButtons = new ArrayList<>();
-        int screenBottom = event.getScreen().height;
+        List<AbstractWidget> utilityButtons = new ArrayList<>();
+        String languageLabel = Component.translatable("options.language").getString();
+        String accessibilityLabel = Component.translatable("narrator.button.accessibility").getString();
 
         for (var listener : event.getScreen().children()) {
             if (!(listener instanceof AbstractWidget widget)) continue;
-
-            // Vanilla Language and Accessibility controls are compact buttons
-            // at the bottom corners of the title screen. Preserve their x
-            // positions, and move only the pair onto the Editor button's row.
-            boolean compact = widget.getWidth() <= 24 && widget.getHeight() <= 24;
-            boolean nearBottom = widget.getY() >= screenBottom - 40;
-            boolean outsideEditorColumn = widget.getX() + widget.getWidth() <= editorX - 2
-                    || widget.getX() >= editorX + editorWidth + 2;
-            if (compact && nearBottom && outsideEditorColumn) sideButtons.add(widget);
+            String label = widget.getMessage().getString();
+            if (label.equals(languageLabel) || label.equals(accessibilityLabel)) {
+                utilityButtons.add(widget);
+            }
         }
 
-        if (sideButtons.size() == 2) {
-            for (AbstractWidget widget : sideButtons) {
+        // Prefer the actual localized controls. Some menu-mod combinations
+        // replace their labels with icon-only widgets, so retain a conservative
+        // bottom-corner fallback when exactly two compact controls are present.
+        if (utilityButtons.size() != 2) {
+            utilityButtons.clear();
+            int screenBottom = event.getScreen().height;
+            for (var listener : event.getScreen().children()) {
+                if (!(listener instanceof AbstractWidget widget)) continue;
+                boolean compact = widget.getWidth() <= 24 && widget.getHeight() <= 24;
+                boolean nearBottom = widget.getY() >= screenBottom - 40;
+                boolean outsideEditorColumn = widget.getX() + widget.getWidth() <= editorX - 2
+                        || widget.getX() >= editorX + editorWidth + 2;
+                if (compact && nearBottom && outsideEditorColumn) utilityButtons.add(widget);
+            }
+        }
+
+        // Keep their horizontal positions and align their vertical centers
+        // with the Editor button.
+        if (utilityButtons.size() == 2) {
+            for (AbstractWidget widget : utilityButtons) {
                 widget.setY(editorY + (editorHeight - widget.getHeight()) / 2);
             }
         }
