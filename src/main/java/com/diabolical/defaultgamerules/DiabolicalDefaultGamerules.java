@@ -50,7 +50,7 @@ public class DiabolicalDefaultGamerules {
                                 .executes(context -> {
                                     int count = GameruleDefaults.saveDefaults(context.getSource().getServer());
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("Saved gamerule defaults to the config."),
+                                            () -> Component.literal("Saved default gamerules to the config."),
                                             true
                                     );
                                     return count;
@@ -60,12 +60,12 @@ public class DiabolicalDefaultGamerules {
                                     int removed = GameruleDefaults.resetDefaults();
                                     if (removed < 0) {
                                         context.getSource().sendFailure(Component.literal(
-                                                "Failed to reset the gamerule config. Check the server log for details."
+                                                "Failed to remove default gamerules from the config. Check the server log for details."
                                         ));
                                         return 0;
                                     }
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("Reset the saved gamerules in the config."),
+                                            () -> Component.literal("Removed default gamerules from the config."),
                                             true
                                     );
                                     return 1;
@@ -75,12 +75,12 @@ public class DiabolicalDefaultGamerules {
                                     int count = GameruleDefaults.apply(context.getSource().getLevel());
                                     if (count == 0) {
                                         context.getSource().sendFailure(Component.literal(
-                                                "No gamerule changes applied. Check that the config contains gamerules that differ from the defaults."
+                                                "No gamerules synced. Check the config contains gamerules that actually changed."
                                         ));
                                         return 0;
                                     }
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("Applied the configured gamerules to this world."),
+                                            () -> Component.literal("Applied default gamerules to this world."),
                                             true
                                     );
                                     return count;
@@ -94,7 +94,7 @@ public class DiabolicalDefaultGamerules {
                                 .executes(context -> {
                                     NetworkHandler.openPrompt(context.getSource().getPlayerOrException(), true, true);
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("Opened the real sync prompt."),
+                                            () -> Component.literal("Opened gamerule sync prompt."),
                                             false
                                     );
                                     return 1;
@@ -103,7 +103,7 @@ public class DiabolicalDefaultGamerules {
                                 .executes(context -> {
                                     NetworkHandler.openPrompt(context.getSource().getPlayerOrException(), false, true);
                                     context.getSource().sendSuccess(
-                                            () -> Component.literal("Opened the debug prompt. Responses won't change anything."),
+                                            () -> Component.literal("Opened debug prompt."),
                                             false
                                     );
                                     return 1;
@@ -114,6 +114,9 @@ public class DiabolicalDefaultGamerules {
     private static int showHelp(CommandSourceStack source) {
         source.sendSuccess(() -> Component.translatable(
                 "commands.diabolical_default_gamerules.help.header"
+        ).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.help"
         ).withStyle(ChatFormatting.GREEN), false);
         source.sendSuccess(() -> Component.translatable(
                 "commands.diabolical_default_gamerules.help.save_defaults"
@@ -132,9 +135,6 @@ public class DiabolicalDefaultGamerules {
         ).withStyle(ChatFormatting.GREEN), false);
         source.sendSuccess(() -> Component.translatable(
                 "commands.diabolical_default_gamerules.help.open_debug_prompt"
-        ).withStyle(ChatFormatting.GREEN), false);
-        source.sendSuccess(() -> Component.translatable(
-                "commands.diabolical_default_gamerules.help.help"
         ).withStyle(ChatFormatting.GREEN), false);
         return 1;
     }
