@@ -91,6 +91,7 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     @Override protected void init() {
+        int center = width / 2;
         // A mod jump near the end can exceed the maximum scroll position.
         scrollOffset = clamp(scrollOffset, maxScroll());
         modScrollOffset = clamp(modScrollOffset, maxModScroll());
