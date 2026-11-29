@@ -15,7 +15,6 @@ import net.minecraft.world.level.GameRules;
 /** Scrollable registered-gamerule picker with owning-mod jump navigation. */
 public final class GameruleSelectionScreen extends Screen {
     private final GameruleEditorScreen parent;
-    private final Map<String, String> existing;
     private final List<String> available = new ArrayList<>();
     private final List<String> mods = new ArrayList<>();
     private int scrollOffset, modScrollOffset;
@@ -24,7 +23,6 @@ public final class GameruleSelectionScreen extends Screen {
     public GameruleSelectionScreen(GameruleEditorScreen parent, Map<String, String> existing) {
         super(Component.literal("Add Gamerule"));
         this.parent = parent;
-        this.existing = existing;
         GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
             @Override public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
                 add(key.getId(), new GameRules().getRule(key).serialize());
