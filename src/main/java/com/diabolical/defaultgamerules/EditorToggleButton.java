@@ -1,8 +1,10 @@
 package com.diabolical.defaultgamerules;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 public final class EditorToggleButton extends Button {
@@ -10,8 +12,14 @@ public final class EditorToggleButton extends Button {
 
     public EditorToggleButton(int x, int y, int width, int height, boolean initial, OnPress onPress,
                               java.util.function.BooleanSupplier enabled) {
+        this(x, y, width, height, initial, onPress, enabled, null);
+    }
+
+    public EditorToggleButton(int x, int y, int width, int height, boolean initial, OnPress onPress,
+                              java.util.function.BooleanSupplier enabled, String description) {
         super(x, y, width, height, Component.literal(initial ? "On" : "Off"), onPress, DEFAULT_NARRATION);
         this.enabled = enabled;
+        if (description != null) setTooltip(Tooltip.create(Component.literal(description)));
     }
 
     @Override
@@ -21,7 +29,7 @@ public final class EditorToggleButton extends Button {
         if (isHovered()) color = enabled.getAsBoolean() ? 0xFF2BA653 : 0xFFD43A45;
         graphics.fill(getX() + 2, getY() + 2, getX() + getWidth() - 2, getY() + getHeight() - 2, color);
         graphics.renderOutline(getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, 0xFFFFFFFF);
-        graphics.drawCenteredString(net.minecraft.client.Minecraft.getInstance().font,
+        graphics.drawCenteredString(Minecraft.getInstance().font,
                 enabled.getAsBoolean() ? "On" : "Off", getX() + getWidth() / 2, getY() + 6, 0xFFFFFFFF);
     }
 
