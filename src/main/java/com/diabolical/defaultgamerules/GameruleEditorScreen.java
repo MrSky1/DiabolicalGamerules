@@ -165,19 +165,19 @@ public final class GameruleEditorScreen extends Screen {
         int configControlX = configControlX();
         addRenderableWidget(new EditorToggleButton(configControlX, 52, 75, 20, syncOldWorlds,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds,
-                "If enabled, a prompt will appear when you join an old world, asking if you want to apply new default gamerules to it."));
+                "If enabled, a prompt will appear when you join an old world, asking if you want to apply default gamerules to it."));
         addRenderableWidget(new EditorToggleButton(configControlX, 76, 75, 20, rainbowOnHover,
                 b -> { rainbowOnHover = !rainbowOnHover; changed(); }, () -> rainbowOnHover,
-                "If enabled, the Editor button outline and text scroll through colors of the rainbow while being hovered on."));
+                "If enabled, the editor button outline and text scroll through colors of the rainbow while being hovered."));
         addRenderableWidget(new EditorToggleButton(configControlX, 100, 75, 20, animatedText,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
-                "If enabled, the Editor button text will shrink and grow in a sine wave while being hovered on."));
+                "If enabled, the editor button text will be animated while being hovered."));
         addRenderableWidget(new EditorToggleButton(configControlX, 124, 75, 20, autoSave,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
-                "If enabled, the editor will autosave your changes every interval."));
+                "If enabled, the editor will autosave your changes at every interval."));
         addRenderableWidget(new EditorToggleButton(configControlX, 148, 75, 20, buttonsVisible,
                 b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
-                "If enabled, a button to bring up the Config/Gamerules Editor will appear on the main menu and pause menu."));
+                "If enabled, a button to bring up the Config / Gamerules editor will appear on the main and pause menu."));
         intervalInput = new EditBox(font, configControlX - 10, 174, 85, 20, Component.literal("Autosave interval"));
         intervalInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Interval between autosaves, in seconds. Default is 30 seconds.")));
@@ -306,10 +306,10 @@ public final class GameruleEditorScreen extends Screen {
         int center = width / 2;
         graphics.drawCenteredString(font, title, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
-        graphics.drawString(font, fitText("Sync defaults in old worlds", configLabelWidth()), configLabelX(), 58, 0xFFFFFF);
-        graphics.drawString(font, fitText("Rainbow on hover", configLabelWidth()), configLabelX(), 82, 0xFFFFFF);
-        graphics.drawString(font, fitText("Editor text grows and shrinks", configLabelWidth()), configLabelX(), 106, 0xFFFFFF);
-        graphics.drawString(font, fitText("Automatically save editor changes", configLabelWidth()), configLabelX(), 130, 0xFFFFFF);
+        graphics.drawString(font, fitText("Sync default gamerules in old worlds", configLabelWidth()), configLabelX(), 58, 0xFFFFFF);
+        graphics.drawString(font, fitText("Rainbow animation while hovering", configLabelWidth()), configLabelX(), 82, 0xFFFFFF);
+        graphics.drawString(font, fitText("Editor button text animated while hovering", configLabelWidth()), configLabelX(), 106, 0xFFFFFF);
+        graphics.drawString(font, fitText("Editor will autosave changes", configLabelWidth()), configLabelX(), 130, 0xFFFFFF);
         graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 179, 0xFFFFFF);
         graphics.drawString(font, fitText("Editor buttons visible", configLabelWidth()), configLabelX(), 154, 0xFFFFFF);
         graphics.drawCenteredString(font, "Gamerules", center, 198, 0xFFFF55);
