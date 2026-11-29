@@ -1,17 +1,18 @@
 {
   "screen.diabolical_default_gamerules.title": "Sync Default Gamerules",
-  "screen.diabolical_default_gamerules.description": "Would you like to sync the new default gamerules to this world?",
+  "screen.diabolical_default_gamerules.description": "Would you like to sync default gamerules to this world?",
   "screen.diabolical_default_gamerules.yes": "Yes",
   "screen.diabolical_default_gamerules.no": "No",
   "screen.diabolical_default_gamerules.dont_ask_again": "Don't ask again",
-  "message.diabolical_default_gamerules.sync_success": "Successfully synced gamerules to this world (%s changed).",
-  "message.diabolical_default_gamerules.prompt_again": "This prompt will appear again the next time you join. If you don't want to see it, click Don't ask again before pressing No.",
-  "commands.diabolical_default_gamerules.help.header": "Diabolical Gamerules commands:",
+  "message.diabolical_default_gamerules.sync_success": "Synced default gamerules to this world (%s changed).",
+  "message.diabolical_default_gamerules.prompt_again": "This prompt will appear again the next time you join. If you don't want to see it again, click don't ask again.",
+  "commands.diabolical_default_gamerules.help.header": "Diabolical Gamerules Commands",
+  "commands.diabolical_default_gamerules.help.help": "help - Show this list of commands.",
   "commands.diabolical_default_gamerules.help.save_defaults": "save_defaults - Save the current world's changed gamerules as config defaults.",
   "commands.diabolical_default_gamerules.help.remove_defaults": "remove_defaults - Remove all saved gamerule defaults from the config.",
   "commands.diabolical_default_gamerules.help.sync_gamerules": "sync_gamerules - Apply the configured gamerule defaults to the current world.",
-  "commands.diabolical_default_gamerules.help.help": "help - Show this list of commands.",
+  "commands.diabolical_default_gamerules.help.open_editor": "open_editor - Open the gamerules editor.",
   "commands.diabolical_default_gamerules.help.open_sync_prompt": "open_sync_prompt - Open the gamerule sync prompt.",
-  "commands.diabolical_default_gamerules.help.open_debug_prompt": "open_debug_prompt - Open a debug version of the gamerule sync prompt.",
-  "commands.diabolical_default_gamerules.help.open_editor": "open_editor - Open the Diabolical Default Gamerules editor."
+  "commands.diabolical_default_gamerules.help.open_debug_prompt": "open_debug_prompt - Open a debug version of the gamerule sync prompt."
+  
 }
