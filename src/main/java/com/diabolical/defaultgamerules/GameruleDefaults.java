@@ -99,7 +99,9 @@ public final class GameruleDefaults {
             boolean validId = id.matches("[a-z0-9_.-]+:[A-Za-z0-9/._-]+");
             boolean validBoolean = booleanRules.contains(id) && (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false"));
             boolean validInteger = integerRules.contains(id) && value.matches("-?\\d+");
-            return !validId || (!validBoolean && !validInteger);
+            boolean validUnknown = !booleanRules.contains(id) && !integerRules.contains(id)
+                    && (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\d+"));
+            return !validId || (!validBoolean && !validInteger && !validUnknown);
         });
         saveEditorConfig(values, sync, rainbow, animated, auto, interval);
     }
