@@ -18,7 +18,7 @@ public final class GameruleEditorScreen extends Screen {
     private boolean syncOldWorlds, rainbowOutline, animatedText, autoSave;
     private int autoSaveInterval;
     private String status = "All changes saved";
-    private int scroll;
+    private int scroll;\n    private int page;
     private EditBox intervalInput;
 
     public GameruleEditorScreen(Screen parent) {
@@ -35,18 +35,14 @@ public final class GameruleEditorScreen extends Screen {
     @Override protected void init() {
         int center = width / 2;
         int bottom = height - 34;
-        addRenderableWidget(Button.builder(Component.literal("Config: Sync old worlds " + (syncOldWorlds ? "On" : "Off")), b -> {
-            syncOldWorlds = !syncOldWorlds; b.setMessage(Component.literal("Config: Sync old worlds " + (syncOldWorlds ? "On" : "Off"))); changed();
-        }).bounds(center - 150, 48, 300, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Rainbow outline on hover " + (rainbowOutline ? "On" : "Off")), b -> {
-            rainbowOutline = !rainbowOutline; b.setMessage(Component.literal("Rainbow outline on hover " + (rainbowOutline ? "On" : "Off"))); changed();
-        }).bounds(center - 150, 72, 300, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Editor text animation " + (animatedText ? "On" : "Off")), b -> {
-            animatedText = !animatedText; b.setMessage(Component.literal("Editor text animation " + (animatedText ? "On" : "Off"))); changed();
-        }).bounds(center - 150, 96, 300, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Autosave " + (autoSave ? "On" : "Off")), b -> {
-            autoSave = !autoSave; b.setMessage(Component.literal("Autosave " + (autoSave ? "On" : "Off"))); changed();
-        }).bounds(center - 150, 120, 300, 20).build());
+        addRenderableWidget(new EditorToggleButton(center + 75, 48, 75, 20, syncOldWorlds, b -> changed(), () -> syncOldWorlds));
+        addRenderableWidget(Button.builder(Component.literal("Sync defaults in old worlds"), b -> {}).bounds(center - 150, 48, 215, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Rainbow outline on hover"), b -> {}).bounds(center - 150, 72, 215, 20).build());
+        addRenderableWidget(new EditorToggleButton(center + 75, 72, 75, 20, rainbowOutline, b -> { rainbowOutline = !rainbowOutline; changed(); }, () -> rainbowOutline));
+        addRenderableWidget(Button.builder(Component.literal("Editor text grows and shrinks"), b -> {}).bounds(center - 150, 96, 215, 20).build());
+        addRenderableWidget(new EditorToggleButton(center + 75, 96, 75, 20, animatedText, b -> { animatedText = !animatedText; changed(); }, () -> animatedText));
+        addRenderableWidget(Button.builder(Component.literal("Automatically save editor changes"), b -> {}).bounds(center - 150, 120, 215, 20).build());
+        addRenderableWidget(new EditorToggleButton(center + 75, 120, 75, 20, autoSave, b -> { autoSave = !autoSave; changed(); }, () -> autoSave));
 
         intervalInput = new EditBox(font, center - 40, 146, 80, 20, Component.literal("Autosave interval"));
         intervalInput.setValue(Integer.toString(autoSaveInterval));
@@ -54,7 +50,9 @@ public final class GameruleEditorScreen extends Screen {
         intervalInput.setResponder(v -> { try { autoSaveInterval = Math.max(1, Math.min(300, Integer.parseInt(v))); changed(); } catch (NumberFormatException ignored) {} });
         addRenderableWidget(intervalInput);
 
-        addRenderableWidget(Button.builder(Component.literal("Add gamerule"), b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules))).bounds(center - 150, 174, 145, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Add"), b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules))).bounds(center - 150, 174, 75, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Previous"), b -> { page = Math.max(0, page - 1); rebuildWidgets(); }).bounds(center - 70, 174, 75, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Next"), b -> { if ((page + 1) * 8 < gamerules.size()) page++; rebuildWidgets(); }).bounds(center + 10, 174, 75, 20).build());
 
         int rowY = 222;
         int rowCount = 0;
@@ -65,12 +63,10 @@ public final class GameruleEditorScreen extends Screen {
             int y = rowY + rowCount * 24;
             addRenderableWidget(Button.builder(Component.literal(id), b -> {}).bounds(12, y, 190, 20).build());
             if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
-                addRenderableWidget(Button.builder(Component.literal(Boolean.parseBoolean(value) ? "On" : "Off"), b -> {
-                    String next = Boolean.toString(!Boolean.parseBoolean(gamerules.get(id)));
-                    gamerules.put(id, next);
-                    b.setMessage(Component.literal(Boolean.parseBoolean(next) ? "On" : "Off"));
+                addRenderableWidget(new EditorToggleButton(center + 35, y, 75, 20, Boolean.parseBoolean(value), b -> {
+                    gamerules.put(id, Boolean.toString(!Boolean.parseBoolean(gamerules.get(id))));
                     changed();
-                }).bounds(center + 35, y, 75, 20).build());
+                }, () -> Boolean.parseBoolean(gamerules.get(id))));
             } else {
                 EditBox valueInput = new EditBox(font, center + 15, y, 100, 20, Component.literal(id));
                 valueInput.setValue(value);
@@ -120,7 +116,9 @@ public final class GameruleEditorScreen extends Screen {
             graphics.drawString(font, entry.getKey() + " = " + entry.getValue(), 20, y, 0xDDDDDD);
             y += 13;
         }
-        graphics.drawCenteredString(font, status, width / 2, height - 48, status.startsWith("Save failed") ? 0xFF5555 : status.startsWith("Unsaved") ? 0xFFFF55 : 0x55FF55);
+        graphics.fill(width / 2 - 160, height - 54, width / 2 + 160, height - 34, 0xCC202020);
+        graphics.renderOutline(width / 2 - 160, height - 54, 320, 20, 0xFF777777);
+        graphics.drawCenteredString(font, status, width / 2, height - 48, status.startsWith("Save failed") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55);
     }
 
     void addGamerule(String id, String value) {
