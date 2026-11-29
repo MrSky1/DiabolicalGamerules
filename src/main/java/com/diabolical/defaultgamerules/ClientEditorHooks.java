@@ -1,9 +1,10 @@
 package com.diabolical.defaultgamerules;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -17,6 +18,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = DiabolicalDefaultGamerules.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientEditorHooks {
+    private static final String EDITOR_LABEL = "Diabolical Gamerules Editor";
+
     private ClientEditorHooks() {}
 
     @SubscribeEvent
@@ -36,48 +39,78 @@ public final class ClientEditorHooks {
     }
 
     private static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen)
-                && !(event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen)) return;
+        boolean titleScreen = event.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen;
+        boolean pauseScreen = event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen;
+        if (!titleScreen && !pauseScreen) return;
 
+        // Do not touch the vanilla layout unless the editor can actually be
+        // inserted. This also restores the normal Language/Accessibility row
+        // automatically whenever the screen is rebuilt with this option off.
         if (!GameruleDefaults.gameruleEditorButtonsVisible()) return;
 
-        AbstractWidget modsButton = null;
-        String modsLabel = Component.translatable("fml.menu.mods").getString();
-        for (GuiEventListener listener : event.getScreen().children()) {
-            if (listener instanceof AbstractWidget widget
-                    && widget instanceof Button
-                    && (widget.getMessage().getString().equals(modsLabel)
-                    || widget.getMessage().getString().equals("Mods"))) {
-                modsButton = widget;
-                break;
-            }
-        }
-
-        // Insert the shortcut into the existing centered button column and move
-        // the affected buttons down to make room without overlapping them.
+        AbstractWidget modsButton = findModsButton(event);
         if (modsButton == null) return;
-        int modsY = modsButton.getY();
-        int columnLeft = modsButton.getX();
-        int columnRight = columnLeft + modsButton.getWidth();
-        for (GuiEventListener listener : event.getScreen().children()) {
+
+        int editorX = modsButton.getX();
+        int editorY = modsButton.getY() + modsButton.getHeight() + 4;
+        int editorWidth = modsButton.getWidth();
+        int editorHeight = modsButton.getHeight();
+
+        // Make room below Mods by moving every overlapping-column widget at or
+        // below the insertion point. No dependency on Report Bugs / Feedback,
+        // or on a specific vanilla Button subclass, is required.
+        for (var listener : event.getScreen().children()) {
             if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
-
-            int widgetLeft = widget.getX();
-            int widgetRight = widgetLeft + widget.getWidth();
-            boolean overlapsButtonColumn = widgetLeft < columnRight && widgetRight > columnLeft;
-            // Keep the Mods button in place and insert the editor directly
-            // beneath it in both menus.
-            boolean isAtOrBelowInsertionPoint = widget.getY() > modsY;
-
-            if (overlapsButtonColumn && isAtOrBelowInsertionPoint) {
-                widget.setY(widget.getY() + 24);
+            boolean overlapsColumn = widget.getX() < editorX + editorWidth
+                    && widget.getX() + widget.getWidth() > editorX;
+            if (overlapsColumn && widget.getY() >= editorY) {
+                widget.setY(widget.getY() + editorHeight + 4);
             }
         }
 
-        int editorY = modsY + 24;
-        event.addListener(new AnimatedEditorButton(modsButton.getX(), editorY,
-                modsButton.getWidth(), modsButton.getHeight(),
-                Component.literal("Diabolical Gamerules Editor"),
+        if (titleScreen) {
+            alignTitleScreenUtilityButtons(event, editorX, editorY, editorWidth, editorHeight);
+        }
+
+        event.addListener(new AnimatedEditorButton(editorX, editorY, editorWidth, editorHeight,
+                Component.literal(EDITOR_LABEL),
                 button -> ClientEditorHandler.openFromMenu(event.getScreen())));
+    }
+
+    private static AbstractWidget findModsButton(ScreenEvent.Init.Post event) {
+        String translatedLabel = Component.translatable("fml.menu.mods").getString();
+        for (var listener : event.getScreen().children()) {
+            if (listener instanceof AbstractWidget widget) {
+                String label = widget.getMessage().getString();
+                if (label.equals(translatedLabel) || label.equals("Mods")) return widget;
+            }
+        }
+        return null;
+    }
+
+    private static void alignTitleScreenUtilityButtons(ScreenEvent.Init.Post event,
+                                                        int editorX, int editorY,
+                                                        int editorWidth, int editorHeight) {
+        List<AbstractWidget> sideButtons = new ArrayList<>();
+        int screenBottom = event.getScreen().height;
+
+        for (var listener : event.getScreen().children()) {
+            if (!(listener instanceof AbstractWidget widget)) continue;
+
+            // Vanilla Language and Accessibility controls are compact buttons
+            // at the bottom corners of the title screen. Preserve their x
+            // positions, and move only the pair onto the Editor button's row.
+            boolean compact = widget.getWidth() <= 24 && widget.getHeight() <= 24;
+            boolean nearBottom = widget.getY() >= screenBottom - 40;
+            boolean outsideEditorColumn = widget.getX() + widget.getWidth() <= editorX - 2
+                    || widget.getX() >= editorX + editorWidth + 2;
+            if (compact && nearBottom && outsideEditorColumn) sideButtons.add(widget);
+        }
+
+        if (sideButtons.size() == 2) {
+            for (AbstractWidget widget : sideButtons) {
+                widget.setY(editorY + (editorHeight - widget.getHeight()) / 2);
+            }
+        }
     }
 }
