@@ -176,14 +176,14 @@ public final class GameruleEditorScreen extends Screen {
                 input.setResponder(v -> { if (v.matches("-?\\d+")) { gamerules.put(id, v); changed(); } });
                 addRenderableWidget(input);
             }
-            addRenderableWidget(Button.builder(Component.literal("×"), b -> {
+            addRenderableWidget(new GameruleRemoveButton(listRight() - 24, y, 20, 20, b -> {
                 gamerules.remove(id);
                 rebuildMods();
                 scrollOffset = clamp(scrollOffset, 0, maxScroll());
                 modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
                 changed();
                 rebuildWidgets();
-            }).bounds(listRight() - 24, y, 20, 20).build());
+            }));
         }
 
         int modCount = Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll()));
