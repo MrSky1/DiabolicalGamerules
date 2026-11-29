@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 public final class AnimatedEditorButton extends Button {
     private static final long WAVE_PERIOD_MS = 900L;
     private static final double LETTER_PHASE_OFFSET = 0.38D;
-    private static final float WAVE_HEIGHT = 3.0F;
+    private static final float WAVE_HEIGHT = 1.95F;
     private boolean wasHovered;
     private long hoverStartedAt;
 
