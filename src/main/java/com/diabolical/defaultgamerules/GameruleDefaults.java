@@ -78,6 +78,24 @@ public final class GameruleDefaults {
                 }
             }
         }
+        Set<String> booleanRules = new HashSet<>();
+        Set<String> integerRules = new HashSet<>();
+        GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+            @Override public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
+                booleanRules.add(editorRuleId(key.getId()));
+            }
+            @Override public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
+                integerRules.add(editorRuleId(key.getId()));
+            }
+        });
+        values.entrySet().removeIf(entry -> {
+            String id = entry.getKey();
+            String value = entry.getValue();
+            boolean validId = id.matches("[a-z0-9_.-]+:[a-z0-9/._-]+");
+            boolean validBoolean = booleanRules.contains(id) && (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false"));
+            boolean validInteger = integerRules.contains(id) && value.matches("-?\\\\d+");
+            return !validId || (!validBoolean && !validInteger);
+        });
         saveEditorConfig(values, sync, rainbow, animated, auto, interval);
     }
 
