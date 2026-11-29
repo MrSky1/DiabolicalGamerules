@@ -1,6 +1,7 @@
 package com.diabolical.defaultgamerules;
 
-import net.minecraft.client.Minecraft;\nimport net.minecraft.client.gui.components.Button;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
@@ -34,10 +35,8 @@ public final class ClientEditorHooks {
         int y = event.getScreen() instanceof TitleScreen
                 ? modsButton.getY() - 24
                 : modsButton.getY() + modsButton.getHeight() + 4;
-        int x = modsButton.getX();
-        int w = modsButton.getWidth();
-        event.addListener(Button.builder(Component.literal("Diabolical Editor"), button ->
-                event.getScreen().getMinecraft().setScreen(new GameruleEditorScreen(event.getScreen())))
-                .bounds(x, y, w, modsButton.getHeight()).build());
+        event.addListener(new AnimatedEditorButton(modsButton.getX(), y, modsButton.getWidth(),
+                modsButton.getHeight(), Component.literal("Diabolical Editor"),
+                button -> Minecraft.getInstance().setScreen(new GameruleEditorScreen(event.getScreen()))));
     }
 }
