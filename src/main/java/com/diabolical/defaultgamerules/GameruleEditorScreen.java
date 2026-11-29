@@ -99,7 +99,9 @@ public final class GameruleEditorScreen extends Screen {
         intervalInput.setResponder(v -> {
             try {
                 int parsed = Integer.parseInt(v);
-                if (parsed >= 1 && parsed <= 300) { autoSaveInterval = parsed; changed(); }
+                int clamped = Math.max(1, Math.min(300, parsed));
+                if (parsed != clamped) intervalInput.setValue(Integer.toString(clamped));
+                if (clamped != autoSaveInterval) { autoSaveInterval = clamped; changed(); }
             } catch (NumberFormatException ignored) {}
         });
         addRenderableWidget(intervalInput);
