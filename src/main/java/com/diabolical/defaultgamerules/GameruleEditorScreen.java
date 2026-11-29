@@ -39,7 +39,7 @@ public final class GameruleEditorScreen extends Screen {
         this.serverMode = serverSnapshot != null;
         gamerules.putAll(GameruleDefaults.getEditorGamerules());
         syncOldWorlds = GameruleDefaults.shouldPromptOldWorlds();
-        rainbowOnHover = GameruleDefaults.rainbowOnHoverOnHover();
+        rainbowOnHover = GameruleDefaults.rainbowOnHover();
         animatedText = GameruleDefaults.editorButtonTextGrowsAndShrinks();
         autoSave = GameruleDefaults.autoSaveEditorChanges();
         autoSaveInterval = GameruleDefaults.autoSaveEditorInterval();
@@ -55,7 +55,7 @@ public final class GameruleEditorScreen extends Screen {
             String key = line.substring(0, split), value = line.substring(split + 1);
             switch (key) {
                 case "syncDefaultsInOldWorld" -> syncOldWorlds = Boolean.parseBoolean(value);
-                case "rainbowOnHoverOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
+                case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
                 case "editorButtonTextGrowsAndShrinks" -> animatedText = Boolean.parseBoolean(value);
                 case "autoSaveEditorChanges" -> autoSave = Boolean.parseBoolean(value);
                 case "autoSaveEditorInterval" -> {
@@ -70,7 +70,7 @@ public final class GameruleEditorScreen extends Screen {
     private String snapshot() {
         StringBuilder out = new StringBuilder();
         out.append("syncDefaultsInOldWorld=").append(syncOldWorlds).append("\n");
-        out.append("rainbowOnHoverOnHover=").append(rainbowOnHover).append("\n");
+        out.append("rainbowOnHover=").append(rainbowOnHover).append("\n");
         out.append("editorButtonTextGrowsAndShrinks=").append(animatedText).append("\n");
         out.append("autoSaveEditorChanges=").append(autoSave).append("\n");
         out.append("autoSaveEditorInterval=").append(autoSaveInterval).append("\n");
