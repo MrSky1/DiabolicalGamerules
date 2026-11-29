@@ -35,6 +35,8 @@ public final class ClientEditorHooks {
         if (!(event.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen)
                 && !(event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen)) return;
 
+        if (!GameruleDefaults.gameruleEditorButtonsVisible()) return;
+
         // Keep the shortcut independent of vanilla's changing menu-button layout.
         int x = 8;
         int y = 8;
