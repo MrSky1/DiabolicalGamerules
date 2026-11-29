@@ -18,7 +18,7 @@ public final class GameruleEditorScreen extends Screen {
     private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>();
     private final List<String> mods = new ArrayList<>();
-    private boolean syncOldWorlds, rainbowOutline, animatedText, autoSave;
+    private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave;
     private int autoSaveInterval;
     private String status = "All changes saved";
     private boolean dirty;
@@ -39,7 +39,7 @@ public final class GameruleEditorScreen extends Screen {
         this.serverMode = serverSnapshot != null;
         gamerules.putAll(GameruleDefaults.getEditorGamerules());
         syncOldWorlds = GameruleDefaults.shouldPromptOldWorlds();
-        rainbowOutline = GameruleDefaults.rainbowOutlineOnHover();
+        rainbowOnHover = GameruleDefaults.rainbowOnHoverOnHover();
         animatedText = GameruleDefaults.editorButtonTextGrowsAndShrinks();
         autoSave = GameruleDefaults.autoSaveEditorChanges();
         autoSaveInterval = GameruleDefaults.autoSaveEditorInterval();
@@ -55,7 +55,7 @@ public final class GameruleEditorScreen extends Screen {
             String key = line.substring(0, split), value = line.substring(split + 1);
             switch (key) {
                 case "syncDefaultsInOldWorld" -> syncOldWorlds = Boolean.parseBoolean(value);
-                case "rainbowOutlineOnHover" -> rainbowOutline = Boolean.parseBoolean(value);
+                case "rainbowOnHoverOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
                 case "editorButtonTextGrowsAndShrinks" -> animatedText = Boolean.parseBoolean(value);
                 case "autoSaveEditorChanges" -> autoSave = Boolean.parseBoolean(value);
                 case "autoSaveEditorInterval" -> {
@@ -70,7 +70,7 @@ public final class GameruleEditorScreen extends Screen {
     private String snapshot() {
         StringBuilder out = new StringBuilder();
         out.append("syncDefaultsInOldWorld=").append(syncOldWorlds).append("\n");
-        out.append("rainbowOutlineOnHover=").append(rainbowOutline).append("\n");
+        out.append("rainbowOnHoverOnHover=").append(rainbowOnHover).append("\n");
         out.append("editorButtonTextGrowsAndShrinks=").append(animatedText).append("\n");
         out.append("autoSaveEditorChanges=").append(autoSave).append("\n");
         out.append("autoSaveEditorInterval=").append(autoSaveInterval).append("\n");
@@ -134,9 +134,9 @@ public final class GameruleEditorScreen extends Screen {
         int center = width / 2;
         addRenderableWidget(new EditorToggleButton(center + 105, 52, 75, 20, syncOldWorlds,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds));
-        addRenderableWidget(new EditorToggleButton(center + 105, 76, 75, 20, rainbowOutline,
-                b -> { rainbowOutline = !rainbowOutline; changed(); }, () -> rainbowOutline,
-                "If enabled, the Editor button outline scrolls through colors of the rainbow while being hovered on."));
+        addRenderableWidget(new EditorToggleButton(center + 105, 76, 75, 20, rainbowOnHover,
+                b -> { rainbowOnHover = !rainbowOnHover; changed(); }, () -> rainbowOnHover,
+                "If enabled, the Editor button outline and text scroll through colors of the rainbow while being hovered on."));
         addRenderableWidget(new EditorToggleButton(center + 105, 100, 75, 20, animatedText,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
                 "If enabled, the Editor button text will shrink and grow in a sine wave while being hovered on."));
@@ -232,7 +232,7 @@ public final class GameruleEditorScreen extends Screen {
                 NetworkHandler.saveEditor(snapshot());
                 status = "Saving changes...";
             } else {
-                GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOutline, animatedText, autoSave, autoSaveInterval);
+                GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval);
                 status = "All changes saved successfully";
             }
             dirty = false; autosaveTicks = 0;
@@ -250,7 +250,7 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawCenteredString(font, title, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
         graphics.drawString(font, "Sync defaults in old worlds", center - 185, 58, 0xFFFFFF);
-        graphics.drawString(font, "Rainbow outline on hover", center - 185, 82, 0xFFFFFF);
+        graphics.drawString(font, "Rainbow on hover", center - 185, 82, 0xFFFFFF);
         graphics.drawString(font, "Editor text grows and shrinks", center - 185, 106, 0xFFFFFF);
         graphics.drawString(font, "Automatically save editor changes", center - 185, 130, 0xFFFFFF);
         graphics.drawString(font, "Autosave interval (seconds)", center - 185, 155, 0xFFFFFF);
