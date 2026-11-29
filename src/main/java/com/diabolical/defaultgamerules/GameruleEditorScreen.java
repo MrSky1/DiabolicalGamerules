@@ -85,9 +85,11 @@ public final class GameruleEditorScreen extends Screen {
         addRenderableWidget(new EditorToggleButton(center + 75, 48, 75, 20, syncOldWorlds,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds));
         addRenderableWidget(new EditorToggleButton(center + 75, 72, 75, 20, rainbowOutline,
-                b -> { rainbowOutline = !rainbowOutline; changed(); }, () -> rainbowOutline));
+                b -> { rainbowOutline = !rainbowOutline; changed(); }, () -> rainbowOutline,
+                "If enabled, the Editor button outline scrolls through colors of the rainbow while being hovered on."));
         addRenderableWidget(new EditorToggleButton(center + 75, 96, 75, 20, animatedText,
-                b -> { animatedText = !animatedText; changed(); }, () -> animatedText));
+                b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
+                "If enabled, the Editor button text will shrink and grow in a sine wave while being hovered on."));
         addRenderableWidget(new EditorToggleButton(center + 75, 120, 75, 20, autoSave,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave));
 
