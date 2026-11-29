@@ -9,6 +9,7 @@ public final class ClientEditorHandler {
         if (Minecraft.getInstance().getConnection() != null) {
             NetworkHandler.requestServerEditor();
         }
+        pendingParent = parent;
         Minecraft.getInstance().setScreen(new GameruleEditorScreen(parent));
     }
 
@@ -19,6 +20,8 @@ public final class ClientEditorHandler {
     }
 
     public static void openServerEditor(String snapshot) {
-        Minecraft.getInstance().setScreen(new GameruleEditorScreen(Minecraft.getInstance().screen, snapshot));
+        net.minecraft.client.gui.screens.Screen parent = pendingParent != null ? pendingParent : Minecraft.getInstance().screen;
+        pendingParent = null;
+        Minecraft.getInstance().setScreen(new GameruleEditorScreen(parent, snapshot));
     }
 }
