@@ -85,7 +85,10 @@ public final class NetworkHandler {
                 context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         if (player.hasPermissions(2)) openEditor(player);
-                        else player.sendSystemMessage(net.minecraft.network.chat.Component.literal("You need operator permission level 2 to edit gamerule defaults."));
+                        else {
+                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("You need operator permission level 2 to edit gamerule defaults."));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, false, false));
+                        }
                     }
                 }));
         registrar.playToClient(OpenPrompt.TYPE, OpenPrompt.STREAM_CODEC, (payload, context) ->
