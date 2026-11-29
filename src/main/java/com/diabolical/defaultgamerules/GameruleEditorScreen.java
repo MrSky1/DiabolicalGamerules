@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.TreeSet;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -29,7 +28,6 @@ public final class GameruleEditorScreen extends Screen {
     private EditBox intervalInput;
     private static final int ROW_HEIGHT = 24;
     private static final int LIST_TOP = 226;
-    private static final int SIDEBAR_WIDTH = 112;
     private static final int ROWS_VISIBLE_MIN = 1;
 
     public GameruleEditorScreen(Screen parent) { this(parent, null); }
@@ -96,7 +94,6 @@ public final class GameruleEditorScreen extends Screen {
 
     @Override protected void init() {
         int center = width / 2;
-        int configLeft = center - 190;
         addRenderableWidget(new EditorToggleButton(center + 105, 52, 75, 20, syncOldWorlds,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds));
         addRenderableWidget(new EditorToggleButton(center + 105, 76, 75, 20, rainbowOutline,
