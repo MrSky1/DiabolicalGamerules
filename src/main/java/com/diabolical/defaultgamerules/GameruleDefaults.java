@@ -181,13 +181,21 @@ public final class GameruleDefaults {
 
         StringBuilder output = new StringBuilder();
         output.append("# Diabolical Default Gamerules\n");
+        output.append("\n");
         output.append("# Ask before applying configured gamerules to existing worlds.\n");
         output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\n");
-        output.append("# Only gamerules differing from their registered startup defaults are stored.\n");
-        output.append("# Gamerules are grouped by the mod that registered them.\n");
+        output.append("\n");
+        output.append("# Any gamerules changed and saved will be saved here\n");
+        output.append("# Gamerules are grouped by what mod they come from\n");
+        output.append("# Example\n");
+        output.append("# [gamerule.mod_name]\n");
+        output.append("# \"testGamerule\" = false");
+        output.append("# \"testGamerule2\" = 999");
+        output.append("\n");
+        output.append("# Saved Gamerules");
 
         if (grouped.isEmpty()) {
-            output.append("\n# No gamerule overrides are currently saved.\n");
+            output.append("\n# No gamerules are currently saved.\n");
         }
 
         grouped.forEach((modId, rules) -> {
