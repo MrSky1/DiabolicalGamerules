@@ -1,6 +1,6 @@
 package com.diabolical.defaultgamerules;
 
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.Minecraft;\nimport net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
