@@ -112,6 +112,8 @@ public final class NetworkHandler {
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
                             PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
                         }
+                     else if (context.player() instanceof ServerPlayer player) {
+                        PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, false, false));
                     }
                 }));
         registrar.playToServer(PromptResponse.TYPE, PromptResponse.STREAM_CODEC, (payload, context) ->
