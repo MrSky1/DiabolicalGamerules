@@ -23,7 +23,10 @@ public final class ClientEditorHooks {
         event.enqueueWork(() -> {
             ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID).ifPresent(container ->
                     container.registerExtensionPoint(IConfigScreenFactory.class,
-                            (mod, parent) -> new GameruleEditorScreen(parent)));
+                            (mod, parent) -> {
+                                if (Minecraft.getInstance().getConnection() != null) NetworkHandler.requestServerEditor();
+                                return new GameruleEditorScreen(parent);
+                            }));
             NeoForge.EVENT_BUS.addListener(ClientEditorHooks::onScreenInit);
         });
     }
@@ -45,6 +48,6 @@ public final class ClientEditorHooks {
                 : modsButton.getY() + modsButton.getHeight() + 4;
         event.addListener(new AnimatedEditorButton(modsButton.getX(), y, modsButton.getWidth(),
                 modsButton.getHeight(), Component.literal("Diabolical Editor"),
-                button -> Minecraft.getInstance().setScreen(new GameruleEditorScreen(event.getScreen()))));
+                button -> ClientEditorHandler.openFromMenu(event.getScreen())));
     }
 }
