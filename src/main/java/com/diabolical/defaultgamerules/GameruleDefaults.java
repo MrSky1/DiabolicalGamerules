@@ -297,6 +297,22 @@ public final class GameruleDefaults {
     }
 
     /**
+     * Removes every saved gamerule override while preserving other config settings.
+     * Returns the number of saved overrides removed, or -1 if the config could not be reset.
+     */
+    public static int resetDefaults() {
+        try {
+            Map<String, String> configured = load();
+            int removed = configured.size();
+            save(Map.of());
+            return removed;
+        } catch (IOException exception) {
+            LOGGER.error("Failed to reset gamerule defaults!", exception);
+            return -1;
+        }
+    }
+
+    /**
      * Saves gamerules that differ from their registered startup defaults.
      */
     public static int saveDefaults(MinecraftServer server) {
