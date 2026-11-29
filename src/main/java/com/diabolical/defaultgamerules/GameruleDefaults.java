@@ -74,7 +74,7 @@ public final class GameruleDefaults {
                 default -> {
                     if (!key.startsWith("rule:")) continue;
                     String id = key.substring(5);
-                    if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\\\d+")) values.put(id, value);
+                    if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\d+")) values.put(id, value);
                 }
             }
         }
@@ -265,6 +265,10 @@ public final class GameruleDefaults {
         output.append("\n");
         output.append("# Ask before applying configured gamerules to existing worlds.\n");
         output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\n");
+        output.append("rainbowOutlineOnHover = ").append(rainbowOutlineOnHover).append("\n");
+        output.append("editorButtonTextGrowsAndShrinks = ").append(editorButtonTextGrowsAndShrinks).append("\n");
+        output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n");
+        output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n");
         output.append("\n");
         output.append("# Any gamerules changed will be saved here\n");
         output.append("# Gamerules are grouped by what mod they come from\n");
@@ -350,7 +354,7 @@ public final class GameruleDefaults {
             @Override
             public void visitInteger(GameRules.Key<GameRules.IntegerValue> key,
                                      GameRules.Type<GameRules.IntegerValue> type) {
-                String id = qualifiedId(key.getId());
+                String id = editorRuleId(key.getId());
                 found.add(id);
                 String configuredValue = configured.get(id);
                 if (configuredValue == null) {
@@ -418,7 +422,7 @@ public final class GameruleDefaults {
                 String startup = defaults.getRule(key).serialize();
                 String actual = current.getRule(key).serialize();
                 if (!startup.equals(actual)) {
-                    changed.put(qualifiedId(key.getId()), actual);
+                    changed.put(editorRuleId(key.getId()), actual);
                 }
             }
         });
