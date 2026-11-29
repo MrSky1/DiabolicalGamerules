@@ -34,12 +34,49 @@ public final class NetworkHandler {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    public record OpenEditor(String snapshot) implements CustomPacketPayload {
+        public static final Type<OpenEditor> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(DiabolicalDefaultGamerules.MOD_ID, "open_editor"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenEditor> STREAM_CODEC =
+                StreamCodec.of((buf, payload) -> buf.writeUtf(payload.snapshot(), 32767),
+                        buf -> new OpenEditor(buf.readUtf(32767)));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record SaveEditor(String snapshot) implements CustomPacketPayload {
+        public static final Type<SaveEditor> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(DiabolicalDefaultGamerules.MOD_ID, "save_editor"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SaveEditor> STREAM_CODEC =
+                StreamCodec.of((buf, payload) -> buf.writeUtf(payload.snapshot(), 32767),
+                        buf -> new SaveEditor(buf.readUtf(32767)));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void openEditor(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new OpenEditor(GameruleDefaults.editorSnapshot()));
+    }
+
+    public static void saveEditor(String snapshot) {
+        PacketDistributor.sendToServer(new SaveEditor(snapshot));
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToClient(OpenPrompt.TYPE, OpenPrompt.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> {
                     if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
                         ClientPromptHandler.open(payload.realPrompt(), payload.testPrompt());
+                    }
+                }));
+        registrar.playToClient(OpenEditor.TYPE, OpenEditor.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> ClientEditorHandler.openServerEditor(payload.snapshot())));
+        registrar.playToServer(SaveEditor.TYPE, SaveEditor.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && player.hasPermissions(2)) {
+                        try {
+                            GameruleDefaults.applyEditorSnapshot(payload.snapshot());
+                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Editor configuration saved."));
+                        } catch (java.io.IOException exception) {
+                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
+                        }
                     }
                 }));
         registrar.playToServer(PromptResponse.TYPE, PromptResponse.STREAM_CODEC, (payload, context) ->
