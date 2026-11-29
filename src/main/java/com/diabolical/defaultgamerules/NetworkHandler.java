@@ -87,7 +87,7 @@ public final class NetworkHandler {
                         if (player.hasPermissions(2)) openEditor(player);
                         else {
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("You need operator permission level 2 to edit gamerule defaults."));
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, false, false));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
                         }
                     }
                 }));
@@ -121,7 +121,7 @@ public final class NetworkHandler {
                             PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
                         }
                      else if (context.player() instanceof ServerPlayer player) {
-                        PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, false, false));
+                        PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOutlineOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
                     }
                 }));
         registrar.playToServer(PromptResponse.TYPE, PromptResponse.STREAM_CODEC, (payload, context) ->
