@@ -29,6 +29,7 @@ public final class GameruleEditorScreen extends Screen {
     private static final int ROW_HEIGHT = 24;
     private static final int LIST_TOP = 226;
     private static final int ROWS_VISIBLE_MIN = 1;
+    private static final int SIDEBAR_WIDTH = 112;
 
     public GameruleEditorScreen(Screen parent) { this(parent, null); }
 
