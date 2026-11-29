@@ -80,7 +80,7 @@ public final class GameruleEditorScreen extends Screen {
     @Override
     protected void init() {
         int center = width / 2;
-        int bottom = height - 34;
+        int bottom = height - 58;
 
         addRenderableWidget(new EditorToggleButton(center + 75, 48, 75, 20, syncOldWorlds,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds));
@@ -191,12 +191,12 @@ public final class GameruleEditorScreen extends Screen {
             graphics.drawString(font, entry.getKey(), 18, rowY + row * 24 + 6, 0xDDDDDD);
             row++;
         }
-        graphics.fill(width / 2 - 160, height - 54, width / 2 + 160, height - 34, 0xCC202020);
-        graphics.renderOutline(width / 2 - 160, height - 54, 320, 20, 0xFF777777);
+        graphics.fill(width / 2 - 160, height - 26, width / 2 + 160, height - 6, 0xCC202020);
+        graphics.renderOutline(width / 2 - 160, height - 26, 320, 20, 0xFF777777);
         int statusColor = status.startsWith("Save failed") ? 0xFFFF5555
                 : status.startsWith("Unsaved") ? 0xFFFFFF55
                 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
-        graphics.drawCenteredString(font, status, width / 2, height - 48, statusColor);
+        graphics.drawCenteredString(font, status, width / 2, height - 20, statusColor);
     }
 
     public void setSaveResult(boolean success) {
