@@ -33,6 +33,10 @@ You can also enable `syncDefaultsInOldWorld` in the config to show a prompt when
 
 The mod also has a gamerule gui editor! You can find it from a button in the Main Menu, Pause Menu from the Config button on the mod, or running `/diabolical_gamerules open_editor`.
 
+## Configuration
+
+The editor supports `rainbowOnHover`, `editorButtonTextAnimated`, `autoSaveEditorChanges`, `autoSaveEditorInterval`, `gameruleEditorButtonsVisible`, and `syncDefaultsInOldWorld`. The former `editorButtonTextGrowsAndShrinks` setting is still accepted for compatibility with existing configuration files and is migrated to `editorButtonTextAnimated` the next time the configuration is saved.
+
 ## License
 
 This project is licensed under the MIT License.
