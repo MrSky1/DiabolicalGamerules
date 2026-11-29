@@ -6,21 +6,29 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.ModContainer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
-@Mod(value = DiabolicalDefaultGamerules.MOD_ID, dist = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = DiabolicalDefaultGamerules.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientEditorHooks {
-    public ClientEditorHooks(ModContainer container) {
-        container.registerExtensionPoint(IConfigScreenFactory.class,
-                (mod, parent) -> new GameruleEditorScreen(parent));
-        NeoForge.EVENT_BUS.addListener(this::onScreenInit);
+    private ClientEditorHooks() {}
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID).ifPresent(container ->
+                    container.registerExtensionPoint(IConfigScreenFactory.class,
+                            (mod, parent) -> new GameruleEditorScreen(parent)));
+            NeoForge.EVENT_BUS.addListener(ClientEditorHooks::onScreenInit);
+        });
     }
 
-    private void onScreenInit(ScreenEvent.Init.Post event) {
+    private static void onScreenInit(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof TitleScreen) && !(event.getScreen() instanceof PauseScreen)) return;
 
         Button modsButton = null;
