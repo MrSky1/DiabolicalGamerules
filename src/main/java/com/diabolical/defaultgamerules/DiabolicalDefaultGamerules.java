@@ -51,6 +51,21 @@ public class DiabolicalDefaultGamerules {
                                     );
                                     return count;
                                 }))
+                        .then(Commands.literal("reset")
+                                .executes(context -> {
+                                    int removed = GameruleDefaults.resetDefaults();
+                                    if (removed < 0) {
+                                        context.getSource().sendFailure(Component.literal(
+                                                "Failed to reset the gamerule config. Check the server log for details."
+                                        ));
+                                        return 0;
+                                    }
+                                    context.getSource().sendSuccess(
+                                            () -> Component.literal("Reset the config and removed " + removed + " saved gamerule overrides."),
+                                            true
+                                    );
+                                    return 1;
+                                }))
                         .then(Commands.literal("sync_gamerules")
                                 .executes(context -> {
                                     int count = GameruleDefaults.apply(context.getSource().getLevel());
