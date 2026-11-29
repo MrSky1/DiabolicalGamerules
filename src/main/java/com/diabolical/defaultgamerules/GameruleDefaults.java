@@ -187,13 +187,14 @@ public final class GameruleDefaults {
         output.append("\n");
         output.append("# Any gamerules changed and saved will be saved here\n");
         output.append("# Gamerules are grouped by what mod they come from\n");
+        output.append("\n");
         output.append("# Example\n");
+        output.append("\n");
         output.append("# [gamerule.mod_name]\n");
         output.append("# \"testGamerule\" = false\n");
         output.append("# \"testGamerule2\" = 999\n");
         output.append("\n");
         output.append("# Saved Gamerules\n");
-        output.append("\n");
 
         if (grouped.isEmpty()) {
             output.append("\n# No gamerules are currently saved.\n");
