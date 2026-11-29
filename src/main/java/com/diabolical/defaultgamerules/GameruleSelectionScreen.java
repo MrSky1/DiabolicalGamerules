@@ -42,6 +42,10 @@ public final class GameruleSelectionScreen extends Screen {
         TreeSet<String> groups = new TreeSet<>();
         for (String item : available) { String mod = namespace(item); if (!mod.equals(DiabolicalDefaultGamerules.MOD_ID)) groups.add(mod); }
         mods.addAll(groups);
+        mods.sort((first, second) -> {
+            if (first.equals("minecraft") != second.equals("minecraft")) return first.equals("minecraft") ? -1 : 1;
+            return first.compareTo(second);
+        });
     }
 
     private static String namespace(String item) {
