@@ -57,12 +57,13 @@ public final class NetworkHandler {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record EditorSaveResult(boolean success, boolean rainbowOutline, boolean animatedText) implements CustomPacketPayload {
+    public record EditorSaveResult(boolean success, boolean rainbowOutline, boolean animatedText, boolean buttonsVisible) implements CustomPacketPayload {
         public static final Type<EditorSaveResult> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(DiabolicalDefaultGamerules.MOD_ID, "editor_save_result"));
         public static final StreamCodec<RegistryFriendlyByteBuf, EditorSaveResult> STREAM_CODEC =
                 StreamCodec.composite(ByteBufCodecs.BOOL, EditorSaveResult::success,
                         ByteBufCodecs.BOOL, EditorSaveResult::rainbowOutline,
                         ByteBufCodecs.BOOL, EditorSaveResult::animatedText,
+                        ByteBufCodecs.BOOL, EditorSaveResult::buttonsVisible,
                         EditorSaveResult::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
@@ -87,7 +88,7 @@ public final class NetworkHandler {
                         if (player.hasPermissions(2)) openEditor(player);
                         else {
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("You need operator permission level 2 to edit gamerule defaults."));
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
                         }
                     }
                 }));
@@ -116,7 +117,7 @@ public final class NetworkHandler {
                             try {
                                 GameruleDefaults.applyEditorSnapshot(payload.snapshot());
                                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Editor configuration saved."));
-                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
                             } catch (java.io.IOException exception) {
                                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
                                 PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
