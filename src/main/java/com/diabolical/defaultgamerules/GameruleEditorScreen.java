@@ -221,7 +221,7 @@ public final class GameruleEditorScreen extends Screen {
         }
 
         int bottom = height - 52;
-        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save())
+        addRenderableWidget(Button.builder(Component.literal("Save").withStyle(ChatFormatting.GREEN), b -> save())
                 .bounds(center - 162, bottom, 70, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
                 b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
