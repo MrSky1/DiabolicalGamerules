@@ -24,7 +24,10 @@ public final class ClientEditorHooks {
             ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID).ifPresent(container ->
                     container.registerExtensionPoint(IConfigScreenFactory.class,
                             (mod, parent) -> {
-                                if (Minecraft.getInstance().getConnection() != null) NetworkHandler.requestServerEditor();
+                                if (Minecraft.getInstance().getConnection() != null) {
+                                    ClientEditorHandler.prepareServerEditor(parent);
+                                    NetworkHandler.requestServerEditor();
+                                }
                                 return new GameruleEditorScreen(parent);
                             }));
             NeoForge.EVENT_BUS.addListener(ClientEditorHooks::onScreenInit);
