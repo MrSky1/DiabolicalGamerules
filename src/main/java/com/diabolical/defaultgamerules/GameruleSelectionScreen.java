@@ -54,6 +54,9 @@ public final class GameruleSelectionScreen extends Screen {
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
 
     @Override protected void init() {
+        // A mod jump near the end can exceed the maximum scroll position.
+        scrollOffset = clamp(scrollOffset, maxScroll());
+        modScrollOffset = clamp(modScrollOffset, maxModScroll());
         int center = width / 2;
         int count = Math.min(visibleRows(), available.size() - Math.min(scrollOffset, maxScroll()));
         for (int i = 0; i < count; i++) {
