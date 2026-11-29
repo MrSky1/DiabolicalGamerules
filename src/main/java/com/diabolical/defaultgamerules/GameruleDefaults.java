@@ -47,13 +47,14 @@ public final class GameruleDefaults {
     }
 
     public static synchronized String editorSnapshot() {
+        Map<String, String> rules = getEditorGamerules();
         StringBuilder snapshot = new StringBuilder();
         snapshot.append("syncDefaultsInOldWorld=").append(syncDefaultsInOldWorld).append("\n");
         snapshot.append("rainbowOutlineOnHover=").append(rainbowOutlineOnHover).append("\n");
         snapshot.append("editorButtonTextGrowsAndShrinks=").append(editorButtonTextGrowsAndShrinks).append("\n");
         snapshot.append("autoSaveEditorChanges=").append(autoSaveEditorChanges).append("\n");
         snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\n");
-        getEditorGamerules().forEach((id, value) -> snapshot.append("rule:").append(id).append("=").append(value).append("\n"));
+        rules.forEach((id, value) -> snapshot.append("rule:").append(id).append("=").append(value).append("\n"));
         return snapshot.toString();
     }
 
