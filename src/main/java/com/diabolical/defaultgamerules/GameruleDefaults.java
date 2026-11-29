@@ -28,11 +28,39 @@ public final class GameruleDefaults {
             FMLPaths.CONFIGDIR.get().resolve("diabolical_gamerule_defaults.toml");
 
     private static boolean syncDefaultsInOldWorld = false;
+    private static boolean rainbowOutlineOnHover = false;
+    private static boolean editorButtonTextGrowsAndShrinks = false;
+    private static boolean autoSaveEditorChanges = true;
+    private static int autoSaveEditorInterval = 30;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
 
     private GameruleDefaults() {}
 
     public static boolean shouldPromptOldWorlds() { return syncDefaultsInOldWorld; }
+    public static boolean rainbowOutlineOnHover() { return rainbowOutlineOnHover; }
+    public static boolean editorButtonTextGrowsAndShrinks() { return editorButtonTextGrowsAndShrinks; }
+    public static boolean autoSaveEditorChanges() { return autoSaveEditorChanges; }
+    public static int autoSaveEditorInterval() { return autoSaveEditorInterval; }
+
+    public static synchronized Map<String, String> getEditorGamerules() {
+        try {
+            return new TreeMap<>(load());
+        } catch (IOException exception) {
+            LOGGER.error("Failed to read gamerule editor config!", exception);
+            return new TreeMap<>();
+        }
+    }
+
+    public static synchronized void saveEditorConfig(Map<String, String> gamerules,
+            boolean syncOldWorlds, boolean rainbowOutline, boolean animatedText,
+            boolean autoSave, int autoSaveInterval) throws IOException {
+        syncDefaultsInOldWorld = syncOldWorlds;
+        rainbowOutlineOnHover = rainbowOutline;
+        editorButtonTextGrowsAndShrinks = animatedText;
+        autoSaveEditorChanges = autoSave;
+        autoSaveEditorInterval = Math.max(1, Math.min(300, autoSaveInterval));
+        save(new TreeMap<>(gamerules));
+    }
 
     public static void initialize() {
         try {
@@ -54,6 +82,10 @@ public final class GameruleDefaults {
         Map<String, String> result = new TreeMap<>();
         String currentNamespace = null;
         syncDefaultsInOldWorld = false;
+        rainbowOutlineOnHover = false;
+        editorButtonTextGrowsAndShrinks = false;
+        autoSaveEditorChanges = true;
+        autoSaveEditorInterval = 30;
 
         for (String original : Files.readAllLines(CONFIG)) {
             String line = original.trim();
@@ -62,9 +94,20 @@ public final class GameruleDefaults {
                 continue;
             }
 
-            if (currentNamespace == null && line.startsWith("syncDefaultsInOldWorld")) {
+            if (currentNamespace == null && line.contains("=")) {
                 int optionSeparator = line.indexOf("=");
-                if (optionSeparator >= 0) syncDefaultsInOldWorld = Boolean.parseBoolean(line.substring(optionSeparator + 1).trim());
+                String option = line.substring(0, optionSeparator).trim();
+                String value = line.substring(optionSeparator + 1).trim();
+                switch (option) {
+                    case "syncDefaultsInOldWorld" -> syncDefaultsInOldWorld = Boolean.parseBoolean(value);
+                    case "rainbowOutlineOnHover" -> rainbowOutlineOnHover = Boolean.parseBoolean(value);
+                    case "editorButtonTextGrowsAndShrinks" -> editorButtonTextGrowsAndShrinks = Boolean.parseBoolean(value);
+                    case "autoSaveEditorChanges" -> autoSaveEditorChanges = Boolean.parseBoolean(value);
+                    case "autoSaveEditorInterval" -> {
+                        try { autoSaveEditorInterval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
+                        catch (NumberFormatException ignored) { autoSaveEditorInterval = 30; }
+                    }
+                }
                 continue;
             }
             if (line.startsWith("[") && line.endsWith("]")) {
