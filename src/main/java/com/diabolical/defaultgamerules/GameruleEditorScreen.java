@@ -207,7 +207,7 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     public void setSaveResult(boolean success) {
-        status = success ? "All changes saved successfully" : "Save failed - check the server log";
+        status = success ? (dirty ? "Unsaved changes" : "All changes saved successfully") : "Save failed - check the server log";
     }
 
     void addGamerule(String id, String value) {
