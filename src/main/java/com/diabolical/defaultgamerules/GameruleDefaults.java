@@ -32,6 +32,7 @@ public final class GameruleDefaults {
     private static boolean editorButtonTextGrowsAndShrinks = false;
     private static boolean autoSaveEditorChanges = true;
     private static int autoSaveEditorInterval = 30;
+    private static boolean gameruleEditorButtonsVisible = true;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
 
     private GameruleDefaults() {}
@@ -41,6 +42,8 @@ public final class GameruleDefaults {
     public static boolean editorButtonTextGrowsAndShrinks() { return editorButtonTextGrowsAndShrinks; }
     public static boolean autoSaveEditorChanges() { return autoSaveEditorChanges; }
     public static int autoSaveEditorInterval() { return autoSaveEditorInterval; }
+    public static boolean gameruleEditorButtonsVisible() { return gameruleEditorButtonsVisible; }
+    public static void updateRuntimeEditorButtonsVisible(boolean visible) { gameruleEditorButtonsVisible = visible; }
     public static void updateRuntimeMenuEffects(boolean rainbow, boolean animated) {
         rainbowOnHover = rainbow;
         editorButtonTextGrowsAndShrinks = animated;
@@ -54,13 +57,14 @@ public final class GameruleDefaults {
         snapshot.append("editorButtonTextGrowsAndShrinks=").append(editorButtonTextGrowsAndShrinks).append("\n");
         snapshot.append("autoSaveEditorChanges=").append(autoSaveEditorChanges).append("\n");
         snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\n");
+        snapshot.append("gameruleEditorButtonsVisible=").append(gameruleEditorButtonsVisible).append("\n");
         rules.forEach((id, value) -> snapshot.append("rule:").append(id).append("=").append(value).append("\n"));
         return snapshot.toString();
     }
 
     public static synchronized void applyEditorSnapshot(String snapshot) throws IOException {
         Map<String, String> values = new TreeMap<>();
-        boolean sync = false, rainbow = false, animated = false, auto = true;
+        boolean sync = false, rainbow = false, animated = false, auto = true, buttonsVisible = true;
         int interval = 30;
         for (String line : snapshot.split("\n")) {
             int split = line.indexOf('=');
@@ -72,6 +76,7 @@ public final class GameruleDefaults {
                 case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbow = Boolean.parseBoolean(value);
                 case "editorButtonTextGrowsAndShrinks" -> animated = Boolean.parseBoolean(value);
                 case "autoSaveEditorChanges" -> auto = Boolean.parseBoolean(value);
+                case "gameruleEditorButtonsVisible" -> buttonsVisible = Boolean.parseBoolean(value);
                 case "autoSaveEditorInterval" -> {
                     try { interval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
                     catch (NumberFormatException ignored) { interval = 30; }
@@ -103,7 +108,7 @@ public final class GameruleDefaults {
                     && (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\d+"));
             return !validId || (!validBoolean && !validInteger && !validUnknown);
         });
-        saveEditorConfig(values, sync, rainbow, animated, auto, interval);
+        saveEditorConfig(values, sync, rainbow, animated, auto, interval, buttonsVisible);
     }
 
     public static synchronized Map<String, String> getEditorGamerules() {
@@ -120,12 +125,13 @@ public final class GameruleDefaults {
 
     public static synchronized void saveEditorConfig(Map<String, String> gamerules,
             boolean syncOldWorlds, boolean rainbowOutline, boolean animatedText,
-            boolean autoSave, int autoSaveInterval) throws IOException {
+            boolean autoSave, int autoSaveInterval, boolean buttonsVisible) throws IOException {
         syncDefaultsInOldWorld = syncOldWorlds;
         rainbowOnHover = rainbowOutline;
         editorButtonTextGrowsAndShrinks = animatedText;
         autoSaveEditorChanges = autoSave;
         autoSaveEditorInterval = Math.max(1, Math.min(300, autoSaveInterval));
+        gameruleEditorButtonsVisible = buttonsVisible;
         save(new TreeMap<>(gamerules));
     }
 
@@ -153,6 +159,7 @@ public final class GameruleDefaults {
         editorButtonTextGrowsAndShrinks = false;
         autoSaveEditorChanges = true;
         autoSaveEditorInterval = 30;
+        gameruleEditorButtonsVisible = true;
 
         for (String original : Files.readAllLines(CONFIG)) {
             String line = original.trim();
@@ -170,6 +177,7 @@ public final class GameruleDefaults {
                     case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
                     case "editorButtonTextGrowsAndShrinks" -> editorButtonTextGrowsAndShrinks = Boolean.parseBoolean(value);
                     case "autoSaveEditorChanges" -> autoSaveEditorChanges = Boolean.parseBoolean(value);
+                    case "gameruleEditorButtonsVisible" -> gameruleEditorButtonsVisible = Boolean.parseBoolean(value);
                     case "autoSaveEditorInterval" -> {
                         try { autoSaveEditorInterval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
                         catch (NumberFormatException ignored) { autoSaveEditorInterval = 30; }
@@ -313,6 +321,8 @@ public final class GameruleDefaults {
         output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n");
         output.append("# Autosave interval in seconds (1-300).\n");
         output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n");
+        output.append("# If enabled, the Editor button is visible on the main menu and pause menu.\n");
+        output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\n");
         output.append("\n");
         output.append("# Any gamerules changed will be saved here\n");
         output.append("# Gamerules are grouped by what mod they come from\n");
