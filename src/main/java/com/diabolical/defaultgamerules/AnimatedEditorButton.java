@@ -9,6 +9,8 @@ public final class AnimatedEditorButton extends Button {
     private static final long BOUNCE_DURATION_MS = 160L;
     private static final long LETTER_STAGGER_MS = 160L;
     private static final float BOUNCE_HEIGHT = 4.0F;
+    private boolean wasHovered;
+    private long hoverStartedAt;
 
     public AnimatedEditorButton(int x, int y, int width, int height, Component message, OnPress onPress) {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
@@ -30,6 +32,8 @@ public final class AnimatedEditorButton extends Button {
     @Override
     public void renderString(GuiGraphics graphics, Font font, int color) {
         boolean hovered = isHovered();
+        if (hovered && !wasHovered) hoverStartedAt = System.currentTimeMillis();
+        wasHovered = hovered;
         boolean animated = hovered && GameruleDefaults.editorButtonTextAnimated();
         if (hovered && GameruleDefaults.rainbowOnHover()) color = rainbowColor();
 
@@ -46,11 +50,11 @@ public final class AnimatedEditorButton extends Button {
         graphics.pose().translate(getX() + getWidth() / 2.0, getY() + getHeight() / 2.0, 0);
         graphics.pose().scale(scale, scale, 1.0F);
         graphics.pose().translate(-(getX() + getWidth() / 2.0), -(getY() + getHeight() / 2.0), 0);
-        renderBouncingLetters(graphics, font, color);
+        renderBouncingLetters(graphics, font, color, System.currentTimeMillis() - hoverStartedAt);
         graphics.pose().popPose();
     }
 
-    private void renderBouncingLetters(GuiGraphics graphics, Font font, int color) {
+    private void renderBouncingLetters(GuiGraphics graphics, Font font, int color, long elapsedSinceHover) {
         String text = getMessage().getString();
         int[] codePoints = text.codePoints().toArray();
         if (codePoints.length == 0) return;
@@ -58,12 +62,11 @@ public final class AnimatedEditorButton extends Button {
         int totalWidth = font.width(text);
         int x = getX() + (getWidth() - totalWidth) / 2;
         int y = getY() + (getHeight() - 8) / 2;
-        long now = System.currentTimeMillis();
         long cycle = codePoints.length * LETTER_STAGGER_MS + BOUNCE_DURATION_MS;
 
         for (int i = 0; i < codePoints.length; i++) {
             String letter = new String(Character.toChars(codePoints[i]));
-            long elapsed = Math.floorMod(now - i * LETTER_STAGGER_MS, cycle);
+            long elapsed = Math.floorMod(elapsedSinceHover - i * LETTER_STAGGER_MS, cycle);
             float lift = 0.0F;
             if (elapsed < BOUNCE_DURATION_MS) {
                 double progress = elapsed / (double) BOUNCE_DURATION_MS;
