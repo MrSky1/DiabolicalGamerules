@@ -125,6 +125,9 @@ public class DiabolicalDefaultGamerules {
                 "commands.diabolical_default_gamerules.help.sync_gamerules"
         ).withStyle(ChatFormatting.GREEN), false);
         source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.open_editor"
+        ).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable(
                 "commands.diabolical_default_gamerules.help.open_sync_prompt"
         ).withStyle(ChatFormatting.GREEN), false);
         source.sendSuccess(() -> Component.translatable(
