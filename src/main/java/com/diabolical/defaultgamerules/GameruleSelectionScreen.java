@@ -149,7 +149,7 @@ public final class GameruleSelectionScreen extends Screen {
             String item = rows.get(rowStart + i);
             if (item.startsWith("#")) {
                 int y = TOP + i * ROW;
-                graphics.fill(listLeft(), y + 1, listRight(), y + ROW - 2, 0x884A4A4A);
+                graphics.fill(listLeft(), y + 1, listRight(), y + ROW - 2, 0x88000000);
                 String heading = fitText(item.substring(1), listWidth() - 16);
                 int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
                 graphics.drawString(font, heading, headingX, y + 8, 0xFFFFD700, true);
