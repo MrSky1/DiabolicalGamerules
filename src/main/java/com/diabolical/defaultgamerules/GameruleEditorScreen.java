@@ -95,6 +95,9 @@ public final class GameruleEditorScreen extends Screen {
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
 
     @Override protected void init() {
+        // Keep offsets inside the current scrollable ranges before creating widgets.
+        scrollOffset = clamp(scrollOffset, 0, maxScroll());
+        modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
         int center = width / 2;
         addRenderableWidget(new EditorToggleButton(center + 105, 52, 75, 20, syncOldWorlds,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds));
@@ -215,8 +218,10 @@ public final class GameruleEditorScreen extends Screen {
         List<Map.Entry<String,String>> entries = new ArrayList<>(gamerules.entrySet());
         graphics.enableScissor(center - 180, LIST_TOP - 2, center + 120, height - 42);
         String previous = "";
-        for (int i = 0; i < Math.min(visibleRows(), entries.size() - Math.min(scrollOffset, maxScroll())); i++) {
-            var entry = entries.get(scrollOffset + i);
+        int rowStart = Math.min(scrollOffset, maxScroll());
+        int renderCount = Math.min(visibleRows(), entries.size() - rowStart);
+        for (int i = 0; i < renderCount; i++) {
+            var entry = entries.get(rowStart + i);
             String mod = namespace(entry.getKey());
             String path = entry.getKey().substring(entry.getKey().indexOf(':') + 1);
             String label = mod.equals(previous) ? path : mod + " / " + path;
