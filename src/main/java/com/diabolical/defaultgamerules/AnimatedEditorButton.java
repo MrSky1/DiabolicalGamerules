@@ -6,9 +6,9 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
 public final class AnimatedEditorButton extends Button {
-    private static final long WAVE_PERIOD_MS = 1200L;
-    private static final double LETTER_PHASE_OFFSET = 0.45D;
-    private static final float WAVE_HEIGHT = 4.0F;
+    private static final long WAVE_PERIOD_MS = 900L;
+    private static final double LETTER_PHASE_OFFSET = 0.38D;
+    private static final float WAVE_HEIGHT = 3.0F;
     private boolean wasHovered;
     private long hoverStartedAt;
 
@@ -66,8 +66,14 @@ public final class AnimatedEditorButton extends Button {
         for (int i = 0; i < codePoints.length; i++) {
             String letter = new String(Character.toChars(codePoints[i]));
             double letterPhase = timePhase - i * LETTER_PHASE_OFFSET;
-            float lift = (float) ((0.5D + 0.5D * Math.sin(letterPhase)) * WAVE_HEIGHT);
-            graphics.drawString(font, letter, x, y - Math.round(lift), color, true);
+            // Keep the vertical offset fractional instead of rounding to whole
+            // pixels; the pose transform lets the glyph move smoothly between
+            // GUI pixels rather than visibly stepping up and down.
+            float lift = (float) (Math.sin(letterPhase) * WAVE_HEIGHT);
+            graphics.pose().pushPose();
+            graphics.pose().translate(0.0D, -lift, 0.0D);
+            graphics.drawString(font, letter, x, y, color, true);
+            graphics.pose().popPose();
             x += font.width(letter);
         }
     }
