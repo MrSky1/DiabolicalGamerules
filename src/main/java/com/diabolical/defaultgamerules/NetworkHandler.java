@@ -88,7 +88,7 @@ public final class NetworkHandler {
                         if (player.hasPermissions(2)) openEditor(player);
                         else {
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("You need operator permission level 2 to edit gamerule defaults."));
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                         }
                     }
                 }));
@@ -116,13 +116,13 @@ public final class NetworkHandler {
                         if (player.hasPermissions(2)) {
                             try {
                                 GameruleDefaults.applyEditorSnapshot(payload.snapshot());
-                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                             } catch (java.io.IOException exception) {
                                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
-                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                             }
                         } else {
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                         }
                     }
                 }));
