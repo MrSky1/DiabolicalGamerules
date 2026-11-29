@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 /** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
@@ -220,11 +221,15 @@ public final class GameruleEditorScreen extends Screen {
         }
 
         int bottom = height - 52;
-        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(center - 123, bottom, 70, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save())
+                .bounds(center - 162, bottom, 70, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
                 b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
-                .bounds(center - 45, bottom, 90, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent)).bounds(center + 53, bottom, 70, 20).build());
+                .bounds(center - 84, bottom, 90, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Reset").withStyle(ChatFormatting.RED),
+                b -> resetGamerules()).bounds(center + 14, bottom, 70, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent))
+                .bounds(center + 92, bottom, 70, 20).build());
     }
 
     private void jumpToMod(String mod) {
@@ -250,6 +255,16 @@ public final class GameruleEditorScreen extends Screen {
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
     private void changed() { dirty = true; status = "Unsaved changes"; autosaveTicks = 0; }
+
+    private void resetGamerules() {
+        gamerules.clear();
+        rebuildMods();
+        scrollOffset = 0;
+        modScrollOffset = 0;
+        changed();
+        status = "Gamerules reset";
+        rebuildWidgets();
+    }
 
     private void save() {
         try {
