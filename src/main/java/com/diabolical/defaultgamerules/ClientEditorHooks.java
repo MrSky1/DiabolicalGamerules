@@ -36,7 +36,7 @@ public final class ClientEditorHooks {
                 && !(event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen)) return;
 
         // Keep the shortcut independent of vanilla's changing menu-button layout.
-        int x = event.getScreen().width - 112;
+        int x = 8;
         int y = 8;
         event.addListener(new AnimatedEditorButton(x, y, 104, 20,
                 Component.literal("Diabolical Editor"),
