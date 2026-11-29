@@ -33,7 +33,7 @@ public final class AnimatedEditorButton extends Button {
         }
         if (isHovered() && GameruleDefaults.editorButtonTextGrowsAndShrinks()) {
             double phase = (System.currentTimeMillis() % 1400L) / 1400.0 * Math.PI * 2.0;
-            float scale = (float) (0.97 + 0.06 * (0.5 + 0.5 * Math.sin(phase)));
+            float scale = (float) (0.9685 + 0.063 * (0.5 + 0.5 * Math.sin(phase)));
             graphics.pose().pushPose();
             graphics.pose().translate(getX() + getWidth() / 2.0, getY() + getHeight() / 2.0, 0);
             graphics.pose().scale(scale, scale, 1.0F);
