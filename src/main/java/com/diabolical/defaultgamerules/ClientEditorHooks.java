@@ -49,13 +49,12 @@ public final class ClientEditorHooks {
         int editorWidth = modsButton.getWidth();
         int editorHeight = modsButton.getHeight();
 
-        // The title-screen Language and Accessibility controls sit one row
-        // lower than the Mods column in the vanilla layout. Place the Editor
-        // button on that same row, keeping its horizontal position anchored
-        // to Mods. This also works when another mod changes the utility
-        // controls' labels or widget implementations.
+        // On the title screen, use the actual Language and Accessibility
+        // controls as the vertical anchor. This avoids guessing their position
+        // from screen edges or assuming a particular menu layout.
         if (titleScreen) {
-            editorY += 20;
+            Integer utilityRowY = findUtilityRowY(event);
+            if (utilityRowY != null) editorY = utilityRowY;
         }
 
         // Make room for the Editor in the Mods column, regardless of which
@@ -87,4 +86,27 @@ public final class ClientEditorHooks {
     }
 
 
+
+    private static Integer findUtilityRowY(ScreenEvent.Init.Post event) {
+        String languageLabel = Component.translatable("options.language").getString();
+        String accessibilityLabel = Component.translatable("narrator.button.accessibility").getString();
+        AbstractWidget language = null;
+        AbstractWidget accessibility = null;
+
+        for (var listener : event.getScreen().children()) {
+            if (!(listener instanceof AbstractWidget widget)) continue;
+            String label = widget.getMessage().getString();
+            if (label.equals(languageLabel)) language = widget;
+            else if (label.equals(accessibilityLabel)) accessibility = widget;
+        }
+
+        // Only use the row when both intended controls are present. If another
+        // mod removes or replaces either control, retain the normal position
+        // directly below Mods rather than moving an unrelated widget.
+        if (language == null || accessibility == null) return null;
+
+        // Vanilla places both controls on the same row. If a menu mod offsets
+        // them slightly, use the higher (smaller Y) position as the row anchor.
+        return Math.min(language.getY(), accessibility.getY());
+    }
 }
