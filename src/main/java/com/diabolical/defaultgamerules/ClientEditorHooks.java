@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,7 +31,7 @@ public final class ClientEditorHooks {
                                 }
                                 return new GameruleEditorScreen(parent);
                             }));
-            NeoForge.EVENT_BUS.addListener(ClientEditorHooks::onScreenInit);
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEditorHooks::onScreenInit);
         });
     }
 
@@ -57,11 +58,19 @@ public final class ClientEditorHooks {
         // the affected buttons down to make room without overlapping them.
         if (modsButton == null) return;
         int modsY = modsButton.getY();
-        int centerX = modsButton.getX() + modsButton.getWidth() / 2;
+        int columnLeft = modsButton.getX();
+        int columnRight = columnLeft + modsButton.getWidth();
         for (GuiEventListener listener : event.getScreen().children()) {
-            if (listener instanceof AbstractWidget widget
-                    && widget.getX() + widget.getWidth() / 2 == centerX
-                    && (pauseMenu ? widget.getY() > modsY : widget.getY() >= modsY)) {
+            if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
+
+            int widgetLeft = widget.getX();
+            int widgetRight = widgetLeft + widget.getWidth();
+            boolean overlapsButtonColumn = widgetLeft < columnRight && widgetRight > columnLeft;
+            boolean isAtOrBelowInsertionPoint = pauseMenu
+                    ? widget.getY() > modsY
+                    : widget.getY() >= modsY;
+
+            if (overlapsButtonColumn && isAtOrBelowInsertionPoint) {
                 widget.setY(widget.getY() + 24);
             }
         }
