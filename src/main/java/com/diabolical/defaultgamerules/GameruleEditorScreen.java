@@ -152,7 +152,7 @@ public final class GameruleEditorScreen extends Screen {
                     .bounds(center - 300, y, SIDEBAR_WIDTH, 20).build());
         }
 
-        int bottom = height - 32;
+        int bottom = height - 52;
         addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).bounds(center - 78, bottom, 70, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> minecraft.setScreen(parent)).bounds(center + 8, bottom, 70, 20).build());
     }
