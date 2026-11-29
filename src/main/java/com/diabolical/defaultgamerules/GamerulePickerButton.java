@@ -16,7 +16,7 @@ final class GamerulePickerButton extends Button {
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         boolean hovered = isHoveredOrFocused();
         Component text = hovered
-                ? getMessage().copy().withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
+                ? getMessage().copy().withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD, ChatFormatting.UNDERLINE)
                 : getMessage();
         graphics.drawCenteredString(Minecraft.getInstance().font, text,
                 getX() + width / 2, getY() + (height - 8) / 2, hovered ? 0xFF55FFFF : 0xFFE0E0E0);
