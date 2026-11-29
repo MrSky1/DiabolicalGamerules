@@ -31,7 +31,9 @@ Change gamerules in-game as usual. When you're happy with the changes, run `/dia
 
 For an existing world, use `/diabolical_gamerules sync_gamerules` to apply the saved defaults manually. You can also enable `syncDefaultsInOldWorld` in the mod config to show a prompt when joining an unsynced world.
 
-The editor can also be opened from the main menu, pause menu, Mods list Config button, or `/diabolical_gamerules open_editor`. The editor groups gamerules by their owning mod and includes general configuration options, autosaving, and a status display. The config groups gamerules by their owning mod. Removing defaults clears the saved gamerule overrides while preserving the other config options.
+The editor can also be opened from the main menu, pause menu, Mods list Config button, or `/diabolical_gamerules open_editor`. The editor groups gamerules by their owning mod and includes general configuration options, autosaving, and a status display.
+
+Editor configuration options include `rainbowOutlineOnHover` and `editorButtonTextGrowsAndShrinks` (both disabled by default), plus `autoSaveEditorChanges` (enabled by default) and `autoSaveEditorInterval` (30 seconds by default, configurable from 1 to 300 seconds). The config groups gamerules by their owning mod. Removing defaults clears the saved gamerule overrides while preserving the other config options.
 
 ## License
 
