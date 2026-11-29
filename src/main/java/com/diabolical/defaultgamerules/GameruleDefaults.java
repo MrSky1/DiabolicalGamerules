@@ -42,6 +42,45 @@ public final class GameruleDefaults {
     public static boolean autoSaveEditorChanges() { return autoSaveEditorChanges; }
     public static int autoSaveEditorInterval() { return autoSaveEditorInterval; }
 
+    public static synchronized String editorSnapshot() {
+        StringBuilder snapshot = new StringBuilder();
+        snapshot.append("syncDefaultsInOldWorld=").append(syncDefaultsInOldWorld).append("\\n");
+        snapshot.append("rainbowOutlineOnHover=").append(rainbowOutlineOnHover).append("\\n");
+        snapshot.append("editorButtonTextGrowsAndShrinks=").append(editorButtonTextGrowsAndShrinks).append("\\n");
+        snapshot.append("autoSaveEditorChanges=").append(autoSaveEditorChanges).append("\\n");
+        snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\\n");
+        getEditorGamerules().forEach((id, value) -> snapshot.append("rule:").append(id).append("=").append(value).append("\\n"));
+        return snapshot.toString();
+    }
+
+    public static synchronized void applyEditorSnapshot(String snapshot) throws IOException {
+        Map<String, String> values = new TreeMap<>();
+        boolean sync = false, rainbow = false, animated = false, auto = true;
+        int interval = 30;
+        for (String line : snapshot.split("\\n")) {
+            int split = line.indexOf('=');
+            if (split < 1) continue;
+            String key = line.substring(0, split).trim();
+            String value = line.substring(split + 1).trim();
+            switch (key) {
+                case "syncDefaultsInOldWorld" -> sync = Boolean.parseBoolean(value);
+                case "rainbowOutlineOnHover" -> rainbow = Boolean.parseBoolean(value);
+                case "editorButtonTextGrowsAndShrinks" -> animated = Boolean.parseBoolean(value);
+                case "autoSaveEditorChanges" -> auto = Boolean.parseBoolean(value);
+                case "autoSaveEditorInterval" -> {
+                    try { interval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
+                    catch (NumberFormatException ignored) { interval = 30; }
+                }
+                default -> {
+                    if (!key.startsWith("rule:")) continue;
+                    String id = key.substring(5);
+                    if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\\\d+")) values.put(id, value);
+                }
+            }
+        }
+        saveEditorConfig(values, sync, rainbow, animated, auto, interval);
+    }
+
     public static synchronized Map<String, String> getEditorGamerules() {
         try {
             return new TreeMap<>(load());
