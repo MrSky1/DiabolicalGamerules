@@ -44,12 +44,12 @@ public final class GameruleDefaults {
 
     public static synchronized String editorSnapshot() {
         StringBuilder snapshot = new StringBuilder();
-        snapshot.append("syncDefaultsInOldWorld=").append(syncDefaultsInOldWorld).append("\\n");
-        snapshot.append("rainbowOutlineOnHover=").append(rainbowOutlineOnHover).append("\\n");
-        snapshot.append("editorButtonTextGrowsAndShrinks=").append(editorButtonTextGrowsAndShrinks).append("\\n");
-        snapshot.append("autoSaveEditorChanges=").append(autoSaveEditorChanges).append("\\n");
-        snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\\n");
-        getEditorGamerules().forEach((id, value) -> snapshot.append("rule:").append(id).append("=").append(value).append("\\n"));
+        snapshot.append("syncDefaultsInOldWorld=").append(syncDefaultsInOldWorld).append("\n");
+        snapshot.append("rainbowOutlineOnHover=").append(rainbowOutlineOnHover).append("\n");
+        snapshot.append("editorButtonTextGrowsAndShrinks=").append(editorButtonTextGrowsAndShrinks).append("\n");
+        snapshot.append("autoSaveEditorChanges=").append(autoSaveEditorChanges).append("\n");
+        snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\n");
+        getEditorGamerules().forEach((id, value) -> snapshot.append("rule:").append(id).append("=").append(value).append("\n"));
         return snapshot.toString();
     }
 
@@ -57,7 +57,7 @@ public final class GameruleDefaults {
         Map<String, String> values = new TreeMap<>();
         boolean sync = false, rainbow = false, animated = false, auto = true;
         int interval = 30;
-        for (String line : snapshot.split("\\n")) {
+        for (String line : snapshot.split("\n")) {
             int split = line.indexOf('=');
             if (split < 1) continue;
             String key = line.substring(0, split).trim();
