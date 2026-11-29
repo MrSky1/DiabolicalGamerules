@@ -94,7 +94,6 @@ public final class GameruleSelectionScreen extends Screen {
         // A mod jump near the end can exceed the maximum scroll position.
         scrollOffset = clamp(scrollOffset, maxScroll());
         modScrollOffset = clamp(modScrollOffset, maxModScroll());
-        int center = width / 2;
         List<String> rows = displayRows();
         int count = Math.min(visibleRows(), rows.size() - Math.min(scrollOffset, maxScroll()));
         for (int i = 0; i < count; i++) {
@@ -127,7 +126,6 @@ public final class GameruleSelectionScreen extends Screen {
     private static int clamp(int v, int max) { return Math.max(0, Math.min(max, v)); }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int center = width / 2;
         if (mouseY >= TOP && mouseY < height - 36) {
             if (mouseX >= sidebarX() && mouseX < listLeft()) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, maxModScroll());
             else if (mouseX >= listLeft() && mouseX < listRight()) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, maxScroll());
