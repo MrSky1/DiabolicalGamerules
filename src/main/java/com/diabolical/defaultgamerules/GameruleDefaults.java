@@ -132,14 +132,14 @@ public final class GameruleDefaults {
 
                 var modFiles = scanData.getIModInfoData();
                 if (modFiles.size() != 1) {
-                    LOGGER.warn("Cannot uniquely determine the owner of gamerule '{}' because class {} belongs to a file declaring {} mods.",
+                    LOGGER.warn("Cannot determine the owner of gamerule '{}' because class {} belongs to a file declaring {} mods.",
                             ruleName, className, modFiles.stream().mapToInt(info -> info.getMods().size()).sum());
                     return false;
                 }
 
                 var mods = modFiles.getFirst().getMods();
                 if (mods.size() != 1) {
-                    LOGGER.warn("Cannot uniquely determine the owner of gamerule '{}' because class {} belongs to a file declaring {} mods.",
+                    LOGGER.warn("Cannot determine the owner of gamerule '{}' because class {} belongs to a file declaring {} mods.",
                             ruleName, className, mods.size());
                     return false;
                 }
@@ -189,10 +189,11 @@ public final class GameruleDefaults {
         output.append("# Gamerules are grouped by what mod they come from\n");
         output.append("# Example\n");
         output.append("# [gamerule.mod_name]\n");
-        output.append("# \"testGamerule\" = false");
-        output.append("# \"testGamerule2\" = 999");
+        output.append("# \"testGamerule\" = false\n");
+        output.append("# \"testGamerule2\" = 999\n");
         output.append("\n");
-        output.append("# Saved Gamerules");
+        output.append("# Saved Gamerules\n");
+        output.append("\n");
 
         if (grouped.isEmpty()) {
             output.append("\n# No gamerules are currently saved.\n");
