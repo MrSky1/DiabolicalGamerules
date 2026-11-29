@@ -101,7 +101,7 @@ public final class NetworkHandler {
         registrar.playToClient(EditorSaveResult.TYPE, EditorSaveResult.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> {
                     if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
-                        ClientEditorHandler.updateSaveResult(payload.success(), payload.rainbowOutline(), payload.animatedText());
+                        ClientEditorHandler.updateSaveResult(payload.success(), payload.rainbowOutline(), payload.animatedText(), payload.buttonsVisible());
                     }
                 }));
         registrar.playToClient(OpenEditor.TYPE, OpenEditor.STREAM_CODEC, (payload, context) ->
@@ -120,10 +120,10 @@ public final class NetworkHandler {
                                 PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
                             } catch (java.io.IOException exception) {
                                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
-                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
                             }
                         } else {
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks()));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextGrowsAndShrinks(), GameruleDefaults.gameruleEditorButtonsVisible()));
                         }
                     }
                 }));
