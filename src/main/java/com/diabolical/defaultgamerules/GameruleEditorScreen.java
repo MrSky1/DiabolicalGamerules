@@ -163,7 +163,6 @@ public final class GameruleEditorScreen extends Screen {
 
     @Override
     public void tick() {
-        if (intervalInput != null) intervalInput.tick();
         if (autoSave && dirty) {
             if (++autosaveTicks >= autoSaveInterval * 20) save();
         }
