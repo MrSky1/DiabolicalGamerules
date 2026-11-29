@@ -41,7 +41,7 @@ public final class GameruleEditorScreen extends Screen {
         gamerules.putAll(GameruleDefaults.getEditorGamerules());
         syncOldWorlds = GameruleDefaults.shouldPromptOldWorlds();
         rainbowOnHover = GameruleDefaults.rainbowOnHover();
-        animatedText = GameruleDefaults.editorButtonTextGrowsAndShrinks();
+        animatedText = GameruleDefaults.editorButtonTextAnimated();
         autoSave = GameruleDefaults.autoSaveEditorChanges();
         autoSaveInterval = GameruleDefaults.autoSaveEditorInterval();
         buttonsVisible = GameruleDefaults.gameruleEditorButtonsVisible();
@@ -58,7 +58,7 @@ public final class GameruleEditorScreen extends Screen {
             switch (key) {
                 case "syncDefaultsInOldWorld" -> syncOldWorlds = Boolean.parseBoolean(value);
                 case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
-                case "editorButtonTextGrowsAndShrinks" -> animatedText = Boolean.parseBoolean(value);
+                case "editorButtonTextAnimated", "editorButtonTextGrowsAndShrinks" -> animatedText = Boolean.parseBoolean(value);
                 case "autoSaveEditorChanges" -> autoSave = Boolean.parseBoolean(value);
                 case "gameruleEditorButtonsVisible" -> buttonsVisible = Boolean.parseBoolean(value);
                 case "autoSaveEditorInterval" -> {
@@ -75,7 +75,7 @@ public final class GameruleEditorScreen extends Screen {
         StringBuilder out = new StringBuilder();
         out.append("syncDefaultsInOldWorld=").append(syncOldWorlds).append("\n");
         out.append("rainbowOnHover=").append(rainbowOnHover).append("\n");
-        out.append("editorButtonTextGrowsAndShrinks=").append(animatedText).append("\n");
+        out.append("editorButtonTextAnimated=").append(animatedText).append("\n");
         out.append("autoSaveEditorChanges=").append(autoSave).append("\n");
         out.append("autoSaveEditorInterval=").append(autoSaveInterval).append("\n");
         out.append("gameruleEditorButtonsVisible=").append(buttonsVisible).append("\n");
