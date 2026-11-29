@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 public final class GameruleEditorScreen extends Screen {
     private final Screen parent;
     private final boolean serverMode;
-    private final Map<String, String> gamerules = new TreeMap<>();
+    private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
     private final List<String> mods = new ArrayList<>();
     private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave;
     private int autoSaveInterval;
@@ -105,6 +105,26 @@ public final class GameruleEditorScreen extends Screen {
         return rows;
     }
 
+    private static int compareRuleIds(String first, String second) {
+        String firstMod = namespace(first), secondMod = namespace(second);
+        if (firstMod.equals("minecraft") != secondMod.equals("minecraft")) {
+            return firstMod.equals("minecraft") ? -1 : 1;
+        }
+        int modOrder = firstMod.compareTo(secondMod);
+        return modOrder != 0 ? modOrder : path(first).compareTo(path(second));
+    }
+
+    private static String path(String id) {
+        int colon = id.indexOf(':');
+        return colon < 0 ? id : id.substring(colon + 1);
+    }
+
+    private int configPanelWidth() { return Math.min(370, Math.max(220, width - 24)); }
+    private int configLeft() { return (width - configPanelWidth()) / 2; }
+    private int configControlX() { return configLeft() + configPanelWidth() - 80; }
+    private int configLabelX() { return configLeft(); }
+    private int configLabelWidth() { return Math.max(80, configControlX() - configLabelX() - 12); }
+
     private int sidebarX() { return 12; }
     private int sidebarWidth() { return Math.min(SIDEBAR_WIDTH, Math.max(64, (width - 48) / 4)); }
     private int listLeft() { return sidebarX() + sidebarWidth() + 12; }
@@ -132,17 +152,22 @@ public final class GameruleEditorScreen extends Screen {
         scrollOffset = clamp(scrollOffset, 0, maxScroll());
         modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
         int center = width / 2;
-        addRenderableWidget(new EditorToggleButton(center + 105, 52, 75, 20, syncOldWorlds,
-                b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds));
-        addRenderableWidget(new EditorToggleButton(center + 105, 76, 75, 20, rainbowOnHover,
+        int configControlX = configControlX();
+        addRenderableWidget(new EditorToggleButton(configControlX, 52, 75, 20, syncOldWorlds,
+                b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds,
+                "If enabled, a prompt will appear when you join an old world, asking if you want to apply new default gamerules to it."));
+        addRenderableWidget(new EditorToggleButton(configControlX, 76, 75, 20, rainbowOnHover,
                 b -> { rainbowOnHover = !rainbowOnHover; changed(); }, () -> rainbowOnHover,
                 "If enabled, the Editor button outline and text scroll through colors of the rainbow while being hovered on."));
-        addRenderableWidget(new EditorToggleButton(center + 105, 100, 75, 20, animatedText,
+        addRenderableWidget(new EditorToggleButton(configControlX, 100, 75, 20, animatedText,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
                 "If enabled, the Editor button text will shrink and grow in a sine wave while being hovered on."));
-        addRenderableWidget(new EditorToggleButton(center + 105, 124, 75, 20, autoSave,
-                b -> { autoSave = !autoSave; changed(); }, () -> autoSave));
-        intervalInput = new EditBox(font, center + 85, 150, 95, 20, Component.literal("Autosave interval"));
+        addRenderableWidget(new EditorToggleButton(configControlX, 124, 75, 20, autoSave,
+                b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
+                "If enabled, the editor will autosave your changes every interval."));
+        intervalInput = new EditBox(font, configControlX - 10, 150, 85, 20, Component.literal("Autosave interval"));
+        intervalInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                Component.literal("Interval between autosaves, in seconds. Default is 30 seconds.")));
         intervalInput.setValue(Integer.toString(autoSaveInterval));
         intervalInput.setFilter(v -> v.isEmpty() || v.matches("\\d{1,3}"));
         intervalInput.setResponder(v -> {
@@ -249,11 +274,11 @@ public final class GameruleEditorScreen extends Screen {
         int center = width / 2;
         graphics.drawCenteredString(font, title, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
-        graphics.drawString(font, "Sync defaults in old worlds", center - 185, 58, 0xFFFFFF);
-        graphics.drawString(font, "Rainbow on hover", center - 185, 82, 0xFFFFFF);
-        graphics.drawString(font, "Editor text grows and shrinks", center - 185, 106, 0xFFFFFF);
-        graphics.drawString(font, "Automatically save editor changes", center - 185, 130, 0xFFFFFF);
-        graphics.drawString(font, "Autosave interval (seconds)", center - 185, 155, 0xFFFFFF);
+        graphics.drawString(font, fitText("Sync defaults in old worlds", configLabelWidth()), configLabelX(), 58, 0xFFFFFF);
+        graphics.drawString(font, fitText("Rainbow on hover", configLabelWidth()), configLabelX(), 82, 0xFFFFFF);
+        graphics.drawString(font, fitText("Editor text grows and shrinks", configLabelWidth()), configLabelX(), 106, 0xFFFFFF);
+        graphics.drawString(font, fitText("Automatically save editor changes", configLabelWidth()), configLabelX(), 130, 0xFFFFFF);
+        graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 155, 0xFFFFFF);
         graphics.drawCenteredString(font, "Gamerules", center, 174, 0xFFFF55);
         graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
         graphics.drawString(font, "Saved overrides: " + gamerules.size(), listLeft(), LIST_TOP - 15, 0xFFFFFF);
@@ -267,7 +292,10 @@ public final class GameruleEditorScreen extends Screen {
             int y = LIST_TOP + i * ROW_HEIGHT;
             if (row.startsWith("#")) {
                 graphics.fill(listLeft(), y + 1, listRight(), y + ROW_HEIGHT - 2, 0x884A4A4A);
-                graphics.drawString(font, fitText(row.substring(1), listWidth() - 16), labelX(), y + 8, 0xFFFFFF55);
+                String heading = fitText(row.substring(1), listWidth() - 16);
+                int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
+                graphics.drawString(font, heading, headingX, y + 8, 0xFFFFD700, true);
+                graphics.fill(headingX, y + 18, headingX + font.width(heading), y + 19, 0xFFFFD700);
             } else {
                 String path = row.substring(row.indexOf(':') + 1);
                 graphics.drawString(font, fitText(path, labelWidth()), labelX(), y + 8, 0xFFDDDDDD);
