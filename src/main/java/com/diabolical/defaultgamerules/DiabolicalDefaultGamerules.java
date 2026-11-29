@@ -2,7 +2,9 @@ package com.diabolical.defaultgamerules;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -42,6 +44,9 @@ public class DiabolicalDefaultGamerules {
         event.getDispatcher().register(
                 Commands.literal("diabolical_gamerules")
                         .requires(source -> source.hasPermission(2))
+                        .executes(context -> showHelp(context.getSource()))
+                        .then(Commands.literal("help")
+                                .executes(context -> showHelp(context.getSource())))
                         .then(Commands.literal("save_defaults")
                                 .executes(context -> {
                                     int count = GameruleDefaults.saveDefaults(context.getSource().getServer());
@@ -51,7 +56,7 @@ public class DiabolicalDefaultGamerules {
                                     );
                                     return count;
                                 }))
-                        .then(Commands.literal("reset")
+                        .then(Commands.literal("remove_defaults")
                                 .executes(context -> {
                                     int removed = GameruleDefaults.resetDefaults();
                                     if (removed < 0) {
@@ -95,5 +100,27 @@ public class DiabolicalDefaultGamerules {
                                             return 1;
                                         })))
         );
+    }
+
+    private static int showHelp(CommandSourceStack source) {
+        source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.header"
+        ).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.save_defaults"
+        ).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.remove_defaults"
+        ).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.sync_gamerules"
+        ).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.test_prompt"
+        ).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.diabolical_default_gamerules.help.help"
+        ).withStyle(ChatFormatting.GREEN), false);
+        return 1;
     }
 }
