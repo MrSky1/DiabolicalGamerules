@@ -1,8 +1,5 @@
 package com.diabolical.defaultgamerules;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
@@ -42,10 +39,6 @@ public final class ClientEditorHooks {
         boolean titleScreen = event.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen;
         boolean pauseScreen = event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen;
         if (!titleScreen && !pauseScreen) return;
-
-        // Do not touch the vanilla layout unless the editor can actually be
-        // inserted. This also restores the normal Language/Accessibility row
-        // automatically whenever the screen is rebuilt with this option off.
         if (!GameruleDefaults.gameruleEditorButtonsVisible()) return;
 
         AbstractWidget modsButton = findModsButton(event);
@@ -56,20 +49,24 @@ public final class ClientEditorHooks {
         int editorWidth = modsButton.getWidth();
         int editorHeight = modsButton.getHeight();
 
-        // Make room below Mods by moving every overlapping-column widget at or
-        // below the insertion point. No dependency on Report Bugs / Feedback,
-        // or on a specific vanilla Button subclass, is required.
+        // On the title screen, use the actual Language and Accessibility
+        // controls as the vertical anchor. This avoids guessing their position
+        // from screen edges or assuming a particular menu layout.
+        if (titleScreen) {
+            Integer utilityRowY = findUtilityRowY(event);
+            if (utilityRowY != null) editorY = utilityRowY;
+        }
+
+        // Make room for the Editor in the Mods column, regardless of which
+        // vanilla pause-menu buttons other mods have removed.
         for (var listener : event.getScreen().children()) {
             if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
             boolean overlapsColumn = widget.getX() < editorX + editorWidth
                     && widget.getX() + widget.getWidth() > editorX;
-            if (overlapsColumn && widget.getY() >= editorY) {
+            if (overlapsColumn && widget.getY() >= editorY
+                    && widget.getY() < editorY + editorHeight) {
                 widget.setY(widget.getY() + editorHeight + 4);
             }
-        }
-
-        if (titleScreen) {
-            alignTitleScreenUtilityButtons(event, editorX, editorY, editorWidth, editorHeight);
         }
 
         event.addListener(new AnimatedEditorButton(editorX, editorY, editorWidth, editorHeight,
@@ -88,57 +85,26 @@ public final class ClientEditorHooks {
         return null;
     }
 
-    private static void alignTitleScreenUtilityButtons(ScreenEvent.Init.Post event,
-                                                        int editorX, int editorY,
-                                                        int editorWidth, int editorHeight) {
-        List<AbstractWidget> utilityButtons = new ArrayList<>();
+    private static Integer findUtilityRowY(ScreenEvent.Init.Post event) {
         String languageLabel = Component.translatable("options.language").getString();
         String accessibilityLabel = Component.translatable("narrator.button.accessibility").getString();
+        AbstractWidget language = null;
+        AbstractWidget accessibility = null;
 
-        // First identify the controls by their localized names when available.
         for (var listener : event.getScreen().children()) {
             if (!(listener instanceof AbstractWidget widget)) continue;
             String label = widget.getMessage().getString();
-            if (label.equals(languageLabel) || label.equals(accessibilityLabel)) {
-                utilityButtons.add(widget);
-            }
+            if (label.equals(languageLabel)) language = widget;
+            else if (label.equals(accessibilityLabel)) accessibility = widget;
         }
 
-        // Icon-only replacements have no useful label. In that case, locate
-        // the small controls at the far left and right edges of the title
-        // screen. Do not assume they are near the bottom: custom menu layouts
-        // and cropped/resized layouts can place them elsewhere.
-        if (utilityButtons.size() != 2) {
-            utilityButtons.clear();
-            int screenWidth = event.getScreen().width;
-            AbstractWidget leftButton = null;
-            AbstractWidget rightButton = null;
+        // Only use the row when both intended controls are present. If another
+        // mod removes or replaces either control, retain the normal position
+        // directly below Mods rather than moving an unrelated widget.
+        if (language == null || accessibility == null) return null;
 
-            for (var listener : event.getScreen().children()) {
-                if (!(listener instanceof AbstractWidget widget) || widget == null) continue;
-                if (widget.getWidth() > 64 || widget.getHeight() > 64) continue;
-
-                if (widget.getX() <= screenWidth / 4
-                        && (leftButton == null || widget.getX() < leftButton.getX())) {
-                    leftButton = widget;
-                }
-                if (widget.getX() + widget.getWidth() >= screenWidth * 3 / 4
-                        && (rightButton == null
-                        || widget.getX() + widget.getWidth() > rightButton.getX() + rightButton.getWidth())) {
-                    rightButton = widget;
-                }
-            }
-
-            if (leftButton != null && rightButton != null && leftButton != rightButton) {
-                utilityButtons.add(leftButton);
-                utilityButtons.add(rightButton);
-            }
-        }
-
-        // Use the exact same top Y coordinate as the Editor button, as
-        // requested, rather than centering based on each widget's height.
-        for (AbstractWidget widget : utilityButtons) {
-            widget.setY(editorY);
-        }
+        // Vanilla places both controls on the same row. If a menu mod offsets
+        // them slightly, use the higher (smaller Y) position as the row anchor.
+        return Math.min(language.getY(), accessibility.getY());
     }
 }
