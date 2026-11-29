@@ -1,9 +1,6 @@
 package com.diabolical.defaultgamerules;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -35,22 +32,14 @@ public final class ClientEditorHooks {
     }
 
     private static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof TitleScreen) && !(event.getScreen() instanceof PauseScreen)) return;
+        if (!(event.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen)
+                && !(event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen)) return;
 
-        Button modsButton = null;
-        for (var listener : event.getListenersList()) {
-            if (listener instanceof Button button && button.getMessage().getString().equalsIgnoreCase("Mods")) {
-                modsButton = button;
-                break;
-            }
-        }
-        if (modsButton == null) return;
-
-        int y = event.getScreen() instanceof TitleScreen
-                ? modsButton.getY() - 24
-                : modsButton.getY() + modsButton.getHeight() + 4;
-        event.addListener(new AnimatedEditorButton(modsButton.getX(), y, modsButton.getWidth(),
-                modsButton.getHeight(), Component.literal("Diabolical Editor"),
+        // Keep the shortcut independent of vanilla's changing menu-button layout.
+        int x = event.getScreen().width - 112;
+        int y = 8;
+        event.addListener(new AnimatedEditorButton(x, y, 104, 20,
+                Component.literal("Diabolical Editor"),
                 button -> ClientEditorHandler.openFromMenu(event.getScreen())));
     }
 }
