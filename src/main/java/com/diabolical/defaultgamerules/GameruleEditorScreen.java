@@ -90,8 +90,23 @@ public final class GameruleEditorScreen extends Screen {
         return colon < 0 ? "minecraft" : id.substring(0, colon);
     }
 
+    /** Visible list rows include one heading before each mod's gamerules. */
+    private List<String> displayRows() {
+        List<String> rows = new ArrayList<>();
+        String previousMod = null;
+        for (String id : gamerules.keySet()) {
+            String mod = namespace(id);
+            if (!mod.equals(previousMod)) {
+                rows.add("#" + mod);
+                previousMod = mod;
+            }
+            rows.add(id);
+        }
+        return rows;
+    }
+
     private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (height - LIST_TOP - 58) / ROW_HEIGHT); }
-    private int maxScroll() { return Math.max(0, gamerules.size() - visibleRows()); }
+    private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
 
     @Override protected void init() {
@@ -121,13 +136,14 @@ public final class GameruleEditorScreen extends Screen {
         });
         addRenderableWidget(intervalInput);
 
-        List<Map.Entry<String,String>> entries = new ArrayList<>(gamerules.entrySet());
+        List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
-        int count = Math.min(visibleRows(), entries.size() - rowStart);
+        int count = Math.min(visibleRows(), rows.size() - rowStart);
         int listX = center - 170;
         for (int i = 0; i < count; i++) {
-            var entry = entries.get(rowStart + i);
-            String id = entry.getKey(), value = entry.getValue();
+            String row = rows.get(rowStart + i);
+            if (row.startsWith("#")) continue;
+            String id = row, value = gamerules.get(id);
             int y = LIST_TOP + i * ROW_HEIGHT;
             if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
                 addRenderableWidget(new EditorToggleButton(listX + 210, y, 68, 20, Boolean.parseBoolean(value),
@@ -159,10 +175,9 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     private void jumpToMod(String mod) {
-        int index = 0;
-        for (String id : gamerules.keySet()) {
-            if (namespace(id).equals(mod)) { scrollOffset = index; break; }
-            index++;
+        List<String> rows = displayRows();
+        for (int index = 0; index < rows.size(); index++) {
+            if (rows.get(index).equals("#" + mod)) { scrollOffset = index; break; }
         }
         rebuildWidgets();
     }
@@ -215,18 +230,20 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, "Mods", center - 300, LIST_TOP - 15, 0xFFFF55);
         graphics.drawString(font, "Saved overrides: " + gamerules.size(), center - 170, LIST_TOP - 15, 0xFFFFFF);
 
-        List<Map.Entry<String,String>> entries = new ArrayList<>(gamerules.entrySet());
+        List<String> rows = displayRows();
         graphics.enableScissor(center - 180, LIST_TOP - 2, center + 120, height - 42);
-        String previous = "";
         int rowStart = Math.min(scrollOffset, maxScroll());
-        int renderCount = Math.min(visibleRows(), entries.size() - rowStart);
+        int renderCount = Math.min(visibleRows(), rows.size() - rowStart);
         for (int i = 0; i < renderCount; i++) {
-            var entry = entries.get(rowStart + i);
-            String mod = namespace(entry.getKey());
-            String path = entry.getKey().substring(entry.getKey().indexOf(':') + 1);
-            String label = mod.equals(previous) ? path : mod + " / " + path;
-            graphics.drawString(font, label, center - 176, LIST_TOP + i * ROW_HEIGHT + 6, 0xFFDDDDDD);
-            previous = mod;
+            String row = rows.get(rowStart + i);
+            int y = LIST_TOP + i * ROW_HEIGHT;
+            if (row.startsWith("#")) {
+                graphics.fill(center - 180, y, center + 120, y + 20, 0x884A4A4A);
+                graphics.drawString(font, row.substring(1), center - 174, y + 6, 0xFFFFFF55);
+            } else {
+                String path = row.substring(row.indexOf(':') + 1);
+                graphics.drawString(font, path, center - 164, y + 6, 0xFFDDDDDD);
+            }
         }
         graphics.disableScissor();
 
