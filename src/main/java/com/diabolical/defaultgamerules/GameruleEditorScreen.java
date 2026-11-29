@@ -13,7 +13,7 @@ import net.minecraft.world.level.GameRules;
 
 /** Client-side editor for the local gamerule defaults file. */
 public final class GameruleEditorScreen extends Screen {
-    private final Screen parent;
+    private final Screen parent;\n    private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>();
     private boolean syncOldWorlds, rainbowOutline, animatedText, autoSave;
     private int autoSaveInterval;
