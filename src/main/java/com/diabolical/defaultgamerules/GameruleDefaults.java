@@ -108,7 +108,10 @@ public final class GameruleDefaults {
 
     public static synchronized Map<String, String> getEditorGamerules() {
         try {
-            return new TreeMap<>(load());
+            Map<String, String> loaded = load();
+            Map<String, String> ordered = new TreeMap<>(GameruleDefaults::compareRuleIds);
+            ordered.putAll(loaded);
+            return ordered;
         } catch (IOException exception) {
             LOGGER.error("Failed to read gamerule editor config!", exception);
             return new TreeMap<>();
@@ -268,6 +271,15 @@ public final class GameruleDefaults {
         return RULE_OWNERS.getOrDefault(ruleName, "minecraft") + ":" + ruleName;
     }
 
+    private static int compareRuleIds(String first, String second) {
+        String firstMod = namespace(first), secondMod = namespace(second);
+        if (firstMod.equals("minecraft") != secondMod.equals("minecraft")) {
+            return firstMod.equals("minecraft") ? -1 : 1;
+        }
+        int modOrder = firstMod.compareTo(secondMod);
+        return modOrder != 0 ? modOrder : path(first).compareTo(path(second));
+    }
+
     private static String namespace(String id) {
         int separator = id.indexOf(':');
         return separator >= 0 ? id.substring(0, separator) : "minecraft";
@@ -279,7 +291,10 @@ public final class GameruleDefaults {
     }
 
     private static void save(Map<String, String> values) throws IOException {
-        Map<String, Map<String, String>> grouped = new TreeMap<>();
+        Map<String, Map<String, String>> grouped = new TreeMap<>((first, second) -> {
+            if (first.equals("minecraft") != second.equals("minecraft")) return first.equals("minecraft") ? -1 : 1;
+            return first.compareTo(second);
+        });
         values.forEach((id, value) ->
                 grouped.computeIfAbsent(namespace(id), ignored -> new TreeMap<>())
                         .put(path(id), value)
