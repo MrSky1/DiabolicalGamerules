@@ -21,7 +21,7 @@ All commands are under `/diabolical_gamerules` and require operator permission l
 - `/diabolical_gamerules save_defaults` — Saves gamerule changes from the current world's overworld to the config file.
 - `/diabolical_gamerules remove_defaults` — Removes all saved gamerule overrides from the config file.
 - `/diabolical_gamerules sync_gamerules` — Applies the configured gamerule defaults to the current world.
-- `/diabolical_gamerules open_sync_prompt` — Opens the real old-world synchronization prompt. Its responses work normally and can apply the configured defaults or update the saved prompt state.
+- `/diabolical_gamerules open_editor` — Opens the Diabolical Default Gamerules editor.\n- `/diabolical_gamerules open_sync_prompt` — Opens the real old-world synchronization prompt. Its responses work normally and can apply the configured defaults or update the saved prompt state.
 - `/diabolical_gamerules open_debug_prompt` — Opens a visual-only version of the synchronization prompt. Its responses do not change gamerules or saved world data.
 
 ## Usage
@@ -30,7 +30,7 @@ Change gamerules in-game as usual. When you're happy with the changes, run `/dia
 
 For an existing world, use `/diabolical_gamerules sync_gamerules` to apply the saved defaults manually. You can also enable `syncDefaultsInOldWorld` in the mod config to show a prompt when joining an unsynced world.
 
-The config groups gamerules by their owning mod. Removing defaults clears the saved gamerule overrides while preserving the other config options.
+The editor can also be opened from the main menu, pause menu, Mods list Config button, or `/diabolical_gamerules open_editor`. The editor groups gamerules by their owning mod and includes general configuration options, autosaving, and a status display. The config groups gamerules by their owning mod. Removing defaults clears the saved gamerule overrides while preserving the other config options.
 
 ## License
 
