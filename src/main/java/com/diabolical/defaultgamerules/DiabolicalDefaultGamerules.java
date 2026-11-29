@@ -85,6 +85,11 @@ public class DiabolicalDefaultGamerules {
                                     );
                                     return count;
                                 }))
+                        .then(Commands.literal("open_editor")
+                                .executes(context -> {
+                                    NetworkHandler.openEditor(context.getSource().getPlayerOrException());
+                                    return 1;
+                                }))
                         .then(Commands.literal("open_sync_prompt")
                                 .executes(context -> {
                                     NetworkHandler.openPrompt(context.getSource().getPlayerOrException(), true, true);
