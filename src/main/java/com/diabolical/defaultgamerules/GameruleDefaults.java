@@ -142,7 +142,7 @@ public final class GameruleDefaults {
             }
             load();
         } catch (Exception exception) {
-            LOGGER.error("Could not initialize gamerule defaults!", exception);
+            LOGGER.error("Could not initialize default gamerules!", exception);
         }
     }
 
@@ -313,14 +313,19 @@ public final class GameruleDefaults {
         output.append("\n");
         output.append("# Ask before applying configured gamerules to existing worlds.\n");
         output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\n");
+        output.append("\n");
         output.append("# If enabled, the Editor button outline and text scroll through colors of the rainbow while being hovered on.\n");
         output.append("rainbowOnHover = ").append(rainbowOnHover).append("\n");
+        output.append("\n");
         output.append("# If enabled, the Editor button text will shrink and grow in a sine wave while being hovered on.\n");
         output.append("editorButtonTextGrowsAndShrinks = ").append(editorButtonTextGrowsAndShrinks).append("\n");
+        output.append("\n");
         output.append("# Automatically save editor changes after the configured interval.\n");
         output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n");
+        output.append("\n");
         output.append("# Autosave interval in seconds (1-300).\n");
         output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n");
+        output.append("\n");
         output.append("# If enabled, the Editor button is visible on the main menu and pause menu.\n");
         output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\n");
         output.append("\n");
@@ -446,7 +451,7 @@ public final class GameruleDefaults {
             save(Map.of());
             return removed;
         } catch (IOException exception) {
-            LOGGER.error("Failed to reset gamerule defaults!", exception);
+            LOGGER.error("Failed to reset default gamerules!", exception);
             return -1;
         }
     }
@@ -485,7 +490,7 @@ public final class GameruleDefaults {
             save(changed);
             return changed.size();
         } catch (IOException exception) {
-            LOGGER.error("Failed to save gamerule defaults!", exception);
+            LOGGER.error("Failed to save default gamerules!", exception);
             return 0;
         }
     }
