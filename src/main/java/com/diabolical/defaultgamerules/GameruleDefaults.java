@@ -29,7 +29,7 @@ public final class GameruleDefaults {
 
     private static boolean syncDefaultsInOldWorld = false;
     private static boolean rainbowOnHover = false;
-    private static boolean editorButtonTextGrowsAndShrinks = false;
+    private static boolean editorButtonTextAnimated = false;
     private static boolean autoSaveEditorChanges = true;
     private static int autoSaveEditorInterval = 30;
     private static boolean gameruleEditorButtonsVisible = true;
@@ -39,14 +39,14 @@ public final class GameruleDefaults {
 
     public static boolean shouldPromptOldWorlds() { return syncDefaultsInOldWorld; }
     public static boolean rainbowOnHover() { return rainbowOnHover; }
-    public static boolean editorButtonTextGrowsAndShrinks() { return editorButtonTextGrowsAndShrinks; }
+    public static boolean editorButtonTextAnimated() { return editorButtonTextAnimated; }
     public static boolean autoSaveEditorChanges() { return autoSaveEditorChanges; }
     public static int autoSaveEditorInterval() { return autoSaveEditorInterval; }
     public static boolean gameruleEditorButtonsVisible() { return gameruleEditorButtonsVisible; }
     public static void updateRuntimeEditorButtonsVisible(boolean visible) { gameruleEditorButtonsVisible = visible; }
     public static void updateRuntimeMenuEffects(boolean rainbow, boolean animated) {
         rainbowOnHover = rainbow;
-        editorButtonTextGrowsAndShrinks = animated;
+        editorButtonTextAnimated = animated;
     }
 
     public static synchronized String editorSnapshot() {
@@ -54,7 +54,7 @@ public final class GameruleDefaults {
         StringBuilder snapshot = new StringBuilder();
         snapshot.append("syncDefaultsInOldWorld=").append(syncDefaultsInOldWorld).append("\n");
         snapshot.append("rainbowOnHover=").append(rainbowOnHover).append("\n");
-        snapshot.append("editorButtonTextGrowsAndShrinks=").append(editorButtonTextGrowsAndShrinks).append("\n");
+        snapshot.append("editorButtonTextAnimated=").append(editorButtonTextAnimated).append("\n");
         snapshot.append("autoSaveEditorChanges=").append(autoSaveEditorChanges).append("\n");
         snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\n");
         snapshot.append("gameruleEditorButtonsVisible=").append(gameruleEditorButtonsVisible).append("\n");
@@ -74,7 +74,7 @@ public final class GameruleDefaults {
             switch (key) {
                 case "syncDefaultsInOldWorld" -> sync = Boolean.parseBoolean(value);
                 case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbow = Boolean.parseBoolean(value);
-                case "editorButtonTextGrowsAndShrinks" -> animated = Boolean.parseBoolean(value);
+                case "editorButtonTextAnimated", "editorButtonTextGrowsAndShrinks" -> animated = Boolean.parseBoolean(value);
                 case "autoSaveEditorChanges" -> auto = Boolean.parseBoolean(value);
                 case "gameruleEditorButtonsVisible" -> buttonsVisible = Boolean.parseBoolean(value);
                 case "autoSaveEditorInterval" -> {
@@ -128,7 +128,7 @@ public final class GameruleDefaults {
             boolean autoSave, int autoSaveInterval, boolean buttonsVisible) throws IOException {
         syncDefaultsInOldWorld = syncOldWorlds;
         rainbowOnHover = rainbowOutline;
-        editorButtonTextGrowsAndShrinks = animatedText;
+        editorButtonTextAnimated = animatedText;
         autoSaveEditorChanges = autoSave;
         autoSaveEditorInterval = Math.max(1, Math.min(300, autoSaveInterval));
         gameruleEditorButtonsVisible = buttonsVisible;
@@ -156,7 +156,7 @@ public final class GameruleDefaults {
         String currentNamespace = null;
         syncDefaultsInOldWorld = false;
         rainbowOnHover = false;
-        editorButtonTextGrowsAndShrinks = false;
+        editorButtonTextAnimated = false;
         autoSaveEditorChanges = true;
         autoSaveEditorInterval = 30;
         gameruleEditorButtonsVisible = true;
@@ -175,7 +175,7 @@ public final class GameruleDefaults {
                 switch (option) {
                     case "syncDefaultsInOldWorld" -> syncDefaultsInOldWorld = Boolean.parseBoolean(value);
                     case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
-                    case "editorButtonTextGrowsAndShrinks" -> editorButtonTextGrowsAndShrinks = Boolean.parseBoolean(value);
+                    case "editorButtonTextAnimated", "editorButtonTextGrowsAndShrinks" -> editorButtonTextAnimated = Boolean.parseBoolean(value);
                     case "autoSaveEditorChanges" -> autoSaveEditorChanges = Boolean.parseBoolean(value);
                     case "gameruleEditorButtonsVisible" -> gameruleEditorButtonsVisible = Boolean.parseBoolean(value);
                     case "autoSaveEditorInterval" -> {
@@ -317,8 +317,8 @@ public final class GameruleDefaults {
         output.append("# If enabled, the Editor button outline and text scroll through colors of the rainbow while being hovered on.\n");
         output.append("rainbowOnHover = ").append(rainbowOnHover).append("\n");
         output.append("\n");
-        output.append("# If enabled, the Editor button text will shrink and grow in a sine wave while being hovered on.\n");
-        output.append("editorButtonTextGrowsAndShrinks = ").append(editorButtonTextGrowsAndShrinks).append("\n");
+        output.append("# If enabled, the Editor button text will animate while being hovered on.\n");
+        output.append("editorButtonTextAnimated = ").append(editorButtonTextAnimated).append("\n");
         output.append("\n");
         output.append("# Automatically save editor changes after the configured interval.\n");
         output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n");
