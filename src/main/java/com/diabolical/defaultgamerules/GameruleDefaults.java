@@ -26,7 +26,7 @@ public final class GameruleDefaults {
             LoggerFactory.getLogger(GameruleDefaults.class);
 
     private static final Path CONFIG =
-            FMLPaths.CONFIGDIR.get().resolve("gamerule_defaults.toml");
+            FMLPaths.CONFIGDIR.get().resolve("diabolical_gamerule_defaults.toml");
 
     private static boolean syncDefaultsInOldWorld = false;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
