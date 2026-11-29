@@ -185,10 +185,17 @@ public final class GameruleEditorScreen extends Screen {
         int rowY = 228;
         int row = 0;
         int skipped = 0;
+        String previousMod = "";
         for (var entry : gamerules.entrySet()) {
             if (skipped++ < page * 8) continue;
             if (row >= 8) break;
-            graphics.drawString(font, entry.getKey(), 18, rowY + row * 24 + 6, 0xDDDDDD);
+            String id = entry.getKey();
+            int separator = id.indexOf(':');
+            String modId = separator >= 0 ? id.substring(0, separator) : "minecraft";
+            String ruleName = separator >= 0 ? id.substring(separator + 1) : id;
+            String label = modId.equals(previousMod) ? "  " + ruleName : modId + " / " + ruleName;
+            graphics.drawString(font, label, 18, rowY + row * 24 + 6, 0xDDDDDD);
+            previousMod = modId;
             row++;
         }
         graphics.fill(width / 2 - 160, height - 26, width / 2 + 160, height - 6, 0xCC202020);
