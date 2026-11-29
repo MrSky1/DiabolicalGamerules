@@ -26,7 +26,7 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollOffset;
     private int modScrollOffset;
     private EditBox intervalInput;
-    private static final int ROW_HEIGHT = 24;
+    private static final int ROW_HEIGHT = 26;
     private static final int LIST_TOP = 226;
     private static final int ROWS_VISIBLE_MIN = 1;
     private static final int SIDEBAR_WIDTH = 112;
@@ -105,9 +105,27 @@ public final class GameruleEditorScreen extends Screen {
         return rows;
     }
 
-    private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (height - LIST_TOP - 58) / ROW_HEIGHT); }
+    private int sidebarX() { return 12; }
+    private int sidebarWidth() { return Math.min(SIDEBAR_WIDTH, Math.max(64, (width - 48) / 4)); }
+    private int listLeft() { return sidebarX() + sidebarWidth() + 12; }
+    private int listRight() { return width - 12; }
+    private int listWidth() { return Math.max(80, listRight() - listLeft()); }
+    private int controlWidth() { return Math.min(80, Math.max(52, listWidth() / 3)); }
+    private int controlX() { return listRight() - controlWidth() - 8; }
+    private int labelX() { return listLeft() + 8; }
+    private int labelWidth() { return Math.max(24, controlX() - labelX() - 10); }
+    private int listBottom() { return height - 80; }
+    private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - LIST_TOP) / ROW_HEIGHT); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
+
+    private String fitText(String value, int maxWidth) {
+        if (font.width(value) <= maxWidth) return value;
+        String ellipsis = "...";
+        int end = value.length();
+        while (end > 0 && font.width(value.substring(0, end) + ellipsis) > maxWidth) end--;
+        return end == 0 ? "" : value.substring(0, end) + ellipsis;
+    }
 
     @Override protected void init() {
         // Keep offsets inside the current scrollable ranges before creating widgets.
@@ -139,18 +157,20 @@ public final class GameruleEditorScreen extends Screen {
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
         int count = Math.min(visibleRows(), rows.size() - rowStart);
-        int listX = center - 170;
+        int rowLabelX = labelX();
+        int rowControlX = controlX();
+        int rowControlWidth = controlWidth();
         for (int i = 0; i < count; i++) {
             String row = rows.get(rowStart + i);
             if (row.startsWith("#")) continue;
             String id = row, value = gamerules.get(id);
-            int y = LIST_TOP + i * ROW_HEIGHT;
+            int y = LIST_TOP + i * ROW_HEIGHT + 3;
             if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
-                addRenderableWidget(new EditorToggleButton(listX + 210, y, 68, 20, Boolean.parseBoolean(value),
+                addRenderableWidget(new EditorToggleButton(rowControlX, y, Math.min(68, rowControlWidth), 20, Boolean.parseBoolean(value),
                         b -> { gamerules.put(id, Boolean.toString(!Boolean.parseBoolean(gamerules.get(id)))); changed(); rebuildWidgets(); },
                         () -> Boolean.parseBoolean(gamerules.get(id))));
             } else {
-                EditBox input = new EditBox(font, listX + 198, y, 80, 20, Component.literal(id));
+                EditBox input = new EditBox(font, rowControlX, y, rowControlWidth, 20, Component.literal(id));
                 input.setValue(value);
                 input.setFilter(v -> v.isEmpty() || v.matches("-?\\d{0,10}"));
                 input.setResponder(v -> { if (v.matches("-?\\d+")) { gamerules.put(id, v); changed(); } });
@@ -161,9 +181,9 @@ public final class GameruleEditorScreen extends Screen {
         int modCount = Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll()));
         for (int i = 0; i < modCount; i++) {
             String mod = mods.get(modScrollOffset + i);
-            int y = LIST_TOP + i * ROW_HEIGHT;
-            addRenderableWidget(Button.builder(Component.literal(mod), b -> jumpToMod(mod))
-                    .bounds(center - 300, y, SIDEBAR_WIDTH, 20).build());
+            int y = LIST_TOP + i * ROW_HEIGHT + 3;
+            addRenderableWidget(Button.builder(Component.literal(fitText(mod, sidebarWidth() - 12)), b -> jumpToMod(mod))
+                    .bounds(sidebarX(), y, sidebarWidth(), 20).build());
         }
 
         int bottom = height - 52;
@@ -184,9 +204,9 @@ public final class GameruleEditorScreen extends Screen {
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int center = width / 2;
-        if (mouseY >= LIST_TOP && mouseY < height - 48) {
-            if (mouseX >= center - 310 && mouseX < center - 180) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, 0, maxModScroll());
-            else if (mouseX >= center - 180 && mouseX < center + 130) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, 0, maxScroll());
+        if (mouseY >= LIST_TOP && mouseY < listBottom()) {
+            if (mouseX >= sidebarX() && mouseX < listLeft()) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, 0, maxModScroll());
+            else if (mouseX >= listLeft() && mouseX < listRight()) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, 0, maxScroll());
             else return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
             rebuildWidgets();
             return true;
@@ -227,22 +247,22 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, "Automatically save editor changes", center - 185, 130, 0xFFFFFF);
         graphics.drawString(font, "Autosave interval (seconds)", center - 185, 155, 0xFFFFFF);
         graphics.drawCenteredString(font, "Gamerules", center, 174, 0xFFFF55);
-        graphics.drawString(font, "Mods", center - 300, LIST_TOP - 15, 0xFFFF55);
-        graphics.drawString(font, "Saved overrides: " + gamerules.size(), center - 170, LIST_TOP - 15, 0xFFFFFF);
+        graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
+        graphics.drawString(font, "Saved overrides: " + gamerules.size(), listLeft(), LIST_TOP - 15, 0xFFFFFF);
 
         List<String> rows = displayRows();
-        graphics.enableScissor(center - 180, LIST_TOP - 2, center + 120, height - 42);
+        graphics.enableScissor(listLeft(), LIST_TOP - 2, listRight(), listBottom());
         int rowStart = Math.min(scrollOffset, maxScroll());
         int renderCount = Math.min(visibleRows(), rows.size() - rowStart);
         for (int i = 0; i < renderCount; i++) {
             String row = rows.get(rowStart + i);
             int y = LIST_TOP + i * ROW_HEIGHT;
             if (row.startsWith("#")) {
-                graphics.fill(center - 180, y, center + 120, y + 20, 0x884A4A4A);
-                graphics.drawString(font, row.substring(1), center - 174, y + 6, 0xFFFFFF55);
+                graphics.fill(listLeft(), y + 1, listRight(), y + ROW_HEIGHT - 2, 0x884A4A4A);
+                graphics.drawString(font, fitText(row.substring(1), listWidth() - 16), labelX(), y + 8, 0xFFFFFF55);
             } else {
                 String path = row.substring(row.indexOf(':') + 1);
-                graphics.drawString(font, path, center - 164, y + 6, 0xFFDDDDDD);
+                graphics.drawString(font, fitText(path, labelWidth()), labelX(), y + 8, 0xFFDDDDDD);
             }
         }
         graphics.disableScissor();
