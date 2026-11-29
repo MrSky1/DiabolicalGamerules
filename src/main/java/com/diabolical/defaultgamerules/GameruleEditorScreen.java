@@ -82,16 +82,12 @@ public final class GameruleEditorScreen extends Screen {
         int center = width / 2;
         int bottom = height - 34;
 
-        addRenderableWidget(Button.builder(Component.literal("Sync defaults in old worlds"), b -> {}).bounds(center - 150, 48, 215, 20).build());
         addRenderableWidget(new EditorToggleButton(center + 75, 48, 75, 20, syncOldWorlds,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds));
-        addRenderableWidget(Button.builder(Component.literal("Rainbow outline on hover"), b -> {}).bounds(center - 150, 72, 215, 20).build());
         addRenderableWidget(new EditorToggleButton(center + 75, 72, 75, 20, rainbowOutline,
                 b -> { rainbowOutline = !rainbowOutline; changed(); }, () -> rainbowOutline));
-        addRenderableWidget(Button.builder(Component.literal("Editor text grows and shrinks"), b -> {}).bounds(center - 150, 96, 215, 20).build());
         addRenderableWidget(new EditorToggleButton(center + 75, 96, 75, 20, animatedText,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText));
-        addRenderableWidget(Button.builder(Component.literal("Automatically save editor changes"), b -> {}).bounds(center - 150, 120, 215, 20).build());
         addRenderableWidget(new EditorToggleButton(center + 75, 120, 75, 20, autoSave,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave));
 
@@ -175,6 +171,10 @@ public final class GameruleEditorScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 20, 0xFFFFFF);
         graphics.drawString(font, "Config", 12, 50, 0xFFFF55);
+        graphics.drawString(font, "Sync defaults in old worlds", width / 2 - 150, 54, 0xFFFFFF);
+        graphics.drawString(font, "Rainbow outline on hover", width / 2 - 150, 78, 0xFFFFFF);
+        graphics.drawString(font, "Editor text grows and shrinks", width / 2 - 150, 102, 0xFFFFFF);
+        graphics.drawString(font, "Automatically save editor changes", width / 2 - 150, 126, 0xFFFFFF);
         graphics.drawString(font, "Autosave interval (seconds)", width / 2 - 150, 152, 0xFFFFFF);
         graphics.drawString(font, "Gamerules", 12, 202, 0xFFFF55);
         graphics.drawString(font, "Saved gamerule overrides: " + gamerules.size() + " | Page " + (page + 1), 12, 206, 0xFFFFFF);
