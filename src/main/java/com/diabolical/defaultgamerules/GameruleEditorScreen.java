@@ -386,7 +386,7 @@ public final class GameruleEditorScreen extends Screen {
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
     private void setStatus(String message) {
-        setStatus(message);
+        status = message;
         statusIdleTicks = 0;
         bannerOpacity = message.isEmpty() ? 0.0F : 1.0F;
     }
@@ -404,7 +404,7 @@ public final class GameruleEditorScreen extends Screen {
         dirty = true;
         // This is a new edit, so any previous save confirmation is no longer
         // current. Show the activity notice, then return to the unsaved state.
-        status = message;
+        setStatus(message);
         statusPriority = STATUS_PRIORITY_ACTIVITY;
         activityStatusTicks = ACTIVITY_STATUS_DURATION_TICKS;
         autosaveTicks = 0;
