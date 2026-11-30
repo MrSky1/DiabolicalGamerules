@@ -29,8 +29,8 @@ public final class EditorToggleButton extends Button {
         boolean hovered = isHovered();
 
         // Restore the original switch backgrounds and use neutral white labels.
-        int fillColor = value ? (hovered ? 0xFF70D48A : 0xFF55B96F)
-                : (hovered ? 0xFFFF9299 : 0xFFF07880);
+        int fillColor = value ? (hovered ? 0xFF63C77C : 0xFF48A962)
+                : (hovered ? 0xFFF5828A : 0xFFE96B74);
         int textColor = 0xFFFFFFFF;
 
         graphics.fill(getX() + 2, getY() + 2, getX() + getWidth() - 2, getY() + getHeight() - 2, fillColor);
