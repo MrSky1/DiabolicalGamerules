@@ -28,10 +28,10 @@ public final class EditorToggleButton extends Button {
         boolean value = enabled.getAsBoolean();
         boolean hovered = isHovered();
 
-        // Lighter state-colored backgrounds keep the darker state labels easy to read.
-        int fillColor = value ? (hovered ? 0xFF70D48A : 0xFF55B96F)
-                : (hovered ? 0xFFFF9299 : 0xFFF07880);
-        int textColor = value ? 0xFF003B16 : 0xFF4A0006;
+        // Softer backgrounds pair with brighter, medium-toned state text.
+        int fillColor = value ? (hovered ? 0xFFB8F0C3 : 0xFFA5E9B3)
+                : (hovered ? 0xFFFFD0D3 : 0xFFFFC0C4);
+        int textColor = value ? 0xFF26743B : 0xFFB43B46;
 
         graphics.fill(getX() + 2, getY() + 2, getX() + getWidth() - 2, getY() + getHeight() - 2, fillColor);
         graphics.renderOutline(getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, 0xFF000000);
