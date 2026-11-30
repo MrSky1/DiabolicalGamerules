@@ -50,24 +50,9 @@ public final class ClientEditorHooks {
         int editorWidth = modsButton.getWidth();
         int editorHeight = modsButton.getHeight();
 
-        // On the title screen, fit the Editor into the actual gap between
-        // Mods and the next row of buttons. Some menu layouts place Options
-        // and Quit Game immediately below Mods, so a full-height Editor would
-        // overlap them.
-        if (titleScreen) {
-            Integer nextRowY = findNextWidgetRowY(event, modsButton, editorX, editorWidth);
-            if (nextRowY != null) {
-                int availableHeight = nextRowY - editorY - 4;
-                if (availableHeight < 20) return;
-                editorHeight = Math.min(editorHeight, availableHeight);
-            }
-        }
-
-        // Reflow the complete column below Mods. Moving only the first
-        // overlapping widget would push it into the next button.
-        if (pauseScreen || (!titleScreen && Minecraft.getInstance().getConnection() != null)) {
-            reflowPauseMenuColumn(event, modsButton, editorX, editorY, editorWidth, editorHeight);
-        }
+        // Insert the Editor as its own row. Reposition complete rows below
+        // Mods while preserving the horizontal arrangement of each row.
+        reflowMenuRows(event, modsButton, editorX, editorY, editorWidth, editorHeight);
 
         event.addListener(new AnimatedEditorButton(editorX, editorY, editorWidth, editorHeight,
                 Component.literal(EDITOR_LABEL),
@@ -81,7 +66,7 @@ public final class ClientEditorHooks {
         return false;
     }
 
-    private static void reflowPauseMenuColumn(
+    private static void reflowMenuRows(
             ScreenEvent.Init.Post event,
             AbstractWidget modsButton,
             int editorX,
@@ -89,31 +74,40 @@ public final class ClientEditorHooks {
             int editorWidth,
             int editorHeight
     ) {
-        java.util.List<AbstractWidget> below = new java.util.ArrayList<>();
+        java.util.Map<Integer, java.util.List<AbstractWidget>> rows = new java.util.TreeMap<>();
         int modsBottom = modsButton.getY() + modsButton.getHeight();
 
         for (var listener : event.getScreen().children()) {
             if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
             boolean overlapsColumn = widget.getX() < editorX + editorWidth
                     && widget.getX() + widget.getWidth() > editorX;
-            if (overlapsColumn && widget.getY() >= modsBottom) below.add(widget);
+            if (!overlapsColumn || widget.getY() < modsBottom) continue;
+            rows.computeIfAbsent(widget.getY(), ignored -> new java.util.ArrayList<>()).add(widget);
         }
 
-        below.sort(java.util.Comparator.comparingInt(AbstractWidget::getY));
-        if (below.isEmpty()) return;
+        if (rows.isEmpty()) return;
 
-        int totalWidgetHeight = editorHeight;
-        for (AbstractWidget widget : below) totalWidgetHeight += widget.getHeight();
+        int totalRowHeight = 0;
+        for (java.util.List<AbstractWidget> row : rows.values()) {
+            int rowHeight = 0;
+            for (AbstractWidget widget : row) rowHeight = Math.max(rowHeight, widget.getHeight());
+            totalRowHeight += rowHeight;
+        }
 
-        int startY = editorY + editorHeight;
+        int nextY = editorY + editorHeight;
         int bottomMargin = 32;
-        int availableGap = event.getScreen().height - bottomMargin - startY - totalWidgetHeight;
-        int gap = Math.max(0, Math.min(4, availableGap / (below.size() + 1)));
+        int availableGap = event.getScreen().height - bottomMargin - nextY - totalRowHeight;
+        int gap = Math.max(0, Math.min(4, availableGap / (rows.size() + 1)));
 
-        int nextY = startY + gap;
-        for (AbstractWidget widget : below) {
-            widget.setY(nextY);
-            nextY += widget.getHeight() + gap;
+        nextY += gap;
+        for (java.util.List<AbstractWidget> row : rows.values()) {
+            int rowHeight = 0;
+            int originalY = row.get(0).getY();
+            for (AbstractWidget widget : row) {
+                rowHeight = Math.max(rowHeight, widget.getHeight());
+                widget.setY(nextY + (widget.getY() - originalY));
+            }
+            nextY += rowHeight + gap;
         }
     }
 
