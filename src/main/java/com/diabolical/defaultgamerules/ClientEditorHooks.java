@@ -79,7 +79,12 @@ public final class ClientEditorHooks {
         for (var listener : event.getScreen().children()) {
             if (listener instanceof AbstractWidget widget) {
                 String label = widget.getMessage().getString();
-                if (label.equals(translatedLabel) || label.equals("Mods")) return widget;
+                if (label.equals(translatedLabel)
+                        || label.equals("Mods")
+                        || label.startsWith(translatedLabel + " (")
+                        || label.startsWith("Mods (")) {
+                    return widget;
+                }
             }
         }
         return null;
