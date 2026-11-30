@@ -409,7 +409,7 @@ public final class GameruleEditorScreen extends Screen {
         scrollOffset = 0;
         modScrollOffset = 0;
         changed();
-        status = "Gamerules reset";
+        status = "Config reset";
         rebuildWidgets();
     }
 
@@ -523,7 +523,7 @@ public final class GameruleEditorScreen extends Screen {
 
         graphics.fill(center - 160, height - 25, center + 160, height - 5, 0xCC202020);
         graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
-        int color = status.startsWith("Save failed") || status.equals("Gamerules reset") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
+        int color = status.startsWith("Save failed") || status.equals("Config reset") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
         graphics.drawCenteredString(font, status, center, height - 19, color);
         if (titleHovered) {
             graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
