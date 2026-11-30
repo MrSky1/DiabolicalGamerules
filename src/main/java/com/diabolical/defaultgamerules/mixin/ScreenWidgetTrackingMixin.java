@@ -40,7 +40,8 @@ public abstract class ScreenWidgetTrackingMixin {
         // ModsButton/ModListButton subclass.
         for (Class<?> type = widget.getClass(); type != null; type = type.getSuperclass()) {
             String simpleName = type.getSimpleName().toLowerCase(java.util.Locale.ROOT);
-            if (simpleName.contains("modsbutton") || simpleName.contains("modlistbutton")) {
+            if (simpleName.contains("modsbutton") || simpleName.contains("modlistbutton")
+                    || simpleName.equals("modmenubuttonwidget")) {
                 return true;
             }
         }
