@@ -43,7 +43,7 @@ public final class AnimatedEditorButton extends Button {
         }
 
         // Keep the existing gentle grow/shrink effect alongside the new wave.
-        double phase = (System.currentTimeMillis() % 1400L) / 1400.0 * Math.PI * 2.0;
+        double phase = (System.currentTimeMillis() % 2000L) / 2000.0 * Math.PI * 2.0;
         float scale = (float) (0.9685 + 0.063 * (0.5 + 0.5 * Math.sin(phase)));
         graphics.pose().pushPose();
         graphics.pose().translate(getX() + getWidth() / 2.0, getY() + getHeight() / 2.0, 0);
