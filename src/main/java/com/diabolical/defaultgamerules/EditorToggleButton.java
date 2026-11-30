@@ -76,6 +76,26 @@ public final class EditorToggleButton extends Button {
         String[] pixels = value ? CHECKMARK_PIXELS : X_PIXELS;
         int baseColor = value ? 0xFF55D978 : 0xFFE34C58;
         int highlightColor = value ? 0xFFB2FFC3 : 0xFFFFA3AA;
+
+        // Draw a one-pixel black outline around every opaque sprite pixel.
+        for (int row = 0; row < pixels.length; row++) {
+            for (int column = 0; column < pixels[row].length(); column++) {
+                if (pixels[row].charAt(column) == '0') continue;
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dx = -1; dx <= 1; dx++) {
+                        int outlineX = column + dx;
+                        int outlineY = row + dy;
+                        if (outlineX < 0 || outlineX >= 16 || outlineY < 0 || outlineY >= 16) continue;
+                        if (pixels[outlineY].charAt(outlineX) == '0') {
+                            graphics.fill(x + outlineX, y + outlineY,
+                                    x + outlineX + 1, y + outlineY + 1, 0xFF000000);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Draw the colored sprite over the outline.
         for (int row = 0; row < pixels.length; row++) {
             for (int column = 0; column < pixels[row].length(); column++) {
                 char pixel = pixels[row].charAt(column);
@@ -88,6 +108,6 @@ public final class EditorToggleButton extends Button {
 
     @Override
     public void renderString(GuiGraphics graphics, net.minecraft.client.gui.Font font, int color) {
-        // The switch draws its own 16x16 pixel-art state icon after rendering its background.
+        // The switch draws its own outlined 16x16 pixel-art state icon after rendering its background.
     }
 }
