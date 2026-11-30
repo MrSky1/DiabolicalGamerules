@@ -25,6 +25,7 @@ public final class GameruleEditorScreen extends Screen {
     private static boolean panoramaIntroPlayedThisSession;
     private final Screen parent;
     private long panoramaIntroStartNanos = -1L;
+    private long lastPanoramaRenderNanos = -1L;
     private PanoramaRenderer customPanorama;
     private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
@@ -183,11 +184,14 @@ public final class GameruleEditorScreen extends Screen {
             panoramaIntroStartNanos = System.nanoTime();
         }
 
-        // Use the custom panorama only when the complete six-face set is available.
-        customPanorama = hasCompleteCustomPanorama()
-                ? new PanoramaRenderer(new CubeMap(ResourceLocation.fromNamespaceAndPath(
-                        DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH)))
-                : null;
+        // Keep the renderer instance across widget rebuilds so scrolling and resizing
+        // never reset the panorama's current rotation.
+        if (customPanorama == null) {
+            customPanorama = hasCompleteCustomPanorama()
+                    ? new PanoramaRenderer(new CubeMap(ResourceLocation.fromNamespaceAndPath(
+                            DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH)))
+                    : null;
+        }
 
         // Keep offsets inside the current scrollable ranges before creating widgets.
         scrollOffset = clamp(scrollOffset, 0, maxScroll());
@@ -380,7 +384,12 @@ public final class GameruleEditorScreen extends Screen {
 
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (customPanorama != null) {
-            customPanorama.render(graphics, width, height, 1.0F, partialTick * panoramaIntroSpeedMultiplier());
+            long now = System.nanoTime();
+            if (lastPanoramaRenderNanos < 0L) lastPanoramaRenderNanos = now;
+            float frameDeltaTicks = (float) ((now - lastPanoramaRenderNanos) / 1_000_000_000.0 * 20.0);
+            lastPanoramaRenderNanos = now;
+            customPanorama.render(graphics, width, height, 1.0F,
+                    frameDeltaTicks * panoramaIntroSpeedMultiplier());
         } else {
             super.renderBackground(graphics, mouseX, mouseY, partialTick);
         }
