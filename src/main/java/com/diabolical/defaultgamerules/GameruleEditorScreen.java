@@ -18,6 +18,9 @@ public final class GameruleEditorScreen extends Screen {
     private final Screen parent;
     private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
+    private final Map<String, String> originalGamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
+    private boolean originalSyncOldWorlds, originalRainbowOnHover, originalAnimatedText, originalAutoSave, originalButtonsVisible;
+    private int originalAutoSaveInterval;
     private final List<String> mods = new ArrayList<>();
     private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave, buttonsVisible;
     private int autoSaveInterval;
@@ -45,6 +48,13 @@ public final class GameruleEditorScreen extends Screen {
         autoSaveInterval = GameruleDefaults.autoSaveEditorInterval();
         buttonsVisible = GameruleDefaults.gameruleEditorButtonsVisible();
         if (serverSnapshot != null) loadSnapshot(serverSnapshot);
+        originalGamerules.putAll(gamerules);
+        originalSyncOldWorlds = syncOldWorlds;
+        originalRainbowOnHover = rainbowOnHover;
+        originalAnimatedText = animatedText;
+        originalAutoSave = autoSave;
+        originalAutoSaveInterval = autoSaveInterval;
+        originalButtonsVisible = buttonsVisible;
         rebuildMods();
     }
 
@@ -265,6 +275,10 @@ public final class GameruleEditorScreen extends Screen {
 
     private void changed() { dirty = true; status = "Unsaved changes"; autosaveTicks = 0; }
 
+    private Component configLabel(String label, boolean modified) {
+        return Component.literal(label).withStyle(style -> style.withItalic(modified));
+    }
+
     private void resetGamerules() {
         gamerules.clear();
         rebuildMods();
@@ -304,12 +318,12 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawCenteredString(font, title, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
         graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xFFFFFFFF);
-        graphics.drawString(font, fitText("Sync default gamerules in old worlds", configLabelWidth()), configLabelX(), 64, 0xFFFFFF);
-        graphics.drawString(font, fitText("Rainbow animation while hovering", configLabelWidth()), configLabelX(), 88, 0xFFFFFF);
-        graphics.drawString(font, fitText("Editor button text animated while hovering", configLabelWidth()), configLabelX(), 112, 0xFFFFFF);
-        graphics.drawString(font, fitText("Editor will autosave changes", configLabelWidth()), configLabelX(), 136, 0xFFFFFF);
-        graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 185, 0xFFFFFF);
-        graphics.drawString(font, fitText("Editor buttons visible", configLabelWidth()), configLabelX(), 160, 0xFFFFFF);
+        graphics.drawString(font, configLabel("Sync default gamerules in old worlds", syncOldWorlds != originalSyncOldWorlds), configLabelX(), 64, 0xFFFFFF);
+        graphics.drawString(font, configLabel("Rainbow animation while hovering", rainbowOnHover != originalRainbowOnHover), configLabelX(), 88, 0xFFFFFF);
+        graphics.drawString(font, configLabel("Editor button text animated while hovering", animatedText != originalAnimatedText), configLabelX(), 112, 0xFFFFFF);
+        graphics.drawString(font, configLabel("Editor will autosave changes", autoSave != originalAutoSave), configLabelX(), 136, 0xFFFFFF);
+        graphics.drawString(font, configLabel("Autosave interval (seconds)", autoSaveInterval != originalAutoSaveInterval), configLabelX(), 185, 0xFFFFFF);
+        graphics.drawString(font, configLabel("Editor buttons visible", buttonsVisible != originalButtonsVisible), configLabelX(), 160, 0xFFFFFF);
         graphics.drawCenteredString(font, "Gamerules", center, 220, 0xFFFF55);
         graphics.fill(listLeft(), 232, listRight(), 233, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
@@ -328,7 +342,7 @@ public final class GameruleEditorScreen extends Screen {
                 graphics.drawString(font, heading, headingX, y + 8, 0xFFFFD700, true);
             } else {
                 String path = row.substring(row.indexOf(':') + 1);
-                graphics.drawString(font, fitText(path, labelWidth()), labelX(), y + 8, 0xFFDDDDDD);
+                graphics.drawString(font, Component.literal(fitText(path, labelWidth())).withStyle(style -> style.withItalic(!java.util.Objects.equals(gamerules.get(row), originalGamerules.get(row)))), labelX(), y + 8, 0xFFDDDDDD);
             }
         }
         graphics.disableScissor();
