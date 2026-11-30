@@ -42,6 +42,9 @@ public final class GameruleEditorScreen extends Screen {
     private boolean dirty;
     private int autosaveTicks;
     private int activityStatusTicks;
+    private int statusIdleTicks;
+    private float bannerOpacity;
+    private Button addGameruleButton, saveButton, resetButton, doneButton;
     private int statusPriority;
     private boolean pendingAutosave;
     private static final int STATUS_PRIORITY_ACTIVITY = 1;
@@ -49,6 +52,8 @@ public final class GameruleEditorScreen extends Screen {
     private static final int STATUS_PRIORITY_AUTOSAVED = 3;
     private static final int STATUS_PRIORITY_SAVED = 4;
     private static final int ACTIVITY_STATUS_DURATION_TICKS = 48;
+    private static final int STATUS_IDLE_TIMEOUT_TICKS = 180;
+    private static final int STATUS_FADE_DURATION_TICKS = 20;
     private int scrollOffset;
     private int modScrollOffset;
     private static final int ROW_HEIGHT = 26;
@@ -331,15 +336,15 @@ public final class GameruleEditorScreen extends Screen {
                     .bounds(sidebarX(), y, sidebarWidth(), 20).build());
         }
 
-        int bottom = height - 52;
-        addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
+        int bottom = height - 52 + Math.round(20.0F * (1.0F - bannerOpacity));
+        addGameruleButton = addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
                 b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
                 .bounds(center - 186, bottom, 90, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Save").withStyle(ChatFormatting.GREEN), b -> save())
+        saveButton = addRenderableWidget(Button.builder(Component.literal("Save").withStyle(ChatFormatting.GREEN), b -> save())
                 .bounds(center - 92, bottom, 90, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Reset").withStyle(ChatFormatting.RED),
+        resetButton = addRenderableWidget(Button.builder(Component.literal("Reset").withStyle(ChatFormatting.RED),
                 b -> resetGamerules()).bounds(center + 2, bottom, 90, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> doneAndSave())
+        doneButton = addRenderableWidget(Button.builder(Component.literal("Done"), b -> doneAndSave())
                 .bounds(center + 96, bottom, 90, 20).build());
     }
 
@@ -380,10 +385,16 @@ public final class GameruleEditorScreen extends Screen {
 
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
+    private void setStatus(String message) {
+        setStatus(message);
+        statusIdleTicks = 0;
+        bannerOpacity = message.isEmpty() ? 0.0F : 1.0F;
+    }
+
     private void changed() {
         dirty = true;
         // A new edit invalidates the previous save confirmation.
-        status = "Unsaved changes";
+        setStatus("Unsaved changes");
         statusPriority = STATUS_PRIORITY_UNSAVED;
         activityStatusTicks = 0;
         autosaveTicks = 0;
@@ -434,7 +445,7 @@ public final class GameruleEditorScreen extends Screen {
         scrollOffset = 0;
         modScrollOffset = 0;
         changed();
-        status = "Config reset";
+        setStatus("Config reset");
         statusPriority = STATUS_PRIORITY_ACTIVITY;
         rebuildWidgets();
     }
@@ -453,17 +464,17 @@ public final class GameruleEditorScreen extends Screen {
         try {
             if (serverMode) {
                 NetworkHandler.saveEditor(snapshot());
-                status = "Saving changes...";
+                setStatus("Saving changes...");
                 statusPriority = autosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
             } else {
                 GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval, buttonsVisible, headersColor, modHeadersColor);
                 markSavedBaseline();
-                status = autosave ? "Changes autosaved" : "Changes saved successfully";
+                setStatus(autosave ? "Changes autosaved" : "Changes saved successfully");
                 statusPriority = autosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
             }
             dirty = false; autosaveTicks = 0;
         } catch (IOException exception) {
-            status = "Save failed - check the log";
+            setStatus("Save failed - check the log");
             statusPriority = STATUS_PRIORITY_SAVED;
             pendingAutosave = false;
         }
@@ -472,9 +483,21 @@ public final class GameruleEditorScreen extends Screen {
     @Override public void tick() {
         if (activityStatusTicks > 0 && --activityStatusTicks == 0
                 && statusPriority == STATUS_PRIORITY_ACTIVITY) {
-            status = "Unsaved changes";
+            setStatus("Unsaved changes");
             statusPriority = STATUS_PRIORITY_UNSAVED;
         }
+        if (!status.isEmpty()) {
+            statusIdleTicks++;
+            if (statusIdleTicks > STATUS_IDLE_TIMEOUT_TICKS) {
+                bannerOpacity = Math.max(0.0F, bannerOpacity - 1.0F / STATUS_FADE_DURATION_TICKS);
+                if (bannerOpacity <= 0.0F) setStatus("");
+            }
+        }
+        int buttonY = height - 52 + Math.round(20.0F * (1.0F - bannerOpacity));
+        if (addGameruleButton != null) addGameruleButton.setY(buttonY);
+        if (saveButton != null) saveButton.setY(buttonY);
+        if (resetButton != null) resetButton.setY(buttonY);
+        if (doneButton != null) doneButton.setY(buttonY);
         if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save(true);
     }
 
@@ -563,15 +586,16 @@ public final class GameruleEditorScreen extends Screen {
         }
         graphics.disableScissor();
 
-        if (!status.isEmpty()) {
-            graphics.fill(center - 160, height - 25, center + 160, height - 5, 0xCC202020);
-            graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
-            int color = status.equals("Gamerule removed") || status.equals("Config reset") || status.startsWith("Save failed")
+        if (!status.isEmpty() && bannerOpacity > 0.0F) {
+            int alpha = Math.round(255.0F * bannerOpacity);
+            graphics.fill(center - 160, height - 25, center + 160, height - 5, (alpha * 200 / 255 << 24) | 0x00202020);
+            graphics.renderOutline(center - 160, height - 25, 320, 20, (alpha << 24) | 0x00777777);
+            int baseColor = status.equals("Gamerule removed") || status.equals("Config reset") || status.startsWith("Save failed")
                     ? 0xFFFF5555
                     : status.equals("Gamerule added") ? 0xFF55FF55
                     : status.startsWith("Unsaved") ? 0xFFFFFF55
                     : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
-            graphics.drawCenteredString(font, status, center, height - 19, color);
+            graphics.drawCenteredString(font, status, center, height - 19, (alpha << 24) | (baseColor & 0x00FFFFFF));
         }
         if (titleHovered) {
             graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
@@ -580,10 +604,10 @@ public final class GameruleEditorScreen extends Screen {
 
     public void setSaveResult(boolean success) {
         if (success) markSavedBaseline();
-        status = success ? (dirty ? "Unsaved changes" : "Changes saved successfully") : "Save failed - check the server log";
+        setStatus(success ? (dirty ? "Unsaved changes" : "Changes saved successfully") : "Save failed - check the server log");
         statusPriority = success && dirty ? STATUS_PRIORITY_UNSAVED
                 : success && pendingAutosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
-        if (success && !dirty && pendingAutosave) status = "Changes autosaved";
+        if (success && !dirty && pendingAutosave) setStatus("Changes autosaved");
         pendingAutosave = false;
         activityStatusTicks = 0;
     }
