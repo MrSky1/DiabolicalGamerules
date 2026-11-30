@@ -6,42 +6,34 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 public final class EditorToggleButton extends Button {
-    // 16x16 pixel-art sprites. 0 = transparent, 1 = base color, 2 = highlight.
+    // 12x12 pixel-art sprites. 0 = transparent, 1 = base color, 2 = highlight.
     private static final String[] CHECKMARK_PIXELS = {
-            "0000000000000000",
-            "0000000000000000",
-            "0000000000000011",
-            "0000000000000112",
-            "0000000000001122",
-            "0000000000011220",
-            "0000000000112200",
-            "1000000001122000",
-            "2100000011220000",
-            "2210000112200000",
-            "0221001122000000",
-            "0022112200000000",
-            "0001222000000000",
-            "0000110000000000",
-            "0000000000000000",
-            "0000000000000000"
+            "000000000000",
+            "000000000011",
+            "000000000122",
+            "000000001220",
+            "000000012200",
+            "000000122000",
+            "100001220000",
+            "210012200000",
+            "221122000000",
+            "022220000000",
+            "001100000000",
+            "000000000000"
     };
     private static final String[] X_PIXELS = {
-            "1100000000000011",
-            "2110000000000112",
-            "0211000000001120",
-            "0021100000011200",
-            "0002110000112000",
-            "0000211001120000",
-            "0000021112200000",
-            "0000002222000000",
-            "0000002222000000",
-            "0000022111200000",
-            "0000211002112000",
-            "0002110000021100",
-            "0021100000002110",
-            "0211000000000211",
-            "2110000000000112",
-            "1100000000000011"
+            "110000000011",
+            "211000000112",
+            "021100001120",
+            "002110011200",
+            "000211122000",
+            "000022220000",
+            "000022220000",
+            "000211122000",
+            "002110011200",
+            "021100001120",
+            "211000000112",
+            "110000000011"
     };
 
     private final java.util.function.BooleanSupplier enabled;
@@ -69,7 +61,7 @@ public final class EditorToggleButton extends Button {
         graphics.fill(getX() + 2, getY() + 2, getX() + getWidth() - 2, getY() + getHeight() - 2, fillColor);
         graphics.renderOutline(getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, 0xFF000000);
 
-        drawPixelIcon(graphics, value, getX() + getWidth() / 2 - 8, getY() + getHeight() / 2 - 8);
+        drawPixelIcon(graphics, value, getX() + getWidth() / 2 - 6, getY() + getHeight() / 2 - 6);
     }
 
     private void drawPixelIcon(GuiGraphics graphics, boolean value, int x, int y) {
@@ -85,7 +77,7 @@ public final class EditorToggleButton extends Button {
                     for (int dx = -1; dx <= 1; dx++) {
                         int outlineX = column + dx;
                         int outlineY = row + dy;
-                        if (outlineX < 0 || outlineX >= 16 || outlineY < 0 || outlineY >= 16) continue;
+                        if (outlineX < 0 || outlineX >= 12 || outlineY < 0 || outlineY >= 12) continue;
                         if (pixels[outlineY].charAt(outlineX) == '0') {
                             graphics.fill(x + outlineX, y + outlineY,
                                     x + outlineX + 1, y + outlineY + 1, 0xFF000000);
@@ -108,6 +100,6 @@ public final class EditorToggleButton extends Button {
 
     @Override
     public void renderString(GuiGraphics graphics, net.minecraft.client.gui.Font font, int color) {
-        // The switch draws its own outlined 16x16 pixel-art state icon after rendering its background.
+        // The switch draws its own outlined 12x12 pixel-art state icon after rendering its background.
     }
 }
