@@ -120,22 +120,4 @@ public final class ClientEditorHooks {
         return null;
     }
 
-    private static Integer findNextWidgetRowY(
-            ScreenEvent.Init.Post event,
-            AbstractWidget modsButton,
-            int editorX,
-            int editorWidth
-    ) {
-        int modsBottom = modsButton.getY() + modsButton.getHeight();
-        Integer nextRowY = null;
-
-        for (var listener : event.getScreen().children()) {
-            if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
-            boolean overlapsColumn = widget.getX() < editorX + editorWidth
-                    && widget.getX() + widget.getWidth() > editorX;
-            if (!overlapsColumn || widget.getY() < modsBottom) continue;
-            if (nextRowY == null || widget.getY() < nextRowY) nextRowY = widget.getY();
-        }
-        return nextRowY;
-    }
 }
