@@ -252,13 +252,14 @@ public final class GameruleEditorScreen extends Screen {
         headersColorInput.setFilter(v -> v.matches("[0-9a-fA-F]{0,6}"));
         headersColorInput.setValue(String.format("%06X", headersColor));
         headersColorInput.setResponder(v -> {
-            if (v.matches("[0-9a-fA-F]{1,6}")) {
-                int parsed = Math.max(0, Math.min(0xFFFFFF, Integer.parseInt(v, 16)));
-                if (parsed != headersColor) {
-                    headersColor = parsed;
-                    GameruleDefaults.updateRuntimeEditorHeadersColor(headersColor);
-                    changed();
-                }
+            // Clearing the field is a temporary editing state. Restore the
+            // default interface-header color instead of retaining a stale value.
+            int parsed = v.isEmpty() ? 0x6DD5BB
+                    : Math.max(0, Math.min(0xFFFFFF, Integer.parseInt(v, 16)));
+            if (parsed != headersColor) {
+                headersColor = parsed;
+                GameruleDefaults.updateRuntimeEditorHeadersColor(headersColor);
+                changed();
             }
         });
         addRenderableWidget(headersColorInput);
