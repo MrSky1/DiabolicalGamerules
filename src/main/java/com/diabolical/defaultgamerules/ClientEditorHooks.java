@@ -75,16 +75,9 @@ public final class ClientEditorHooks {
     }
 
     private static AbstractWidget findModsButton(ScreenEvent.Init.Post event) {
-        String translatedLabel = Component.translatable("fml.menu.mods").getString();
         for (var listener : event.getScreen().children()) {
-            if (listener instanceof AbstractWidget widget) {
-                String label = widget.getMessage().getString();
-                if (label.equals(translatedLabel)
-                        || label.equals("Mods")
-                        || label.startsWith(translatedLabel + " (")
-                        || label.startsWith("Mods (")) {
-                    return widget;
-                }
+            if (listener instanceof AbstractWidget widget && ModsButtonTracker.isTracked(widget)) {
+                return widget;
             }
         }
         return null;
