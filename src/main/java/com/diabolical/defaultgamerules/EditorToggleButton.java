@@ -77,8 +77,11 @@ public final class EditorToggleButton extends Button {
                     for (int dx = -1; dx <= 1; dx++) {
                         int outlineX = column + dx;
                         int outlineY = row + dy;
-                        if (outlineX < 0 || outlineX >= 12 || outlineY < 0 || outlineY >= 12) continue;
-                        if (pixels[outlineY].charAt(outlineX) == '0') {
+                        // Treat pixels beyond the sprite bounds as transparent so the
+                        // outline also wraps the outermost icon pixels.
+                        boolean outsideSprite = outlineX < 0 || outlineX >= 12
+                                || outlineY < 0 || outlineY >= 12;
+                        if (outsideSprite || pixels[outlineY].charAt(outlineX) == '0') {
                             graphics.fill(x + outlineX, y + outlineY,
                                     x + outlineX + 1, y + outlineY + 1, 0xFF000000);
                         }
