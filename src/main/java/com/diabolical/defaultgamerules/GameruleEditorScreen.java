@@ -245,7 +245,7 @@ public final class GameruleEditorScreen extends Screen {
         });
         addRenderableWidget(intervalInput);
 
-        EditBox headersColorInput = new EditBox(font, configControlX - 10, 204, 85, 20, Component.literal("Editor headers color"));
+        EditBox headersColorInput = new EditBox(font, configControlX - 10, 204, 85, 20, Component.literal("Interface header color"));
         headersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("The hexidecimal color of the various headers in the editor interface.")));
         headersColorInput.setMaxLength(6);
@@ -263,7 +263,7 @@ public final class GameruleEditorScreen extends Screen {
         });
         addRenderableWidget(headersColorInput);
 
-        EditBox modHeadersColorInput = new EditBox(font, configControlX - 10, 228, 85, 20, Component.literal("Editor mod headers color"));
+        EditBox modHeadersColorInput = new EditBox(font, configControlX - 10, 228, 85, 20, Component.literal("Mod header color"));
         modHeadersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("The hexidecimal color of the mod headers found in the gamerule lists.")));
         modHeadersColorInput.setMaxLength(6);
@@ -493,8 +493,8 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Editor will autosave changes", "autoSaveEditorChanges", autoSave != originalAutoSave, 136);
         drawConfigOption(graphics, mouseX, mouseY, "Autosave interval (seconds)", "autoSaveEditorInterval", autoSaveInterval != originalAutoSaveInterval, 185);
         drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, 160);
-        drawConfigOption(graphics, mouseX, mouseY, "Editor headers color", "editorHeadersColor", headersColor != originalHeadersColor, 209);
-        drawConfigOption(graphics, mouseX, mouseY, "Editor mod headers color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, 233);
+        drawConfigOption(graphics, mouseX, mouseY, "Interface header color", "editorHeadersColor", headersColor != originalHeadersColor, 209);
+        drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, 233);
         graphics.drawCenteredString(font, "Gamerules", center, 268, GameruleDefaults.editorHeadersColor());
         graphics.fill(listLeft(), 280, listRight(), 281, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, GameruleDefaults.editorHeadersColor());
