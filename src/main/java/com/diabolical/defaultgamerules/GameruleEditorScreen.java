@@ -279,6 +279,17 @@ public final class GameruleEditorScreen extends Screen {
         return Component.literal(label).withStyle(style -> style.withItalic(modified));
     }
 
+    private void markSavedBaseline() {
+        originalGamerules.clear();
+        originalGamerules.putAll(gamerules);
+        originalSyncOldWorlds = syncOldWorlds;
+        originalRainbowOnHover = rainbowOnHover;
+        originalAnimatedText = animatedText;
+        originalAutoSave = autoSave;
+        originalAutoSaveInterval = autoSaveInterval;
+        originalButtonsVisible = buttonsVisible;
+    }
+
     private void resetGamerules() {
         gamerules.clear();
         rebuildMods();
@@ -301,6 +312,7 @@ public final class GameruleEditorScreen extends Screen {
                 status = "Saving changes...";
             } else {
                 GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval, buttonsVisible);
+                markSavedBaseline();
                 status = "All changes saved successfully";
             }
             dirty = false; autosaveTicks = 0;
@@ -354,6 +366,7 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     public void setSaveResult(boolean success) {
+        if (success) markSavedBaseline();
         status = success ? (dirty ? "Unsaved changes" : "All changes saved successfully") : "Save failed - check the server log";
     }
     void addGamerule(String id, String value) { gamerules.putIfAbsent(id, value); rebuildMods(); changed(); }
