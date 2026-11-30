@@ -10,12 +10,17 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.CubeMap;
+import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.ChatFormatting;
 
 /** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
+    private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama";
     private final Screen parent;
+    private PanoramaRenderer customPanorama;
     private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
     private final Map<String, String> originalGamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
@@ -167,6 +172,12 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override protected void init() {
+        // Use the custom panorama only when the complete six-face set is available.
+        customPanorama = hasCompleteCustomPanorama()
+                ? new PanoramaRenderer(new CubeMap(ResourceLocation.fromNamespaceAndPath(
+                        DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH)))
+                : null;
+
         // Keep offsets inside the current scrollable ranges before creating widgets.
         scrollOffset = clamp(scrollOffset, 0, maxScroll());
         modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
@@ -321,6 +332,23 @@ public final class GameruleEditorScreen extends Screen {
 
     @Override public void tick() {
         if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save();
+    }
+
+    private boolean hasCompleteCustomPanorama() {
+        for (int face = 0; face < 6; face++) {
+            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
+                    DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH + "_" + face + ".png");
+            if (minecraft.getResourceManager().getResource(texture).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (customPanorama != null) {
+            customPanorama.render(graphics, width, height, 1.0F, partialTick);
+        } else {
+            super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        }
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
