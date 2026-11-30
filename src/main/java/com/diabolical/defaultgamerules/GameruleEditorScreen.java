@@ -20,8 +20,8 @@ import net.minecraft.ChatFormatting;
 /** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
     private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
-    private static final long PANORAMA_INTRO_DECELERATION_NANOS = 1_700_000_000L;
-    private static final float PANORAMA_INTRO_START_SPEED = 7.5F;
+    private static final long PANORAMA_INTRO_DECELERATION_NANOS = 830_000_000L;
+    private static final float PANORAMA_INTRO_START_SPEED = 12.0F;
     private static boolean panoramaIntroPlayedThisSession;
     private final Screen parent;
     private long panoramaIntroStartNanos = -1L;
