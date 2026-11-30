@@ -389,13 +389,11 @@ public final class GameruleEditorScreen extends Screen {
 
     private void showActivityStatus(String message) {
         dirty = true;
-        // Add/remove notifications are temporary and lower priority than a
-        // save confirmation. They temporarily replace the unsaved notice.
-        if (statusPriority < STATUS_PRIORITY_SAVED) {
-            status = message;
-            statusPriority = STATUS_PRIORITY_ACTIVITY;
-            activityStatusTicks = ACTIVITY_STATUS_DURATION_TICKS;
-        }
+        // This is a new edit, so any previous save confirmation is no longer
+        // current. Show the activity notice, then return to the unsaved state.
+        status = message;
+        statusPriority = STATUS_PRIORITY_ACTIVITY;
+        activityStatusTicks = ACTIVITY_STATUS_DURATION_TICKS;
         autosaveTicks = 0;
     }
 
