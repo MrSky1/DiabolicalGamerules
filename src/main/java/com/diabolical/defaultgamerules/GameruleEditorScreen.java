@@ -162,19 +162,19 @@ public final class GameruleEditorScreen extends Screen {
         modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
         int center = width / 2;
         int configControlX = configControlX();
-        addRenderableWidget(new EditorToggleButton(configControlX, 52, 75, 20, syncOldWorlds,
+        addRenderableWidget(new EditorToggleButton(configControlX, 52, 75, 20,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds,
                 "If enabled, a prompt will appear when you join an old world, asking if you want to apply default gamerules to it."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 76, 75, 20, rainbowOnHover,
+        addRenderableWidget(new EditorToggleButton(configControlX, 76, 75, 20,
                 b -> { rainbowOnHover = !rainbowOnHover; changed(); }, () -> rainbowOnHover,
                 "If enabled, the editor button outline and text scroll through colors of the rainbow while being hovered."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 100, 75, 20, animatedText,
+        addRenderableWidget(new EditorToggleButton(configControlX, 100, 75, 20,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
                 "If enabled, the editor button text will be animated while being hovered."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 124, 75, 20, autoSave,
+        addRenderableWidget(new EditorToggleButton(configControlX, 124, 75, 20,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
                 "If enabled, the editor will autosave your changes at every interval."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 148, 75, 20, buttonsVisible,
+        addRenderableWidget(new EditorToggleButton(configControlX, 148, 75, 20,
                 b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
                 "If enabled, a button to bring up the Config / Gamerules editor will appear on the main and pause menu."));
         EditBox intervalInput = new EditBox(font, configControlX - 10, 174, 85, 20, Component.literal("Autosave interval"));
@@ -202,7 +202,7 @@ public final class GameruleEditorScreen extends Screen {
             String id = row, value = gamerules.get(id);
             int y = LIST_TOP + i * ROW_HEIGHT + 3;
             if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
-                addRenderableWidget(new EditorToggleButton(rowControlX, y, Math.min(68, rowControlWidth), 20, Boolean.parseBoolean(value),
+                addRenderableWidget(new EditorToggleButton(rowControlX, y, Math.min(68, rowControlWidth), 20,
                         b -> { gamerules.put(id, Boolean.toString(!Boolean.parseBoolean(gamerules.get(id)))); changed(); rebuildWidgets(); },
                         () -> Boolean.parseBoolean(gamerules.get(id))));
             } else {
