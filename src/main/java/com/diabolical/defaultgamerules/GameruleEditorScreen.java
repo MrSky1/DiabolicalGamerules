@@ -455,12 +455,6 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, configLabel("Editor will autosave changes", autoSave != originalAutoSave), configLabelX(), 136, 0xFFFFFF);
         graphics.drawString(font, configLabel("Autosave interval (seconds)", autoSaveInterval != originalAutoSaveInterval), configLabelX(), 185, 0xFFFFFF);
         graphics.drawString(font, configLabel("Editor buttons visible", buttonsVisible != originalButtonsVisible), configLabelX(), 160, 0xFFFFFF);
-        String hoveredConfigKey = hoveredConfigKey(mouseX, mouseY);
-        if (titleHovered) {
-            graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
-        } else if (hoveredConfigKey != null) {
-            graphics.renderTooltip(font, Component.literal(hoveredConfigKey), mouseX, mouseY);
-        }
         graphics.drawCenteredString(font, "Gamerules", center, 220, 0xFFFF55);
         graphics.fill(listLeft(), 232, listRight(), 233, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
@@ -488,6 +482,12 @@ public final class GameruleEditorScreen extends Screen {
         graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
         int color = status.startsWith("Save failed") || status.equals("Gamerules reset") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
         graphics.drawCenteredString(font, status, center, height - 19, color);
+        String hoveredConfigKey = hoveredConfigKey(mouseX, mouseY);
+        if (titleHovered) {
+            graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
+        } else if (hoveredConfigKey != null) {
+            graphics.renderTooltip(font, Component.literal(hoveredConfigKey), mouseX, mouseY);
+        }
     }
 
     public void setSaveResult(boolean success) {
