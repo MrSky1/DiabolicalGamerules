@@ -397,6 +397,7 @@ public final class GameruleEditorScreen extends Screen {
         originalAutoSaveInterval = autoSaveInterval;
         originalButtonsVisible = buttonsVisible;
         originalHeadersColor = headersColor;
+        originalModHeadersColor = modHeadersColor;
     }
 
     private void resetGamerules() {
