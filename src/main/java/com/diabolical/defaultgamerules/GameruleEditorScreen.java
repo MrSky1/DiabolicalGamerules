@@ -20,9 +20,8 @@ import net.minecraft.ChatFormatting;
 /** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
     private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
-    private static final long PANORAMA_INTRO_ACCELERATION_NANOS = 1_400_000_000L;
-    private static final long PANORAMA_INTRO_DECELERATION_NANOS = 4_000_000_000L;
-    private static final float PANORAMA_INTRO_MAX_SPEED = 4.0F;
+    private static final long PANORAMA_INTRO_DECELERATION_NANOS = 2_200_000_000L;
+    private static final float PANORAMA_INTRO_START_SPEED = 5.5F;
     private static boolean panoramaIntroPlayedThisSession;
     private final Screen parent;
     private long panoramaIntroStartNanos = -1L;
@@ -363,25 +362,16 @@ public final class GameruleEditorScreen extends Screen {
     private float panoramaIntroSpeedMultiplier() {
         if (panoramaIntroStartNanos < 0L) return 1.0F;
 
-        double elapsedSeconds = (System.nanoTime() - panoramaIntroStartNanos) / 1_000_000_000.0;
-        double accelerationSeconds = PANORAMA_INTRO_ACCELERATION_NANOS / 1_000_000_000.0;
-        double decelerationSeconds = PANORAMA_INTRO_DECELERATION_NANOS / 1_000_000_000.0;
+        double elapsedNanos = System.nanoTime() - panoramaIntroStartNanos;
+        double progress = Math.min(1.0, elapsedNanos / PANORAMA_INTRO_DECELERATION_NANOS);
 
-        if (elapsedSeconds < accelerationSeconds) {
-            double progress = elapsedSeconds / accelerationSeconds;
-            double eased = progress * progress * (3.0 - 2.0 * progress);
-            return (float) (1.0 + (PANORAMA_INTRO_MAX_SPEED - 1.0) * eased);
-        }
+        // Begin at full speed immediately, then ease out quickly to normal panning.
+        double eased = progress * progress * (3.0 - 2.0 * progress);
+        float speed = (float) (PANORAMA_INTRO_START_SPEED
+                - (PANORAMA_INTRO_START_SPEED - 1.0F) * eased);
 
-        elapsedSeconds -= accelerationSeconds;
-        if (elapsedSeconds < decelerationSeconds) {
-            double progress = elapsedSeconds / decelerationSeconds;
-            double eased = progress * progress * (3.0 - 2.0 * progress);
-            return (float) (PANORAMA_INTRO_MAX_SPEED - (PANORAMA_INTRO_MAX_SPEED - 1.0) * eased);
-        }
-
-        panoramaIntroStartNanos = -1L;
-        return 1.0F;
+        if (progress >= 1.0) panoramaIntroStartNanos = -1L;
+        return speed;
     }
 
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
