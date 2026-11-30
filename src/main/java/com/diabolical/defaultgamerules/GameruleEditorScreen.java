@@ -18,7 +18,7 @@ import net.minecraft.ChatFormatting;
 
 /** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
-    private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama";
+    private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
     private final Screen parent;
     private PanoramaRenderer customPanorama;
     private final boolean serverMode;
