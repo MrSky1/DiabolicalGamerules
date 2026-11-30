@@ -331,34 +331,6 @@ public final class GameruleEditorScreen extends Screen {
                 && mouseY >= y - 2 && mouseY <= y + font.lineHeight;
     }
 
-    private String hoveredConfigKey(double mouseX, double mouseY) {
-        String[] labels = {
-                "Sync default gamerules in old worlds",
-                "Rainbow animation while hovering",
-                "Editor button text animated while hovering",
-                "Editor will autosave changes",
-                "Editor buttons visible",
-                "Autosave interval (seconds)"
-        };
-        String[] keys = {
-                "syncDefaultsInOldWorld",
-                "rainbowOnHover",
-                "editorButtonTextAnimated",
-                "autoSaveEditorChanges",
-                "gameruleEditorButtonsVisible",
-                "autoSaveEditorInterval"
-        };
-        int[] yPositions = {64, 88, 112, 136, 160, 185};
-        for (int i = 0; i < labels.length; i++) {
-            int labelWidth = font.width(labels[i]);
-            if (mouseX >= configLabelX() && mouseX <= configLabelX() + labelWidth
-                    && mouseY >= yPositions[i] - 2 && mouseY <= yPositions[i] + font.lineHeight) {
-                return keys[i];
-            }
-        }
-        return null;
-    }
-
     private Component configLabel(String label, boolean modified) {
         return Component.literal(label).withStyle(style -> style.withItalic(modified));
     }
