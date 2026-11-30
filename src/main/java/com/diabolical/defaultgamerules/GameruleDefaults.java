@@ -34,6 +34,7 @@ public final class GameruleDefaults {
     private static int autoSaveEditorInterval = 30;
     private static boolean gameruleEditorButtonsVisible = true;
     private static int editorHeadersColor = 0x6DD5BB;
+    private static int editorModHeadersColor = 0xFFD700;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
 
     private GameruleDefaults() {}
@@ -47,6 +48,12 @@ public final class GameruleDefaults {
     public static boolean gameruleEditorButtonsVisible() { return gameruleEditorButtonsVisible; }
     public static int editorHeadersColor() { return 0xFF000000 | editorHeadersColor; }
     public static void updateRuntimeEditorHeadersColor(int color) { editorHeadersColor = Math.max(0, Math.min(0xFFFFFF, color)); }
+    public static int editorModHeadersColor() { return 0xFF000000 | editorModHeadersColor; }
+    public static void updateRuntimeEditorModHeadersColor(int color) { editorModHeadersColor = Math.max(0, Math.min(0xFFFFFF, color)); }
+    private static int parseModHeaderColor(String value) {
+        try { return Math.max(0, Math.min(0xFFFFFF, Integer.parseInt(value.trim().replace("#", "").replace("\"", ""), 16))); }
+        catch (RuntimeException ignored) { return 0xFFD700; }
+    }
     private static int parseHeaderColor(String value) {
         try { return Math.max(0, Math.min(0xFFFFFF, Integer.parseInt(value.trim().replace("#", "").replace("\"", ""), 16))); }
         catch (RuntimeException ignored) { return 0x6DD5BB; }
@@ -67,6 +74,7 @@ public final class GameruleDefaults {
         snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\n");
         snapshot.append("gameruleEditorButtonsVisible=").append(gameruleEditorButtonsVisible).append("\n");
         snapshot.append("editorHeadersColor=").append(String.format("%06X", editorHeadersColor)).append("\n");
+        snapshot.append("editorModHeadersColor=").append(String.format("%06X", editorModHeadersColor)).append("\n");
         rules.forEach((id, value) -> snapshot.append("rule:").append(id).append("=").append(value).append("\n"));
         return snapshot.toString();
     }
@@ -74,7 +82,7 @@ public final class GameruleDefaults {
     public static synchronized void applyEditorSnapshot(String snapshot) throws IOException {
         Map<String, String> values = new TreeMap<>();
         boolean sync = false, rainbow = false, animated = false, auto = true, buttonsVisible = true;
-        int interval = 30, headersColor = 0x6DD5BB;
+        int interval = 30, headersColor = 0x6DD5BB, modHeadersColor = 0xFFD700;
         for (String line : snapshot.split("\n")) {
             int split = line.indexOf('=');
             if (split < 1) continue;
@@ -87,6 +95,7 @@ public final class GameruleDefaults {
                 case "autoSaveEditorChanges" -> auto = Boolean.parseBoolean(value);
                 case "gameruleEditorButtonsVisible" -> buttonsVisible = Boolean.parseBoolean(value);
                 case "editorHeadersColor" -> headersColor = parseHeaderColor(value);
+                case "editorModHeadersColor" -> modHeadersColor = parseModHeaderColor(value);
                 case "autoSaveEditorInterval" -> {
                     try { interval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
                     catch (NumberFormatException ignored) { interval = 30; }
@@ -118,7 +127,7 @@ public final class GameruleDefaults {
                     && (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\d+"));
             return !validId || (!validBoolean && !validInteger && !validUnknown);
         });
-        saveEditorConfig(values, sync, rainbow, animated, auto, interval, buttonsVisible, headersColor);
+        saveEditorConfig(values, sync, rainbow, animated, auto, interval, buttonsVisible, headersColor, modHeadersColor);
     }
 
     public static synchronized Map<String, String> getEditorGamerules() {
@@ -135,7 +144,7 @@ public final class GameruleDefaults {
 
     public static synchronized void saveEditorConfig(Map<String, String> gamerules,
             boolean syncOldWorlds, boolean rainbowOutline, boolean animatedText,
-            boolean autoSave, int autoSaveInterval, boolean buttonsVisible, int headersColor) throws IOException {
+            boolean autoSave, int autoSaveInterval, boolean buttonsVisible, int headersColor, int modHeadersColor) throws IOException {
         syncDefaultsInOldWorld = syncOldWorlds;
         rainbowOnHover = rainbowOutline;
         editorButtonTextAnimated = animatedText;
@@ -143,6 +152,7 @@ public final class GameruleDefaults {
         autoSaveEditorInterval = Math.max(1, Math.min(300, autoSaveInterval));
         gameruleEditorButtonsVisible = buttonsVisible;
         editorHeadersColor = Math.max(0, Math.min(0xFFFFFF, headersColor));
+        editorModHeadersColor = Math.max(0, Math.min(0xFFFFFF, modHeadersColor));
         save(new TreeMap<>(gamerules));
     }
 
@@ -172,6 +182,7 @@ public final class GameruleDefaults {
         autoSaveEditorInterval = 30;
         gameruleEditorButtonsVisible = true;
         editorHeadersColor = 0x6DD5BB;
+        editorModHeadersColor = 0xFFD700;
 
         for (String original : Files.readAllLines(CONFIG)) {
             String line = original.trim();
@@ -191,6 +202,7 @@ public final class GameruleDefaults {
                     case "autoSaveEditorChanges" -> autoSaveEditorChanges = Boolean.parseBoolean(value);
                     case "gameruleEditorButtonsVisible" -> gameruleEditorButtonsVisible = Boolean.parseBoolean(value);
                     case "editorHeadersColor" -> editorHeadersColor = parseHeaderColor(value);
+                    case "editorModHeadersColor" -> editorModHeadersColor = parseModHeaderColor(value);
                     case "autoSaveEditorInterval" -> {
                         try { autoSaveEditorInterval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
                         catch (NumberFormatException ignored) { autoSaveEditorInterval = 30; }
@@ -344,6 +356,9 @@ public final class GameruleDefaults {
         output.append("\n");
         output.append("# Hexadecimal color for editor headers (000000-FFFFFF).\n");
         output.append("editorHeadersColor = \"").append(String.format("%06X", editorHeadersColor)).append("\"\n");
+        output.append("\n");
+        output.append("# Hexadecimal color for mod headers in gamerule lists (000000-FFFFFF).\n");
+        output.append("editorModHeadersColor = \"").append(String.format("%06X", editorModHeadersColor)).append("\"\n");
         output.append("\n");
         output.append("# Any gamerules changed will be saved here\n");
         output.append("# Gamerules are grouped by what mod they come from\n");
