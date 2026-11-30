@@ -162,22 +162,22 @@ public final class GameruleEditorScreen extends Screen {
         modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
         int center = width / 2;
         int configControlX = configControlX();
-        addRenderableWidget(new EditorToggleButton(configControlX, 52, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, 58, 75, 20,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds,
                 "If enabled, a prompt will appear when you join an old world, asking if you want to apply default gamerules to it."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 76, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, 82, 75, 20,
                 b -> { rainbowOnHover = !rainbowOnHover; changed(); }, () -> rainbowOnHover,
                 "If enabled, the editor button outline and text scroll through colors of the rainbow while being hovered."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 100, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, 106, 75, 20,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
                 "If enabled, the editor button text will be animated while being hovered."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 124, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, 130, 75, 20,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
                 "If enabled, the editor will autosave your changes at every interval."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 148, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, 154, 75, 20,
                 b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
                 "If enabled, a button to bring up the Config / Gamerules editor will appear on the main and pause menu."));
-        EditBox intervalInput = new EditBox(font, configControlX - 10, 174, 85, 20, Component.literal("Autosave interval"));
+        EditBox intervalInput = new EditBox(font, configControlX - 10, 180, 85, 20, Component.literal("Autosave interval"));
         intervalInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Interval between autosaves, in seconds. Default is 30 seconds.")));
         intervalInput.setValue(Integer.toString(autoSaveInterval));
@@ -303,13 +303,13 @@ public final class GameruleEditorScreen extends Screen {
         int center = width / 2;
         graphics.drawCenteredString(font, title, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
-        graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xAAFFFF55);
-        graphics.drawString(font, fitText("Sync default gamerules in old worlds", configLabelWidth()), configLabelX(), 58, 0xFFFFFF);
-        graphics.drawString(font, fitText("Rainbow animation while hovering", configLabelWidth()), configLabelX(), 82, 0xFFFFFF);
-        graphics.drawString(font, fitText("Editor button text animated while hovering", configLabelWidth()), configLabelX(), 106, 0xFFFFFF);
-        graphics.drawString(font, fitText("Editor will autosave changes", configLabelWidth()), configLabelX(), 130, 0xFFFFFF);
-        graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 179, 0xFFFFFF);
-        graphics.drawString(font, fitText("Editor buttons visible", configLabelWidth()), configLabelX(), 154, 0xFFFFFF);
+        graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xFFFFFFFF);
+        graphics.drawString(font, fitText("Sync default gamerules in old worlds", configLabelWidth()), configLabelX(), 64, 0xFFFFFF);
+        graphics.drawString(font, fitText("Rainbow animation while hovering", configLabelWidth()), configLabelX(), 88, 0xFFFFFF);
+        graphics.drawString(font, fitText("Editor button text animated while hovering", configLabelWidth()), configLabelX(), 112, 0xFFFFFF);
+        graphics.drawString(font, fitText("Editor will autosave changes", configLabelWidth()), configLabelX(), 136, 0xFFFFFF);
+        graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 185, 0xFFFFFF);
+        graphics.drawString(font, fitText("Editor buttons visible", configLabelWidth()), configLabelX(), 160, 0xFFFFFF);
         graphics.drawCenteredString(font, "Gamerules", center, 212, 0xFFFF55);
         graphics.fill(listLeft(), 224, listRight(), 225, 0xAAFFFF55);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
