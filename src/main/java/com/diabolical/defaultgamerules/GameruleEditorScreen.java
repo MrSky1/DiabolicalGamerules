@@ -458,7 +458,7 @@ public final class GameruleEditorScreen extends Screen {
             } else {
                 GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval, buttonsVisible, headersColor, modHeadersColor);
                 markSavedBaseline();
-                status = autosave ? "Changes autosaved" : "All changes saved successfully";
+                status = autosave ? "Changes autosaved" : "Changes saved successfully";
                 statusPriority = autosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
             }
             dirty = false; autosaveTicks = 0;
@@ -578,7 +578,7 @@ public final class GameruleEditorScreen extends Screen {
 
     public void setSaveResult(boolean success) {
         if (success) markSavedBaseline();
-        status = success ? (dirty ? "Unsaved changes" : "All changes saved successfully") : "Save failed - check the server log";
+        status = success ? (dirty ? "Unsaved changes" : "Changes saved successfully") : "Save failed - check the server log";
         statusPriority = success && dirty ? STATUS_PRIORITY_UNSAVED
                 : success && pendingAutosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
         if (success && !dirty && pendingAutosave) status = "Changes autosaved";
