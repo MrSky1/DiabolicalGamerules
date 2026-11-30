@@ -6,23 +6,42 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 public final class EditorToggleButton extends Button {
+    // 16x16 pixel-art sprites. 0 = transparent, 1 = base color, 2 = highlight.
     private static final String[] CHECKMARK_PIXELS = {
-            "0000001",
-            "0000011",
-            "0000110",
-            "1001100",
-            "1111000",
-            "0110000",
-            "0100000"
+            "0000000000000000",
+            "0000000000000000",
+            "0000000000000011",
+            "0000000000000112",
+            "0000000000001122",
+            "0000000000011220",
+            "0000000000112200",
+            "1000000001122000",
+            "2100000011220000",
+            "2210000112200000",
+            "0221001122000000",
+            "0022112200000000",
+            "0001222000000000",
+            "0000110000000000",
+            "0000000000000000",
+            "0000000000000000"
     };
     private static final String[] X_PIXELS = {
-            "1000001",
-            "0100010",
-            "0010100",
-            "0001000",
-            "0010100",
-            "0100010",
-            "1000001"
+            "1100000000000011",
+            "2110000000000112",
+            "0211000000001120",
+            "0021100000011200",
+            "0002110000112000",
+            "0000211001120000",
+            "0000021112200000",
+            "0000002222000000",
+            "0000002222000000",
+            "0000022111200000",
+            "0000211002112000",
+            "0002110000021100",
+            "0021100000002110",
+            "0211000000000211",
+            "2110000000000112",
+            "1100000000000011"
     };
 
     private final java.util.function.BooleanSupplier enabled;
@@ -50,25 +69,25 @@ public final class EditorToggleButton extends Button {
         graphics.fill(getX() + 2, getY() + 2, getX() + getWidth() - 2, getY() + getHeight() - 2, fillColor);
         graphics.renderOutline(getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, 0xFF000000);
 
-        drawPixelIcon(graphics, value, getX() + getWidth() / 2 - 7, getY() + getHeight() / 2 - 7);
+        drawPixelIcon(graphics, value, getX() + getWidth() / 2 - 8, getY() + getHeight() / 2 - 8);
     }
 
     private void drawPixelIcon(GuiGraphics graphics, boolean value, int x, int y) {
         String[] pixels = value ? CHECKMARK_PIXELS : X_PIXELS;
-        int color = value ? 0xFF7CFF9A : 0xFFFF8585;
-        // Draw a chunky 7x7, two-pixel-per-cell icon to match Minecraft's pixel art.
+        int baseColor = value ? 0xFF55D978 : 0xFFE34C58;
+        int highlightColor = value ? 0xFFB2FFC3 : 0xFFFFA3AA;
         for (int row = 0; row < pixels.length; row++) {
             for (int column = 0; column < pixels[row].length(); column++) {
-                if (pixels[row].charAt(column) == '1') {
-                    graphics.fill(x + column * 2, y + row * 2,
-                            x + column * 2 + 2, y + row * 2 + 2, color);
-                }
+                char pixel = pixels[row].charAt(column);
+                if (pixel == '0') continue;
+                int color = pixel == '2' ? highlightColor : baseColor;
+                graphics.fill(x + column, y + row, x + column + 1, y + row + 1, color);
             }
         }
     }
 
     @Override
     public void renderString(GuiGraphics graphics, net.minecraft.client.gui.Font font, int color) {
-        // The switch draws its own pixel-art state icon after rendering its background.
+        // The switch draws its own 16x16 pixel-art state icon after rendering its background.
     }
 }
