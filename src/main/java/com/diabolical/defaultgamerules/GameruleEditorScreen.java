@@ -493,7 +493,9 @@ public final class GameruleEditorScreen extends Screen {
                 if (bannerOpacity <= 0.0F) setStatus("");
             }
         }
-        int buttonY = height - 52 + Math.round(20.0F * (1.0F - bannerOpacity));
+        // Keep the buttons in place throughout the fade; snap them down only
+        // after the banner has completely disappeared, and snap them back when it returns.
+        int buttonY = height - 52 + (bannerOpacity <= 0.0F ? 20 : 0);
         if (addGameruleButton != null) addGameruleButton.setY(buttonY);
         if (saveButton != null) saveButton.setY(buttonY);
         if (resetButton != null) resetButton.setY(buttonY);
