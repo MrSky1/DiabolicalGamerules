@@ -33,18 +33,18 @@ public final class GameruleEditorScreen extends Screen {
     private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
     private final Map<String, String> originalGamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
     private boolean originalSyncOldWorlds, originalRainbowOnHover, originalAnimatedText, originalAutoSave, originalButtonsVisible;
-    private int originalAutoSaveInterval, originalHeadersColor;
+    private int originalAutoSaveInterval, originalHeadersColor, originalModHeadersColor;
     private final List<String> mods = new ArrayList<>();
     private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave, buttonsVisible;
     private int autoSaveInterval;
-    private int headersColor;
+    private int headersColor, modHeadersColor;
     private String status = "All changes saved";
     private boolean dirty;
     private int autosaveTicks;
     private int scrollOffset;
     private int modScrollOffset;
     private static final int ROW_HEIGHT = 26;
-    private static final int LIST_TOP = 272;
+    private static final int LIST_TOP = 296;
     private static final int ROWS_VISIBLE_MIN = 1;
     private static final int SIDEBAR_WIDTH = 112;
 
@@ -62,6 +62,7 @@ public final class GameruleEditorScreen extends Screen {
         autoSaveInterval = GameruleDefaults.autoSaveEditorInterval();
         buttonsVisible = GameruleDefaults.gameruleEditorButtonsVisible();
         headersColor = GameruleDefaults.editorHeadersColor() & 0xFFFFFF;
+        modHeadersColor = GameruleDefaults.editorModHeadersColor() & 0xFFFFFF;
         if (serverSnapshot != null) loadSnapshot(serverSnapshot);
         originalGamerules.putAll(gamerules);
         originalSyncOldWorlds = syncOldWorlds;
@@ -71,6 +72,7 @@ public final class GameruleEditorScreen extends Screen {
         originalAutoSaveInterval = autoSaveInterval;
         originalButtonsVisible = buttonsVisible;
         originalHeadersColor = headersColor;
+        originalModHeadersColor = modHeadersColor;
         rebuildMods();
     }
 
@@ -90,6 +92,10 @@ public final class GameruleEditorScreen extends Screen {
                     try { headersColor = Math.max(0, Math.min(0xFFFFFF, Integer.parseInt(value.replace("#", ""), 16))); }
                     catch (NumberFormatException ignored) { headersColor = 0x6DD5BB; }
                 }
+                case "editorModHeadersColor" -> {
+                    try { modHeadersColor = Math.max(0, Math.min(0xFFFFFF, Integer.parseInt(value.replace("#", ""), 16))); }
+                    catch (NumberFormatException ignored) { modHeadersColor = 0xFFD700; }
+                }
                 case "autoSaveEditorInterval" -> {
                     try { autoSaveInterval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
                     catch (NumberFormatException ignored) { autoSaveInterval = 30; }
@@ -99,6 +105,7 @@ public final class GameruleEditorScreen extends Screen {
         }
         GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible);
         GameruleDefaults.updateRuntimeEditorHeadersColor(headersColor);
+        GameruleDefaults.updateRuntimeEditorModHeadersColor(modHeadersColor);
     }
 
     private String snapshot() {
@@ -110,6 +117,7 @@ public final class GameruleEditorScreen extends Screen {
         out.append("autoSaveEditorInterval=").append(autoSaveInterval).append("\n");
         out.append("gameruleEditorButtonsVisible=").append(buttonsVisible).append("\n");
         out.append("editorHeadersColor=").append(String.format("%06X", headersColor)).append("\n");
+        out.append("editorModHeadersColor=").append(String.format("%06X", modHeadersColor)).append("\n");
         gamerules.forEach((id, value) -> out.append("rule:").append(id).append("=").append(value).append("\n"));
         return out.toString();
     }
@@ -255,6 +263,24 @@ public final class GameruleEditorScreen extends Screen {
         });
         addRenderableWidget(headersColorInput);
 
+        EditBox modHeadersColorInput = new EditBox(font, configControlX - 10, 228, 85, 20, Component.literal("Editor mod headers color"));
+        modHeadersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                Component.literal("The hexidecimal color of the mod headers found in the gamerule lists.")));
+        modHeadersColorInput.setMaxLength(6);
+        modHeadersColorInput.setFilter(v -> v.matches("[0-9a-fA-F]{0,6}"));
+        modHeadersColorInput.setValue(String.format("%06X", modHeadersColor));
+        modHeadersColorInput.setResponder(v -> {
+            if (v.matches("[0-9a-fA-F]{1,6}")) {
+                int parsed = Math.max(0, Math.min(0xFFFFFF, Integer.parseInt(v, 16)));
+                if (parsed != modHeadersColor) {
+                    modHeadersColor = parsed;
+                    GameruleDefaults.updateRuntimeEditorModHeadersColor(modHeadersColor);
+                    changed();
+                }
+            }
+        });
+        addRenderableWidget(modHeadersColorInput);
+
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
         int count = Math.min(visibleRows(), rows.size() - rowStart);
@@ -394,7 +420,7 @@ public final class GameruleEditorScreen extends Screen {
                 NetworkHandler.saveEditor(snapshot());
                 status = "Saving changes...";
             } else {
-                GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval, buttonsVisible, headersColor);
+                GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval, buttonsVisible, headersColor, modHeadersColor);
                 markSavedBaseline();
                 status = "All changes saved successfully";
             }
@@ -467,8 +493,9 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Autosave interval (seconds)", "autoSaveEditorInterval", autoSaveInterval != originalAutoSaveInterval, 185);
         drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, 160);
         drawConfigOption(graphics, mouseX, mouseY, "Editor headers color", "editorHeadersColor", headersColor != originalHeadersColor, 209);
-        graphics.drawCenteredString(font, "Gamerules", center, 244, GameruleDefaults.editorHeadersColor());
-        graphics.fill(listLeft(), 256, listRight(), 257, 0xFFFFFFFF);
+        drawConfigOption(graphics, mouseX, mouseY, "Editor mod headers color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, 233);
+        graphics.drawCenteredString(font, "Gamerules", center, 268, GameruleDefaults.editorHeadersColor());
+        graphics.fill(listLeft(), 280, listRight(), 281, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, GameruleDefaults.editorHeadersColor());
 
         List<String> rows = displayRows();
@@ -482,7 +509,7 @@ public final class GameruleEditorScreen extends Screen {
                 graphics.fill(listLeft(), y + 1, listRight(), y + ROW_HEIGHT - 2, 0x88000000);
                 String heading = fitText(row.substring(1), listWidth() - 16);
                 int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
-                graphics.drawString(font, heading, headingX, y + 8, 0xFFFFD700, true);
+                graphics.drawString(font, heading, headingX, y + 8, GameruleDefaults.editorModHeadersColor(), true);
             } else {
                 String path = row.substring(row.indexOf(':') + 1);
                 graphics.drawString(font, Component.literal(fitText(path, labelWidth())).withStyle(style -> style.withItalic(!java.util.Objects.equals(gamerules.get(row), originalGamerules.get(row)))), labelX(), y + 8, 0xFFDDDDDD);
