@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
+import com.diabolical.defaultgamerules.mixin.PanoramaRendererAccessor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.ChatFormatting;
@@ -26,6 +27,7 @@ public final class GameruleEditorScreen extends Screen {
     private final Screen parent;
     private long panoramaIntroStartNanos = -1L;
     private long lastPanoramaRenderNanos = -1L;
+    private float panoramaSpinDegrees;
     private PanoramaRenderer customPanorama;
     private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
@@ -386,10 +388,15 @@ public final class GameruleEditorScreen extends Screen {
         if (customPanorama != null) {
             long now = System.nanoTime();
             if (lastPanoramaRenderNanos < 0L) lastPanoramaRenderNanos = now;
-            float frameDeltaTicks = (float) ((now - lastPanoramaRenderNanos) / 1_000_000_000.0 * 20.0);
+            double elapsedSeconds = (now - lastPanoramaRenderNanos) / 1_000_000_000.0;
             lastPanoramaRenderNanos = now;
-            customPanorama.render(graphics, width, height, 1.0F,
-                    frameDeltaTicks * panoramaIntroSpeedMultiplier());
+
+            // PanoramaRenderer advances its private spin internally; tickDelta is
+            // interpolation, not a speed control. Set the actual angle ourselves.
+            panoramaSpinDegrees = (panoramaSpinDegrees
+                    + (float) (elapsedSeconds * 6.0 * panoramaIntroSpeedMultiplier())) % 360.0F;
+            ((PanoramaRendererAccessor) customPanorama).diabolicalGamerules$setSpin(panoramaSpinDegrees);
+            customPanorama.render(graphics, width, height, 1.0F, partialTick);
         } else {
             super.renderBackground(graphics, mouseX, mouseY, partialTick);
         }
