@@ -20,6 +20,7 @@ public final class GameruleSelectionScreen extends Screen {
     private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
     private final GameruleEditorScreen parent;
     private PanoramaRenderer customPanorama;
+    private long lastPanoramaRenderNanos = -1L;
     private final List<String> available = new ArrayList<>();
     private final List<String> mods = new ArrayList<>();
     private int scrollOffset, modScrollOffset;
@@ -96,11 +97,14 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     @Override protected void init() {
-        // Match the editor: use the custom panorama only when all six faces are available.
-        customPanorama = hasCompleteCustomPanorama()
-                ? new PanoramaRenderer(new CubeMap(ResourceLocation.fromNamespaceAndPath(
-                        DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH)))
-                : null;
+        // Keep the renderer instance across widget rebuilds so scrolling and resizing
+        // never reset the panorama's current rotation.
+        if (customPanorama == null) {
+            customPanorama = hasCompleteCustomPanorama()
+                    ? new PanoramaRenderer(new CubeMap(ResourceLocation.fromNamespaceAndPath(
+                            DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH)))
+                    : null;
+        }
 
         int center = width / 2;
         // A mod jump near the end can exceed the maximum scroll position.
@@ -159,7 +163,11 @@ public final class GameruleSelectionScreen extends Screen {
 
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (customPanorama != null) {
-            customPanorama.render(graphics, width, height, 1.0F, partialTick);
+            long now = System.nanoTime();
+            if (lastPanoramaRenderNanos < 0L) lastPanoramaRenderNanos = now;
+            float frameDeltaTicks = (float) ((now - lastPanoramaRenderNanos) / 1_000_000_000.0 * 20.0);
+            lastPanoramaRenderNanos = now;
+            customPanorama.render(graphics, width, height, 1.0F, frameDeltaTicks);
         } else {
             super.renderBackground(graphics, mouseX, mouseY, partialTick);
         }
