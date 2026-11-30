@@ -6,34 +6,35 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 public final class EditorToggleButton extends Button {
-    // 12x12 pixel-art sprites. 0 = transparent, 1 = base color, 2 = highlight.
+    // 24x24 pixel-art sprites, scaled to fit the 16x16 interior of each toggle.
+    // 0 = transparent, 1 = base color, 2 = highlight.
     private static final String[] CHECKMARK_PIXELS = {
-            "000000000000",
-            "000000000011",
-            "000000000122",
-            "000000001220",
-            "000000012200",
-            "000000122000",
-            "100001220000",
-            "210012200000",
-            "221122000000",
-            "022220000000",
-            "001100000000",
-            "000000000000"
+            "000000000000000000000000000000000000000000000000",
+            "000000000000000000001111000000000000000000001111",
+            "000000000000000000112222000000000000000000112222",
+            "000000000000000011222200000000000000000011222200",
+            "000000000000001122220000000000000000001122220000",
+            "000000000000112222000000000000000000112222000000",
+            "110000000011222200000000110000000011222200000000",
+            "221100001122220000000000221100001122220000000000",
+            "222211112222000000000000222211112222000000000000",
+            "002222222200000000000000002222222200000000000000",
+            "000011110000000000000000000011110000000000000000",
+            "000000000000000000000000000000000000000000000000"
     };
     private static final String[] X_PIXELS = {
-            "110000000011",
-            "211000000112",
-            "021100001120",
-            "002110011200",
-            "000211122000",
-            "000022220000",
-            "000022220000",
-            "000211122000",
-            "002110011200",
-            "021100001120",
-            "211000000112",
-            "110000000011"
+            "111100000000000000001111111100000000000000001111",
+            "221111000000000000111122221111000000000000111122",
+            "002211110000000011112200002211110000000011112200",
+            "000022111100001111220000000022111100001111220000",
+            "000000221111112222000000000000221111112222000000",
+            "000000002222222200000000000000002222222200000000",
+            "000000002222222200000000000000002222222200000000",
+            "000000221111112222000000000000221111112222000000",
+            "000022111100001111220000000022111100001111220000",
+            "002211110000000011112200002211110000000011112200",
+            "221111000000000000111122221111000000000000111122",
+            "111100000000000000001111111100000000000000001111"
     };
 
     private final java.util.function.BooleanSupplier enabled;
@@ -61,44 +62,53 @@ public final class EditorToggleButton extends Button {
         graphics.fill(getX() + 2, getY() + 2, getX() + getWidth() - 2, getY() + getHeight() - 2, fillColor);
         graphics.renderOutline(getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, 0xFF000000);
 
-        drawPixelIcon(graphics, value, getX() + getWidth() / 2 - 6, getY() + getHeight() / 2 - 6);
+        drawPixelIcon(graphics, value, getX() + getWidth() / 2 - 8, getY() + getHeight() / 2 - 8);
     }
 
     private void drawPixelIcon(GuiGraphics graphics, boolean value, int x, int y) {
         String[] pixels = value ? CHECKMARK_PIXELS : X_PIXELS;
+        // Render a 24x24 sprite into the button's 16x16 interior.
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(2.0F / 3.0F, 2.0F / 3.0F, 1.0F);
 
-        // Draw a one-pixel black outline around every opaque sprite pixel.
-        for (int row = 0; row < pixels.length; row++) {
-            for (int column = 0; column < pixels[row].length(); column++) {
+        // Draw a one-source-pixel black outline, including beyond the sprite edges.
+        for (int row = 0; row < 24; row++) {
+            for (int column = 0; column < 24; column++) {
                 if (pixels[row].charAt(column) == '0') continue;
                 for (int dy = -1; dy <= 1; dy++) {
                     for (int dx = -1; dx <= 1; dx++) {
                         int outlineX = column + dx;
                         int outlineY = row + dy;
-                        // Treat pixels beyond the sprite bounds as transparent so the
-                        // outline also wraps the outermost icon pixels.
-                        boolean outsideSprite = outlineX < 0 || outlineX >= 12
-                                || outlineY < 0 || outlineY >= 12;
+                        boolean outsideSprite = outlineX < 0 || outlineX >= 24
+                                || outlineY < 0 || outlineY >= 24;
                         if (outsideSprite || pixels[outlineY].charAt(outlineX) == '0') {
-                            graphics.fill(x + outlineX, y + outlineY,
-                                    x + outlineX + 1, y + outlineY + 1, 0xFF000000);
+                            graphics.fill(outlineX, outlineY, outlineX + 1, outlineY + 1, 0xFF000000);
                         }
                     }
                 }
             }
         }
 
-        // Draw the colored sprite over the outline.
-        for (int row = 0; row < pixels.length; row++) {
-            for (int column = 0; column < pixels[row].length(); column++) {
-                char pixel = pixels[row].charAt(column);
-                if (pixel == '0') continue;
-                int color = value
-                        ? blendColor(0xFFB2FFC3, 0xFF238B45, row / 11.0)
-                        : blendColor(0xFFFFA3AA, 0xFF8F1722, (row + column) / 22.0);
-                graphics.fill(x + column, y + row, x + column + 1, y + row + 1, color);
+        // Use six discrete color steps for a deliberately more pixelated gradient.
+        int[] checkGradient = {
+                0xFFB2FFC3, 0xFF8FE6A2, 0xFF6DCD82,
+                0xFF4BB462, 0xFF32994D, 0xFF238B45
+        };
+        int[] xGradient = {
+                0xFFFFA3AA, 0xFFEF7E88, 0xFFDF5967,
+                0xFFC83C4B, 0xFFAB2937, 0xFF8F1722
+        };
+
+        for (int row = 0; row < 24; row++) {
+            for (int column = 0; column < 24; column++) {
+                if (pixels[row].charAt(column) == '0') continue;
+                int step = value ? row * 5 / 24 : (row + column) * 5 / 46;
+                int color = value ? checkGradient[step] : xGradient[step];
+                graphics.fill(column, row, column + 1, row + 1, color);
             }
         }
+        graphics.pose().popPose();
     }
 
     private static int blendColor(int start, int end, double amount) {
