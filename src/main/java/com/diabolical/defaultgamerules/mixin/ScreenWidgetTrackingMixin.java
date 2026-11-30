@@ -2,6 +2,8 @@ package com.diabolical.defaultgamerules.mixin;
 
 import com.diabolical.defaultgamerules.ModsButtonTracker;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -20,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Screen.class)
 public abstract class ScreenWidgetTrackingMixin {
     @Inject(method = "addRenderableWidget", at = @At("TAIL"))
-    private <T extends GuiEventListener> void diabolicalDefaultGamerules$trackModsWidget(
+    private <T extends GuiEventListener & Renderable & NarratableEntry> void diabolicalDefaultGamerules$trackModsWidget(
             T widget,
             CallbackInfoReturnable<T> cir
     ) {
