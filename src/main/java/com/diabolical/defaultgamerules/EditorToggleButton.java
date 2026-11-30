@@ -103,7 +103,7 @@ public final class EditorToggleButton extends Button {
         for (int row = 0; row < 24; row++) {
             for (int column = 0; column < 24; column++) {
                 if (pixels[row].charAt(column) == '0') continue;
-                int step = value ? row * 5 / 24 : (row + column) * 5 / 46;
+                int step = value ? row * 5 / 23 : (row + column) * 5 / 46;
                 int color = value ? checkGradient[step] : xGradient[step];
                 graphics.fill(column, row, column + 1, row + 1, color);
             }
