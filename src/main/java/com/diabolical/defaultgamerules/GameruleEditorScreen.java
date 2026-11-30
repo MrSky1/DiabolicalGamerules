@@ -271,13 +271,15 @@ public final class GameruleEditorScreen extends Screen {
         int bottom = height - 52;
         addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
                 b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
-                .bounds(center - 186, bottom, 90, 20).build());
+                .bounds(center - 188, bottom, 72, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Save").withStyle(ChatFormatting.GREEN), b -> save())
-                .bounds(center - 92, bottom, 90, 20).build());
+                .bounds(center - 112, bottom, 72, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Reset").withStyle(ChatFormatting.RED),
-                b -> resetGamerules()).bounds(center + 2, bottom, 90, 20).build());
+                b -> resetGamerules()).bounds(center - 36, bottom, 72, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> cancelAndSave())
+                .bounds(center + 40, bottom, 72, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> cancelAndSave())
-                .bounds(center + 96, bottom, 90, 20).build());
+                .bounds(center + 116, bottom, 72, 20).build());
     }
 
     private void jumpToMod(String mod) {
