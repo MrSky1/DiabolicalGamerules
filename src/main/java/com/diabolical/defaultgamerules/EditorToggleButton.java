@@ -66,8 +66,6 @@ public final class EditorToggleButton extends Button {
 
     private void drawPixelIcon(GuiGraphics graphics, boolean value, int x, int y) {
         String[] pixels = value ? CHECKMARK_PIXELS : X_PIXELS;
-        int baseColor = value ? 0xFF55D978 : 0xFFE34C58;
-        int highlightColor = value ? 0xFFB2FFC3 : 0xFFFFA3AA;
 
         // Draw a one-pixel black outline around every opaque sprite pixel.
         for (int row = 0; row < pixels.length; row++) {
@@ -95,10 +93,24 @@ public final class EditorToggleButton extends Button {
             for (int column = 0; column < pixels[row].length(); column++) {
                 char pixel = pixels[row].charAt(column);
                 if (pixel == '0') continue;
-                int color = pixel == '2' ? highlightColor : baseColor;
+                int color = value
+                        ? blendColor(0xFFB2FFC3, 0xFF238B45, row / 11.0)
+                        : blendColor(0xFFFFA3AA, 0xFF8F1722, (row + column) / 22.0);
                 graphics.fill(x + column, y + row, x + column + 1, y + row + 1, color);
             }
         }
+    }
+
+    private static int blendColor(int start, int end, double amount) {
+        amount = Math.max(0.0, Math.min(1.0, amount));
+        int alpha = (int) (((start >>> 24) & 0xFF) * (1.0 - amount)
+                + ((end >>> 24) & 0xFF) * amount);
+        int red = (int) (((start >>> 16) & 0xFF) * (1.0 - amount)
+                + ((end >>> 16) & 0xFF) * amount);
+        int green = (int) (((start >>> 8) & 0xFF) * (1.0 - amount)
+                + ((end >>> 8) & 0xFF) * amount);
+        int blue = (int) ((start & 0xFF) * (1.0 - amount) + (end & 0xFF) * amount);
+        return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 
     @Override
