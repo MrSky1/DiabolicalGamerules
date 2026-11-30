@@ -43,9 +43,11 @@ public final class GameruleEditorScreen extends Screen {
     private int autosaveTicks;
     private int activityStatusTicks;
     private int statusPriority;
+    private boolean pendingAutosave;
     private static final int STATUS_PRIORITY_ACTIVITY = 1;
     private static final int STATUS_PRIORITY_UNSAVED = 2;
-    private static final int STATUS_PRIORITY_SAVED = 3;
+    private static final int STATUS_PRIORITY_AUTOSAVED = 3;
+    private static final int STATUS_PRIORITY_SAVED = 4;
     private static final int ACTIVITY_STATUS_DURATION_TICKS = 48;
     private int scrollOffset;
     private int modScrollOffset;
@@ -443,21 +445,27 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     private void save() {
+        save(false);
+    }
+
+    private void save(boolean autosave) {
+        pendingAutosave = autosave;
         try {
             if (serverMode) {
                 NetworkHandler.saveEditor(snapshot());
                 status = "Saving changes...";
+                statusPriority = autosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
             } else {
                 GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval, buttonsVisible, headersColor, modHeadersColor);
                 markSavedBaseline();
-                status = "All changes saved successfully";
-                statusPriority = STATUS_PRIORITY_SAVED;
+                status = autosave ? "Changes autosaved" : "All changes saved successfully";
+                statusPriority = autosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
             }
             dirty = false; autosaveTicks = 0;
-            if (serverMode) statusPriority = STATUS_PRIORITY_SAVED;
         } catch (IOException exception) {
             status = "Save failed - check the log";
             statusPriority = STATUS_PRIORITY_SAVED;
+            pendingAutosave = false;
         }
     }
 
@@ -467,7 +475,7 @@ public final class GameruleEditorScreen extends Screen {
             status = "Unsaved changes";
             statusPriority = STATUS_PRIORITY_UNSAVED;
         }
-        if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save();
+        if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save(true);
     }
 
     private boolean hasCompleteCustomPanorama() {
@@ -571,7 +579,10 @@ public final class GameruleEditorScreen extends Screen {
     public void setSaveResult(boolean success) {
         if (success) markSavedBaseline();
         status = success ? (dirty ? "Unsaved changes" : "All changes saved successfully") : "Save failed - check the server log";
-        statusPriority = success && dirty ? STATUS_PRIORITY_UNSAVED : STATUS_PRIORITY_SAVED;
+        statusPriority = success && dirty ? STATUS_PRIORITY_UNSAVED
+                : success && pendingAutosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
+        if (success && !dirty && pendingAutosave) status = "Changes autosaved";
+        pendingAutosave = false;
         activityStatusTicks = 0;
     }
     void addGamerule(String id, String value) {
