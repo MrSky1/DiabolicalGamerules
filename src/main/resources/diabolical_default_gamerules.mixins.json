@@ -6,6 +6,9 @@
   "mixins": [
     "GameRulesMixin"
   ],
+  "client": [
+    "ScreenWidgetTrackingMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
