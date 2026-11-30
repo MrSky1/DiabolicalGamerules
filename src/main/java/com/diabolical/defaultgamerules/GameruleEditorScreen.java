@@ -27,7 +27,7 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollOffset;
     private int modScrollOffset;
     private static final int ROW_HEIGHT = 26;
-    private static final int LIST_TOP = 250;
+    private static final int LIST_TOP = 264;
     private static final int ROWS_VISIBLE_MIN = 1;
     private static final int SIDEBAR_WIDTH = 112;
 
@@ -303,13 +303,15 @@ public final class GameruleEditorScreen extends Screen {
         int center = width / 2;
         graphics.drawCenteredString(font, title, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
+        graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xAAFFFF55);
         graphics.drawString(font, fitText("Sync default gamerules in old worlds", configLabelWidth()), configLabelX(), 58, 0xFFFFFF);
         graphics.drawString(font, fitText("Rainbow animation while hovering", configLabelWidth()), configLabelX(), 82, 0xFFFFFF);
         graphics.drawString(font, fitText("Editor button text animated while hovering", configLabelWidth()), configLabelX(), 106, 0xFFFFFF);
         graphics.drawString(font, fitText("Editor will autosave changes", configLabelWidth()), configLabelX(), 130, 0xFFFFFF);
         graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 179, 0xFFFFFF);
         graphics.drawString(font, fitText("Editor buttons visible", configLabelWidth()), configLabelX(), 154, 0xFFFFFF);
-        graphics.drawCenteredString(font, "Gamerules", center, 198, 0xFFFF55);
+        graphics.drawCenteredString(font, "Gamerules", center, 212, 0xFFFF55);
+        graphics.fill(listLeft(), 224, listRight(), 225, 0xAAFFFF55);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
 
         List<String> rows = displayRows();
