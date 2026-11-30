@@ -430,7 +430,7 @@ public final class GameruleEditorScreen extends Screen {
                         ChatFormatting.ITALIC)
                 : title;
         graphics.drawCenteredString(font, titleText, center, 18, 0xFFFFFF);
-        graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
+        graphics.drawCenteredString(font, "Config", center, 38, 0xFF6DD5BB);
         graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xFFFFFFFF);
         drawConfigOption(graphics, mouseX, mouseY, "Sync default gamerules in old worlds", "syncDefaultsInOldWorld", syncOldWorlds != originalSyncOldWorlds, 64);
         drawConfigOption(graphics, mouseX, mouseY, "Rainbow animation while hovering", "rainbowOnHover", rainbowOnHover != originalRainbowOnHover, 88);
@@ -438,7 +438,7 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Editor will autosave changes", "autoSaveEditorChanges", autoSave != originalAutoSave, 136);
         drawConfigOption(graphics, mouseX, mouseY, "Autosave interval (seconds)", "autoSaveEditorInterval", autoSaveInterval != originalAutoSaveInterval, 185);
         drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, 160);
-        graphics.drawCenteredString(font, "Gamerules", center, 220, 0xFFFF55);
+        graphics.drawCenteredString(font, "Gamerules", center, 220, 0xFF6DD5BB);
         graphics.fill(listLeft(), 232, listRight(), 233, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
 
