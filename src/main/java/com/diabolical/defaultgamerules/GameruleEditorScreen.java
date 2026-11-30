@@ -440,7 +440,7 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, 160);
         graphics.drawCenteredString(font, "Gamerules", center, 220, 0xFF6DD5BB);
         graphics.fill(listLeft(), 232, listRight(), 233, 0xFFFFFFFF);
-        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
+        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFF6DD5BB);
 
         List<String> rows = displayRows();
         graphics.enableScissor(listLeft(), LIST_TOP - 2, listRight(), listBottom());
