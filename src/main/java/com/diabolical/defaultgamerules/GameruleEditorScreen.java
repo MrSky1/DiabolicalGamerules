@@ -38,7 +38,7 @@ public final class GameruleEditorScreen extends Screen {
     private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave, buttonsVisible;
     private int autoSaveInterval;
     private int headersColor, modHeadersColor;
-    private String status = "All changes saved";
+    private String status = "";
     private boolean dirty;
     private int autosaveTicks;
     private int activityStatusTicks;
@@ -563,14 +563,16 @@ public final class GameruleEditorScreen extends Screen {
         }
         graphics.disableScissor();
 
-        graphics.fill(center - 160, height - 25, center + 160, height - 5, 0xCC202020);
-        graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
-        int color = status.equals("Gamerule removed") || status.equals("Config reset") || status.startsWith("Save failed")
-                ? 0xFFFF5555
-                : status.equals("Gamerule added") ? 0xFF55FF55
-                : status.startsWith("Unsaved") ? 0xFFFFFF55
-                : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
-        graphics.drawCenteredString(font, status, center, height - 19, color);
+        if (!status.isEmpty()) {
+            graphics.fill(center - 160, height - 25, center + 160, height - 5, 0xCC202020);
+            graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
+            int color = status.equals("Gamerule removed") || status.equals("Config reset") || status.startsWith("Save failed")
+                    ? 0xFFFF5555
+                    : status.equals("Gamerule added") ? 0xFF55FF55
+                    : status.startsWith("Unsaved") ? 0xFFFFFF55
+                    : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
+            graphics.drawCenteredString(font, status, center, height - 19, color);
+        }
         if (titleHovered) {
             graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
         }
