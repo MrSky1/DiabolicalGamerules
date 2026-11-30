@@ -41,6 +41,8 @@ public final class GameruleEditorScreen extends Screen {
     private String status = "All changes saved";
     private boolean dirty;
     private int autosaveTicks;
+    private int activityStatusTicks;
+    private static final int ACTIVITY_STATUS_DURATION_TICKS = 48;
     private int scrollOffset;
     private int modScrollOffset;
     private static final int ROW_HEIGHT = 26;
@@ -310,7 +312,7 @@ public final class GameruleEditorScreen extends Screen {
                 rebuildMods();
                 scrollOffset = clamp(scrollOffset, 0, maxScroll());
                 modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
-                changed();
+                showActivityStatus("Gamerule removed");
                 rebuildWidgets();
             }));
         }
@@ -372,7 +374,19 @@ public final class GameruleEditorScreen extends Screen {
 
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
-    private void changed() { dirty = true; status = "Unsaved changes"; autosaveTicks = 0; }
+    private void changed() {
+        dirty = true;
+        status = "Unsaved changes";
+        activityStatusTicks = 0;
+        autosaveTicks = 0;
+    }
+
+    private void showActivityStatus(String message) {
+        dirty = true;
+        status = message;
+        activityStatusTicks = ACTIVITY_STATUS_DURATION_TICKS;
+        autosaveTicks = 0;
+    }
 
     private void drawConfigOption(GuiGraphics graphics, int mouseX, int mouseY,
                                   String label, String configKey, boolean modified, int y) {
@@ -433,6 +447,9 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override public void tick() {
+        if (activityStatusTicks > 0 && --activityStatusTicks == 0) {
+            status = "Unsaved changes";
+        }
         if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save();
     }
 
@@ -523,7 +540,11 @@ public final class GameruleEditorScreen extends Screen {
 
         graphics.fill(center - 160, height - 25, center + 160, height - 5, 0xCC202020);
         graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
-        int color = status.startsWith("Save failed") || status.equals("Config reset") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
+        int color = status.equals("Gamerule removed") || status.equals("Config reset") || status.startsWith("Save failed")
+                ? 0xFFFF5555
+                : status.equals("Gamerule added") ? 0xFF55FF55
+                : status.startsWith("Unsaved") ? 0xFFFFFF55
+                : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
         graphics.drawCenteredString(font, status, center, height - 19, color);
         if (titleHovered) {
             graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
@@ -534,7 +555,12 @@ public final class GameruleEditorScreen extends Screen {
         if (success) markSavedBaseline();
         status = success ? (dirty ? "Unsaved changes" : "All changes saved successfully") : "Save failed - check the server log";
     }
-    void addGamerule(String id, String value) { gamerules.putIfAbsent(id, value); rebuildMods(); changed(); }
+    void addGamerule(String id, String value) {
+        if (gamerules.putIfAbsent(id, value) == null) {
+            rebuildMods();
+            showActivityStatus("Gamerule added");
+        }
+    }
     @Override public boolean isPauseScreen() { return false; }
     @Override public void onClose() { minecraft.setScreen(parent); }
 }
