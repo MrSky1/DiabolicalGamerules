@@ -5,9 +5,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.neoforged.neoforge.client.gui.widget.ModsButton;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,8 +23,8 @@ public abstract class ScreenWidgetTrackingMixin {
             T widget,
             CallbackInfoReturnable<T> cir
     ) {
-        Screen screen = (Screen) (Object) this;
-        if (!(screen instanceof TitleScreen) && !(screen instanceof PauseScreen)) return;
+        // Track the Mods widget on any screen. Some menu mods replace the
+        // vanilla PauseScreen with their own Screen implementation.
         if (!(widget instanceof AbstractWidget abstractWidget)) return;
 
         if (isModsWidget(abstractWidget)) {
