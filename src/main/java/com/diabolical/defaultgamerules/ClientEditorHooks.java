@@ -50,12 +50,17 @@ public final class ClientEditorHooks {
         int editorWidth = modsButton.getWidth();
         int editorHeight = modsButton.getHeight();
 
-        // On the title screen, use the actual Language and Accessibility
-        // controls as the vertical anchor. This avoids guessing their position
-        // from screen edges or assuming a particular menu layout.
+        // On the title screen, fit the Editor into the actual gap between
+        // Mods and the next row of buttons. Some menu layouts place Options
+        // and Quit Game immediately below Mods, so a full-height Editor would
+        // overlap them.
         if (titleScreen) {
-            Integer utilityRowY = findUtilityRowY(event);
-            if (utilityRowY != null) editorY = utilityRowY;
+            Integer nextRowY = findNextWidgetRowY(event, modsButton, editorX, editorWidth);
+            if (nextRowY != null) {
+                int availableHeight = nextRowY - editorY - 4;
+                if (availableHeight < 20) return;
+                editorHeight = Math.min(editorHeight, availableHeight);
+            }
         }
 
         // Reflow the complete column below Mods. Moving only the first
@@ -121,26 +126,22 @@ public final class ClientEditorHooks {
         return null;
     }
 
-    private static Integer findUtilityRowY(ScreenEvent.Init.Post event) {
-        String languageLabel = Component.translatable("options.language").getString();
-        String accessibilityLabel = Component.translatable("narrator.button.accessibility").getString();
-        AbstractWidget language = null;
-        AbstractWidget accessibility = null;
+    private static Integer findNextWidgetRowY(
+            ScreenEvent.Init.Post event,
+            AbstractWidget modsButton,
+            int editorX,
+            int editorWidth
+    ) {
+        int modsBottom = modsButton.getY() + modsButton.getHeight();
+        Integer nextRowY = null;
 
         for (var listener : event.getScreen().children()) {
-            if (!(listener instanceof AbstractWidget widget)) continue;
-            String label = widget.getMessage().getString();
-            if (label.equals(languageLabel)) language = widget;
-            else if (label.equals(accessibilityLabel)) accessibility = widget;
+            if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
+            boolean overlapsColumn = widget.getX() < editorX + editorWidth
+                    && widget.getX() + widget.getWidth() > editorX;
+            if (!overlapsColumn || widget.getY() < modsBottom) continue;
+            if (nextRowY == null || widget.getY() < nextRowY) nextRowY = widget.getY();
         }
-
-        // Only use the row when both intended controls are present. If another
-        // mod removes or replaces either control, retain the normal position
-        // directly below Mods rather than moving an unrelated widget.
-        if (language == null || accessibility == null) return null;
-
-        // Vanilla places both controls on the same row. If a menu mod offsets
-        // them slightly, use the higher (smaller Y) position as the row anchor.
-        return Math.min(language.getY(), accessibility.getY());
+        return nextRowY;
     }
 }
