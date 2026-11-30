@@ -319,6 +319,18 @@ public final class GameruleEditorScreen extends Screen {
 
     private void changed() { dirty = true; status = "Unsaved changes"; autosaveTicks = 0; }
 
+    private void drawConfigOption(GuiGraphics graphics, int mouseX, int mouseY,
+                                  String label, String configKey, boolean modified, int y) {
+        String displayedText = isConfigLabelHovered(mouseX, mouseY, label, y) ? configKey : label;
+        graphics.drawString(font, configLabel(displayedText, modified), configLabelX(), y, 0xFFFFFF);
+    }
+
+    private boolean isConfigLabelHovered(double mouseX, double mouseY, String label, int y) {
+        int labelWidth = font.width(label);
+        return mouseX >= configLabelX() && mouseX <= configLabelX() + labelWidth
+                && mouseY >= y - 2 && mouseY <= y + font.lineHeight;
+    }
+
     private String hoveredConfigKey(double mouseX, double mouseY) {
         String[] labels = {
                 "Sync default gamerules in old worlds",
@@ -444,17 +456,17 @@ public final class GameruleEditorScreen extends Screen {
         boolean titleHovered = isTitleHovered(mouseX, mouseY);
         Component titleText = titleHovered
                 ? title.copy().withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE,
-                        ChatFormatting.BOLD, ChatFormatting.ITALIC)
+                        ChatFormatting.ITALIC)
                 : title;
         graphics.drawCenteredString(font, titleText, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
         graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xFFFFFFFF);
-        graphics.drawString(font, configLabel("Sync default gamerules in old worlds", syncOldWorlds != originalSyncOldWorlds), configLabelX(), 64, 0xFFFFFF);
-        graphics.drawString(font, configLabel("Rainbow animation while hovering", rainbowOnHover != originalRainbowOnHover), configLabelX(), 88, 0xFFFFFF);
-        graphics.drawString(font, configLabel("Editor button text animated while hovering", animatedText != originalAnimatedText), configLabelX(), 112, 0xFFFFFF);
-        graphics.drawString(font, configLabel("Editor will autosave changes", autoSave != originalAutoSave), configLabelX(), 136, 0xFFFFFF);
-        graphics.drawString(font, configLabel("Autosave interval (seconds)", autoSaveInterval != originalAutoSaveInterval), configLabelX(), 185, 0xFFFFFF);
-        graphics.drawString(font, configLabel("Editor buttons visible", buttonsVisible != originalButtonsVisible), configLabelX(), 160, 0xFFFFFF);
+        drawConfigOption(graphics, mouseX, mouseY, "Sync default gamerules in old worlds", "syncDefaultsInOldWorld", syncOldWorlds != originalSyncOldWorlds, 64);
+        drawConfigOption(graphics, mouseX, mouseY, "Rainbow animation while hovering", "rainbowOnHover", rainbowOnHover != originalRainbowOnHover, 88);
+        drawConfigOption(graphics, mouseX, mouseY, "Editor button text animated while hovering", "editorButtonTextAnimated", animatedText != originalAnimatedText, 112);
+        drawConfigOption(graphics, mouseX, mouseY, "Editor will autosave changes", "autoSaveEditorChanges", autoSave != originalAutoSave, 136);
+        drawConfigOption(graphics, mouseX, mouseY, "Autosave interval (seconds)", "autoSaveEditorInterval", autoSaveInterval != originalAutoSaveInterval, 185);
+        drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, 160);
         graphics.drawCenteredString(font, "Gamerules", center, 220, 0xFFFF55);
         graphics.fill(listLeft(), 232, listRight(), 233, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
@@ -482,11 +494,8 @@ public final class GameruleEditorScreen extends Screen {
         graphics.renderOutline(center - 160, height - 25, 320, 20, 0xFF777777);
         int color = status.startsWith("Save failed") || status.equals("Gamerules reset") ? 0xFFFF5555 : status.startsWith("Unsaved") ? 0xFFFFFF55 : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
         graphics.drawCenteredString(font, status, center, height - 19, color);
-        String hoveredConfigKey = hoveredConfigKey(mouseX, mouseY);
         if (titleHovered) {
             graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
-        } else if (hoveredConfigKey != null) {
-            graphics.renderTooltip(font, Component.literal(hoveredConfigKey), mouseX, mouseY);
         }
     }
 
