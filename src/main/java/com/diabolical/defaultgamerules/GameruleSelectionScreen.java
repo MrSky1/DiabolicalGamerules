@@ -179,7 +179,7 @@ public final class GameruleSelectionScreen extends Screen {
         int center = width / 2;
         graphics.drawCenteredString(font, title, center, 20, 0xFFFFFF);
         graphics.drawCenteredString(font, "Select a gamerule to add", center, 38, 0xAAAAAA);
-        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), TOP - 15, 0xFFFF55);
+        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), TOP - 15, 0xFF6DD5BB);
         graphics.drawString(font, "Available gamerules", listLeft(), TOP - 15, 0xFFFFFF);
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
