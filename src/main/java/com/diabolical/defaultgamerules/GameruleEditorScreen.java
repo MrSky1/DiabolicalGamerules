@@ -27,7 +27,7 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollOffset;
     private int modScrollOffset;
     private static final int ROW_HEIGHT = 26;
-    private static final int LIST_TOP = 264;
+    private static final int LIST_TOP = 272;
     private static final int ROWS_VISIBLE_MIN = 1;
     private static final int SIDEBAR_WIDTH = 112;
 
@@ -310,8 +310,8 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, fitText("Editor will autosave changes", configLabelWidth()), configLabelX(), 136, 0xFFFFFF);
         graphics.drawString(font, fitText("Autosave interval (seconds)", configLabelWidth()), configLabelX(), 185, 0xFFFFFF);
         graphics.drawString(font, fitText("Editor buttons visible", configLabelWidth()), configLabelX(), 160, 0xFFFFFF);
-        graphics.drawCenteredString(font, "Gamerules", center, 212, 0xFFFF55);
-        graphics.fill(listLeft(), 224, listRight(), 225, 0xAAFFFF55);
+        graphics.drawCenteredString(font, "Gamerules", center, 220, 0xFFFF55);
+        graphics.fill(listLeft(), 232, listRight(), 233, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
 
         List<String> rows = displayRows();
