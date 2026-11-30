@@ -38,7 +38,8 @@ public final class ClientEditorHooks {
     private static void onScreenInit(ScreenEvent.Init.Post event) {
         boolean titleScreen = event.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen;
         boolean pauseScreen = event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen;
-        if (!titleScreen && !pauseScreen) return;
+        if (!titleScreen && !pauseScreen
+                && (Minecraft.getInstance().getConnection() == null || !hasTrackedModsButton(event))) return;
         if (!GameruleDefaults.gameruleEditorButtonsVisible()) return;
 
         AbstractWidget modsButton = findModsButton(event);
@@ -57,21 +58,58 @@ public final class ClientEditorHooks {
             if (utilityRowY != null) editorY = utilityRowY;
         }
 
-        // Make room for the Editor in the Mods column, regardless of which
-        // vanilla pause-menu buttons other mods have removed.
-        for (var listener : event.getScreen().children()) {
-            if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
-            boolean overlapsColumn = widget.getX() < editorX + editorWidth
-                    && widget.getX() + widget.getWidth() > editorX;
-            if (overlapsColumn && widget.getY() >= editorY
-                    && widget.getY() < editorY + editorHeight) {
-                widget.setY(widget.getY() + editorHeight + 4);
-            }
+        // Reflow the complete column below Mods. Moving only the first
+        // overlapping widget would push it into the next button.
+        if (pauseScreen || (!titleScreen && Minecraft.getInstance().getConnection() != null)) {
+            reflowPauseMenuColumn(event, modsButton, editorX, editorY, editorWidth, editorHeight);
         }
 
         event.addListener(new AnimatedEditorButton(editorX, editorY, editorWidth, editorHeight,
                 Component.literal(EDITOR_LABEL),
                 button -> ClientEditorHandler.openFromMenu(event.getScreen())));
+    }
+
+    private static boolean hasTrackedModsButton(ScreenEvent.Init.Post event) {
+        for (var listener : event.getScreen().children()) {
+            if (listener instanceof AbstractWidget widget && ModsButtonTracker.isTracked(widget)) return true;
+        }
+        return false;
+    }
+
+    private static void reflowPauseMenuColumn(
+            ScreenEvent.Init.Post event,
+            AbstractWidget modsButton,
+            int editorX,
+            int editorY,
+            int editorWidth,
+            int editorHeight
+    ) {
+        java.util.List<AbstractWidget> below = new java.util.ArrayList<>();
+        int modsBottom = modsButton.getY() + modsButton.getHeight();
+
+        for (var listener : event.getScreen().children()) {
+            if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
+            boolean overlapsColumn = widget.getX() < editorX + editorWidth
+                    && widget.getX() + widget.getWidth() > editorX;
+            if (overlapsColumn && widget.getY() >= modsBottom) below.add(widget);
+        }
+
+        below.sort(java.util.Comparator.comparingInt(AbstractWidget::getY));
+        if (below.isEmpty()) return;
+
+        int totalWidgetHeight = editorHeight;
+        for (AbstractWidget widget : below) totalWidgetHeight += widget.getHeight();
+
+        int startY = editorY + editorHeight;
+        int bottomMargin = 32;
+        int availableGap = event.getScreen().height - bottomMargin - startY - totalWidgetHeight;
+        int gap = Math.max(0, Math.min(4, availableGap / (below.size() + 1)));
+
+        int nextY = startY + gap;
+        for (AbstractWidget widget : below) {
+            widget.setY(nextY);
+            nextY += widget.getHeight() + gap;
+        }
     }
 
     private static AbstractWidget findModsButton(ScreenEvent.Init.Post event) {
