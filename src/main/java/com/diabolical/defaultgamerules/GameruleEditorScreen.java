@@ -42,6 +42,10 @@ public final class GameruleEditorScreen extends Screen {
     private boolean dirty;
     private int autosaveTicks;
     private int activityStatusTicks;
+    private int statusPriority;
+    private static final int STATUS_PRIORITY_ACTIVITY = 1;
+    private static final int STATUS_PRIORITY_UNSAVED = 2;
+    private static final int STATUS_PRIORITY_SAVED = 3;
     private static final int ACTIVITY_STATUS_DURATION_TICKS = 48;
     private int scrollOffset;
     private int modScrollOffset;
@@ -376,15 +380,22 @@ public final class GameruleEditorScreen extends Screen {
 
     private void changed() {
         dirty = true;
+        // A new edit invalidates the previous save confirmation.
         status = "Unsaved changes";
+        statusPriority = STATUS_PRIORITY_UNSAVED;
         activityStatusTicks = 0;
         autosaveTicks = 0;
     }
 
     private void showActivityStatus(String message) {
         dirty = true;
-        status = message;
-        activityStatusTicks = ACTIVITY_STATUS_DURATION_TICKS;
+        // Add/remove notifications are temporary and lower priority than a
+        // save confirmation. They temporarily replace the unsaved notice.
+        if (statusPriority < STATUS_PRIORITY_SAVED) {
+            status = message;
+            statusPriority = STATUS_PRIORITY_ACTIVITY;
+            activityStatusTicks = ACTIVITY_STATUS_DURATION_TICKS;
+        }
         autosaveTicks = 0;
     }
 
@@ -424,6 +435,7 @@ public final class GameruleEditorScreen extends Screen {
         modScrollOffset = 0;
         changed();
         status = "Config reset";
+        statusPriority = STATUS_PRIORITY_ACTIVITY;
         rebuildWidgets();
     }
 
@@ -441,14 +453,21 @@ public final class GameruleEditorScreen extends Screen {
                 GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSaveInterval, buttonsVisible, headersColor, modHeadersColor);
                 markSavedBaseline();
                 status = "All changes saved successfully";
+                statusPriority = STATUS_PRIORITY_SAVED;
             }
             dirty = false; autosaveTicks = 0;
-        } catch (IOException exception) { status = "Save failed - check the log"; }
+            if (serverMode) statusPriority = STATUS_PRIORITY_SAVED;
+        } catch (IOException exception) {
+            status = "Save failed - check the log";
+            statusPriority = STATUS_PRIORITY_SAVED;
+        }
     }
 
     @Override public void tick() {
-        if (activityStatusTicks > 0 && --activityStatusTicks == 0) {
+        if (activityStatusTicks > 0 && --activityStatusTicks == 0
+                && statusPriority == STATUS_PRIORITY_ACTIVITY) {
             status = "Unsaved changes";
+            statusPriority = STATUS_PRIORITY_UNSAVED;
         }
         if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save();
     }
@@ -554,6 +573,8 @@ public final class GameruleEditorScreen extends Screen {
     public void setSaveResult(boolean success) {
         if (success) markSavedBaseline();
         status = success ? (dirty ? "Unsaved changes" : "All changes saved successfully") : "Save failed - check the server log";
+        statusPriority = success && dirty ? STATUS_PRIORITY_UNSAVED : STATUS_PRIORITY_SAVED;
+        activityStatusTicks = 0;
     }
     void addGamerule(String id, String value) {
         if (gamerules.putIfAbsent(id, value) == null) {
