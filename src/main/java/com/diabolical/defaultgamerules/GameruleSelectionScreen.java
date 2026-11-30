@@ -9,12 +9,17 @@ import java.util.TreeSet;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.CubeMap;
+import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.GameRules;
 
 /** Scrollable registered-gamerule picker with owning-mod jump navigation. */
 public final class GameruleSelectionScreen extends Screen {
+    private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
     private final GameruleEditorScreen parent;
+    private PanoramaRenderer customPanorama;
     private final List<String> available = new ArrayList<>();
     private final List<String> mods = new ArrayList<>();
     private int scrollOffset, modScrollOffset;
@@ -91,6 +96,12 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     @Override protected void init() {
+        // Match the editor: use the custom panorama only when all six faces are available.
+        customPanorama = hasCompleteCustomPanorama()
+                ? new PanoramaRenderer(new CubeMap(ResourceLocation.fromNamespaceAndPath(
+                        DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH)))
+                : null;
+
         int center = width / 2;
         // A mod jump near the end can exceed the maximum scroll position.
         scrollOffset = clamp(scrollOffset, maxScroll());
@@ -135,6 +146,23 @@ public final class GameruleSelectionScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    private boolean hasCompleteCustomPanorama() {
+        for (int face = 0; face < 6; face++) {
+            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
+                    DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH + "_" + face + ".png");
+            if (minecraft.getResourceManager().getResource(texture).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (customPanorama != null) {
+            customPanorama.render(graphics, width, height, 1.0F, partialTick);
+        } else {
+            super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        }
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
