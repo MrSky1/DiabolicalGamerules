@@ -16,6 +16,7 @@ import com.diabolical.defaultgamerules.mixin.PanoramaRendererAccessor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 
 /** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
@@ -287,6 +288,22 @@ public final class GameruleEditorScreen extends Screen {
         rebuildWidgets();
     }
 
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && isTitleHovered(mouseX, mouseY)) {
+            Util.getPlatform().openFile(GameruleDefaults.getConfigPath().toFile());
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private boolean isTitleHovered(double mouseX, double mouseY) {
+        int titleWidth = font.width(title);
+        int titleLeft = (width - titleWidth) / 2;
+        return mouseX >= titleLeft && mouseX <= titleLeft + titleWidth
+                && mouseY >= 16 && mouseY <= 29;
+    }
+
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (mouseY >= LIST_TOP && mouseY < listBottom()) {
             if (mouseX >= sidebarX() && mouseX < listLeft()) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, 0, maxModScroll());
@@ -301,6 +318,34 @@ public final class GameruleEditorScreen extends Screen {
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
     private void changed() { dirty = true; status = "Unsaved changes"; autosaveTicks = 0; }
+
+    private String hoveredConfigKey(double mouseX, double mouseY) {
+        String[] labels = {
+                "Sync default gamerules in old worlds",
+                "Rainbow animation while hovering",
+                "Editor button text animated while hovering",
+                "Editor will autosave changes",
+                "Editor buttons visible",
+                "Autosave interval (seconds)"
+        };
+        String[] keys = {
+                "syncDefaultsInOldWorld",
+                "rainbowOnHover",
+                "editorButtonTextAnimated",
+                "autoSaveEditorChanges",
+                "gameruleEditorButtonsVisible",
+                "autoSaveEditorInterval"
+        };
+        int[] yPositions = {64, 88, 112, 136, 160, 185};
+        for (int i = 0; i < labels.length; i++) {
+            int labelWidth = font.width(labels[i]);
+            if (mouseX >= configLabelX() && mouseX <= configLabelX() + labelWidth
+                    && mouseY >= yPositions[i] - 2 && mouseY <= yPositions[i] + font.lineHeight) {
+                return keys[i];
+            }
+        }
+        return null;
+    }
 
     private Component configLabel(String label, boolean modified) {
         return Component.literal(label).withStyle(style -> style.withItalic(modified));
@@ -396,7 +441,12 @@ public final class GameruleEditorScreen extends Screen {
         renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
-        graphics.drawCenteredString(font, title, center, 18, 0xFFFFFF);
+        boolean titleHovered = isTitleHovered(mouseX, mouseY);
+        Component titleText = titleHovered
+                ? title.copy().withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE,
+                        ChatFormatting.BOLD, ChatFormatting.ITALIC)
+                : title;
+        graphics.drawCenteredString(font, titleText, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, 0xFFFF55);
         graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xFFFFFFFF);
         graphics.drawString(font, configLabel("Sync default gamerules in old worlds", syncOldWorlds != originalSyncOldWorlds), configLabelX(), 64, 0xFFFFFF);
@@ -405,6 +455,12 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawString(font, configLabel("Editor will autosave changes", autoSave != originalAutoSave), configLabelX(), 136, 0xFFFFFF);
         graphics.drawString(font, configLabel("Autosave interval (seconds)", autoSaveInterval != originalAutoSaveInterval), configLabelX(), 185, 0xFFFFFF);
         graphics.drawString(font, configLabel("Editor buttons visible", buttonsVisible != originalButtonsVisible), configLabelX(), 160, 0xFFFFFF);
+        String hoveredConfigKey = hoveredConfigKey(mouseX, mouseY);
+        if (titleHovered) {
+            graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
+        } else if (hoveredConfigKey != null) {
+            graphics.renderTooltip(font, Component.literal(hoveredConfigKey), mouseX, mouseY);
+        }
         graphics.drawCenteredString(font, "Gamerules", center, 220, 0xFFFF55);
         graphics.fill(listLeft(), 232, listRight(), 233, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, 0xFFFF55);
