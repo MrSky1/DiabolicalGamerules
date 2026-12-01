@@ -56,6 +56,7 @@ public final class GameruleEditorScreen extends Screen {
     private static final int STATUS_FADE_DURATION_TICKS = 20;
     private int scrollOffset;
     private int modScrollOffset;
+    private int configScrollOffset;
     private static final int ROW_HEIGHT = 26;
     private static final int LIST_TOP = 296;
     private static final int ROWS_VISIBLE_MIN = 1;
@@ -195,19 +196,20 @@ public final class GameruleEditorScreen extends Screen {
     private int controlX() { return listRight() - 28 - controlWidth() - 8; }
     private int labelX() { return listLeft() + 8; }
     private int labelWidth() { return Math.max(24, controlX() - labelX() - 10); }
-    // Compress vertical spacing continuously as the GUI-scaled window gets
-    // shorter. Text and controls retain their normal size for readability.
-    private float verticalLayoutScale() {
-        return Math.max(0.55F, Math.min(1.0F, (height - 220.0F) / 260.0F));
+    // Keep controls at their normal readable size. When the window is short,
+    // the Config panel becomes independently scrollable and gives the list more room.
+    private int configViewportTop() { return 52; }
+    private int configViewportBottom() { return Math.min(258, Math.max(110, height - 190)); }
+    private int configScrollMax() { return Math.max(0, 250 - configViewportBottom()); }
+    private int configWidgetY(int normalY) { return normalY - configScrollOffset; }
+    private int configLabelY(int normalY) { return normalY - configScrollOffset; }
+    private boolean configWidgetVisible(int normalY) {
+        int y = configWidgetY(normalY);
+        return y + 20 > configViewportTop() && y < configViewportBottom();
     }
-    private int responsiveY(int normalY) {
-        return Math.round(50.0F + (normalY - 50) * verticalLayoutScale());
-    }
-    private int configWidgetY(int normalY) { return responsiveY(normalY); }
-    private int configLabelY(int normalY) { return responsiveY(normalY); }
-    private int gamerulesHeaderY() { return responsiveY(268); }
-    private int gamerulesDividerY() { return responsiveY(280); }
-    private int listTop() { return responsiveY(LIST_TOP); }
+    private int gamerulesHeaderY() { return configViewportBottom() + 10; }
+    private int gamerulesDividerY() { return gamerulesHeaderY() + 12; }
+    private int listTop() { return gamerulesDividerY() + 16; }
     private int listBottom() { return height - 60; }
     private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - listTop()) / ROW_HEIGHT); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
@@ -240,21 +242,22 @@ public final class GameruleEditorScreen extends Screen {
         // Keep offsets inside the current scrollable ranges before creating widgets.
         scrollOffset = clamp(scrollOffset, 0, maxScroll());
         modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
+        configScrollOffset = clamp(configScrollOffset, 0, configScrollMax());
         int center = width / 2;
         int configControlX = configControlX();
-        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(58), 75, 20,
+        if (configWidgetVisible(58)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(58), 75, 20,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds,
                 "If enabled, a prompt will appear when you join an old world, asking if you want to apply default gamerules to it."));
-        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(82), 75, 20,
+        if (configWidgetVisible(82)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(82), 75, 20,
                 b -> { rainbowOnHover = !rainbowOnHover; changed(); }, () -> rainbowOnHover,
                 "If enabled, the editor button outline and text scroll through colors of the rainbow while being hovered."));
-        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(106), 75, 20,
+        if (configWidgetVisible(106)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(106), 75, 20,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
                 "If enabled, the editor button text will be animated while being hovered."));
-        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(130), 75, 20,
+        if (configWidgetVisible(130)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(130), 75, 20,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
                 "If enabled, the editor will autosave your changes at every interval."));
-        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(154), 75, 20,
+        if (configWidgetVisible(154)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(154), 75, 20,
                 b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
                 "If enabled, a button to bring up the Config / Gamerules editor will appear on the main and pause menu."));
         EditBox intervalInput = new EditBox(font, configControlX - 10, configWidgetY(180), 85, 20, Component.literal("Autosave interval"));
@@ -269,7 +272,7 @@ public final class GameruleEditorScreen extends Screen {
                 if (clamped != autoSaveInterval) { autoSaveInterval = clamped; changed(); }
             } catch (NumberFormatException ignored) { }
         });
-        addRenderableWidget(intervalInput);
+        if (configWidgetVisible(180)) addRenderableWidget(intervalInput);
 
         EditBox headersColorInput = new EditBox(font, configControlX - 10, configWidgetY(204), 85, 20, Component.literal("Interface header color"));
         headersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
@@ -288,7 +291,7 @@ public final class GameruleEditorScreen extends Screen {
                 changed();
             }
         });
-        addRenderableWidget(headersColorInput);
+        if (configWidgetVisible(204)) addRenderableWidget(headersColorInput);
 
         EditBox modHeadersColorInput = new EditBox(font, configControlX - 10, configWidgetY(228), 85, 20, Component.literal("Mod header color"));
         modHeadersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
@@ -308,7 +311,7 @@ public final class GameruleEditorScreen extends Screen {
                 changed();
             }
         });
-        addRenderableWidget(modHeadersColorInput);
+        if (configWidgetVisible(228)) addRenderableWidget(modHeadersColorInput);
 
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
@@ -386,6 +389,12 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (mouseY >= configViewportTop() && mouseY < configViewportBottom()
+                && configScrollMax() > 0) {
+            configScrollOffset = clamp(configScrollOffset - (int)Math.signum(scrollY) * 18, 0, configScrollMax());
+            rebuildWidgets();
+            return true;
+        }
         if (mouseY >= listTop() && mouseY < listBottom()) {
             if (mouseX >= sidebarX() && mouseX < listLeft()) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, 0, maxModScroll());
             else if (mouseX >= listLeft() && mouseX < listRight()) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, 0, maxScroll());
@@ -570,6 +579,7 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawCenteredString(font, titleText, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, GameruleDefaults.editorHeadersColor());
         graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xFFFFFFFF);
+        graphics.enableScissor(configLeft(), configViewportTop(), configLeft() + configPanelWidth(), configViewportBottom());
         drawConfigOption(graphics, mouseX, mouseY, "Sync default gamerules in old worlds", "syncDefaultsInOldWorld", syncOldWorlds != originalSyncOldWorlds, configLabelY(64));
         drawConfigOption(graphics, mouseX, mouseY, "Rainbow animation while hovering", "rainbowOnHover", rainbowOnHover != originalRainbowOnHover, configLabelY(88));
         drawConfigOption(graphics, mouseX, mouseY, "Editor button text animated while hovering", "editorButtonTextAnimated", animatedText != originalAnimatedText, configLabelY(112));
@@ -578,6 +588,7 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, configLabelY(160));
         drawConfigOption(graphics, mouseX, mouseY, "Interface header color", "editorHeadersColor", headersColor != originalHeadersColor, configLabelY(209));
         drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, configLabelY(233));
+        graphics.disableScissor();
         graphics.drawCenteredString(font, "Gamerules", center, gamerulesHeaderY(),  GameruleDefaults.editorHeadersColor());
         graphics.fill(listLeft(), gamerulesDividerY(), listRight(), gamerulesDividerY() + 1, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), listTop() - 15, GameruleDefaults.editorHeadersColor());
