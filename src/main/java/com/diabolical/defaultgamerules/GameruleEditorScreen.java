@@ -195,8 +195,30 @@ public final class GameruleEditorScreen extends Screen {
     private int controlX() { return listRight() - 28 - controlWidth() - 8; }
     private int labelX() { return listLeft() + 8; }
     private int labelWidth() { return Math.max(24, controlX() - labelX() - 10); }
-    private int listBottom() { return height - 80; }
-    private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - LIST_TOP) / ROW_HEIGHT); }
+    // At small GUI-scaled heights, compress the Config section so the gamerule
+    // list still has enough vertical room to show its headers and multiple rows.
+    private boolean compactLayout() { return height < 500; }
+    private int configWidgetY(int normalY) {
+        if (!compactLayout()) return normalY;
+        return switch (normalY) {
+            case 58 -> 54; case 82 -> 74; case 106 -> 94; case 130 -> 114;
+            case 154 -> 134; case 180 -> 154; case 204 -> 174; case 228 -> 194;
+            default -> normalY;
+        };
+    }
+    private int configLabelY(int normalY) {
+        if (!compactLayout()) return normalY;
+        return switch (normalY) {
+            case 64 -> 60; case 88 -> 80; case 112 -> 100; case 136 -> 120;
+            case 160 -> 140; case 185 -> 165; case 209 -> 185; case 233 -> 205;
+            default -> normalY;
+        };
+    }
+    private int gamerulesHeaderY() { return compactLayout() ? 220 : 268; }
+    private int gamerulesDividerY() { return compactLayout() ? 232 : 280; }
+    private int listTop() { return compactLayout() ? 246 : LIST_TOP; }
+    private int listBottom() { return height - (compactLayout() ? 60 : 80); }
+    private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - listTop()) / ROW_HEIGHT); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
 
@@ -229,22 +251,22 @@ public final class GameruleEditorScreen extends Screen {
         modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
         int center = width / 2;
         int configControlX = configControlX();
-        addRenderableWidget(new EditorToggleButton(configControlX, 58, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(58), 75, 20,
                 b -> { syncOldWorlds = !syncOldWorlds; changed(); }, () -> syncOldWorlds,
                 "If enabled, a prompt will appear when you join an old world, asking if you want to apply default gamerules to it."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 82, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(82), 75, 20,
                 b -> { rainbowOnHover = !rainbowOnHover; changed(); }, () -> rainbowOnHover,
                 "If enabled, the editor button outline and text scroll through colors of the rainbow while being hovered."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 106, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(106), 75, 20,
                 b -> { animatedText = !animatedText; changed(); }, () -> animatedText,
                 "If enabled, the editor button text will be animated while being hovered."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 130, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(130), 75, 20,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
                 "If enabled, the editor will autosave your changes at every interval."));
-        addRenderableWidget(new EditorToggleButton(configControlX, 154, 75, 20,
+        addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(154), 75, 20,
                 b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
                 "If enabled, a button to bring up the Config / Gamerules editor will appear on the main and pause menu."));
-        EditBox intervalInput = new EditBox(font, configControlX - 10, 180, 85, 20, Component.literal("Autosave interval"));
+        EditBox intervalInput = new EditBox(font, configControlX - 10, configWidgetY(180), 85, 20, Component.literal("Autosave interval"));
         intervalInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Interval between autosaves, in seconds. Default is 30 seconds.")));
         intervalInput.setValue(Integer.toString(autoSaveInterval));
@@ -258,7 +280,7 @@ public final class GameruleEditorScreen extends Screen {
         });
         addRenderableWidget(intervalInput);
 
-        EditBox headersColorInput = new EditBox(font, configControlX - 10, 204, 85, 20, Component.literal("Interface header color"));
+        EditBox headersColorInput = new EditBox(font, configControlX - 10, configWidgetY(204), 85, 20, Component.literal("Interface header color"));
         headersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("The hexidecimal color of the various headers in the editor interface.")));
         headersColorInput.setMaxLength(6);
@@ -277,7 +299,7 @@ public final class GameruleEditorScreen extends Screen {
         });
         addRenderableWidget(headersColorInput);
 
-        EditBox modHeadersColorInput = new EditBox(font, configControlX - 10, 228, 85, 20, Component.literal("Mod header color"));
+        EditBox modHeadersColorInput = new EditBox(font, configControlX - 10, configWidgetY(228), 85, 20, Component.literal("Mod header color"));
         modHeadersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("The hexidecimal color of the mod headers found in the gamerule lists.")));
         modHeadersColorInput.setMaxLength(6);
@@ -306,7 +328,7 @@ public final class GameruleEditorScreen extends Screen {
             String row = rows.get(rowStart + i);
             if (row.startsWith("#")) continue;
             String id = row, value = gamerules.get(id);
-            int y = LIST_TOP + i * ROW_HEIGHT + 3;
+            int y = listTop() + i * ROW_HEIGHT + 3;
             if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
                 addRenderableWidget(new EditorToggleButton(rowControlX, y, Math.min(68, rowControlWidth), 20,
                         b -> { gamerules.put(id, Boolean.toString(!Boolean.parseBoolean(gamerules.get(id)))); changed(); rebuildWidgets(); },
@@ -331,7 +353,7 @@ public final class GameruleEditorScreen extends Screen {
         int modCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < modCount; i++) {
             String mod = mods.get(modScrollOffset + i);
-            int y = LIST_TOP + i * ROW_HEIGHT + 3;
+            int y = listTop() + i * ROW_HEIGHT + 3;
             addRenderableWidget(Button.builder(Component.literal(fitText(mod, sidebarWidth() - 12)), b -> jumpToMod(mod))
                     .bounds(sidebarX(), y, sidebarWidth(), 20).build());
         }
@@ -373,7 +395,7 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (mouseY >= LIST_TOP && mouseY < listBottom()) {
+        if (mouseY >= listTop() && mouseY < listBottom()) {
             if (mouseX >= sidebarX() && mouseX < listLeft()) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, 0, maxModScroll());
             else if (mouseX >= listLeft() && mouseX < listRight()) scrollOffset = clamp(scrollOffset - (int)Math.signum(scrollY) * 3, 0, maxScroll());
             else return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -557,17 +579,17 @@ public final class GameruleEditorScreen extends Screen {
         graphics.drawCenteredString(font, titleText, center, 18, 0xFFFFFF);
         graphics.drawCenteredString(font, "Config", center, 38, GameruleDefaults.editorHeadersColor());
         graphics.fill(configLeft(), 50, configLeft() + configPanelWidth(), 51, 0xFFFFFFFF);
-        drawConfigOption(graphics, mouseX, mouseY, "Sync default gamerules in old worlds", "syncDefaultsInOldWorld", syncOldWorlds != originalSyncOldWorlds, 64);
-        drawConfigOption(graphics, mouseX, mouseY, "Rainbow animation while hovering", "rainbowOnHover", rainbowOnHover != originalRainbowOnHover, 88);
-        drawConfigOption(graphics, mouseX, mouseY, "Editor button text animated while hovering", "editorButtonTextAnimated", animatedText != originalAnimatedText, 112);
-        drawConfigOption(graphics, mouseX, mouseY, "Editor will autosave changes", "autoSaveEditorChanges", autoSave != originalAutoSave, 136);
-        drawConfigOption(graphics, mouseX, mouseY, "Autosave interval (seconds)", "autoSaveEditorInterval", autoSaveInterval != originalAutoSaveInterval, 185);
-        drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, 160);
-        drawConfigOption(graphics, mouseX, mouseY, "Interface header color", "editorHeadersColor", headersColor != originalHeadersColor, 209);
-        drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, 233);
-        graphics.drawCenteredString(font, "Gamerules", center, 268, GameruleDefaults.editorHeadersColor());
-        graphics.fill(listLeft(), 280, listRight(), 281, 0xFFFFFFFF);
-        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), LIST_TOP - 15, GameruleDefaults.editorHeadersColor());
+        drawConfigOption(graphics, mouseX, mouseY, "Sync default gamerules in old worlds", "syncDefaultsInOldWorld", syncOldWorlds != originalSyncOldWorlds, configLabelY(64));
+        drawConfigOption(graphics, mouseX, mouseY, "Rainbow animation while hovering", "rainbowOnHover", rainbowOnHover != originalRainbowOnHover, configLabelY(88));
+        drawConfigOption(graphics, mouseX, mouseY, "Editor button text animated while hovering", "editorButtonTextAnimated", animatedText != originalAnimatedText, configLabelY(112));
+        drawConfigOption(graphics, mouseX, mouseY, "Editor will autosave changes", "autoSaveEditorChanges", autoSave != originalAutoSave, configLabelY(136));
+        drawConfigOption(graphics, mouseX, mouseY, "Autosave interval (seconds)", "autoSaveEditorInterval", autoSaveInterval != originalAutoSaveInterval, configLabelY(185));
+        drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, configLabelY(160));
+        drawConfigOption(graphics, mouseX, mouseY, "Interface header color", "editorHeadersColor", headersColor != originalHeadersColor, configLabelY(209));
+        drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, configLabelY(233));
+        graphics.drawCenteredString(font, "Gamerules", center, gamerulesHeaderY(),  GameruleDefaults.editorHeadersColor());
+        graphics.fill(listLeft(), gamerulesDividerY(), listRight(), gamerulesDividerY() + 1, 0xFFFFFFFF);
+        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), listTop() - 15, GameruleDefaults.editorHeadersColor());
 
         List<String> rows = displayRows();
         graphics.enableScissor(listLeft(), LIST_TOP - 2, listRight(), listBottom());
@@ -575,7 +597,7 @@ public final class GameruleEditorScreen extends Screen {
         int renderCount = Math.min(visibleRows(), rows.size() - rowStart);
         for (int i = 0; i < renderCount; i++) {
             String row = rows.get(rowStart + i);
-            int y = LIST_TOP + i * ROW_HEIGHT;
+            int y = listTop() + i * ROW_HEIGHT;
             if (row.startsWith("#")) {
                 graphics.fill(listLeft(), y + 1, listRight(), y + ROW_HEIGHT - 2, 0x88000000);
                 String heading = fitText(row.substring(1), listWidth() - 16);
