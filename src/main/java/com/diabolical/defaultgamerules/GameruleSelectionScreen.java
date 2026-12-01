@@ -114,7 +114,8 @@ public final class GameruleSelectionScreen extends Screen {
         int x = scrollbarX(sidebar), y = scrollbarThumbY(sidebar), h = scrollbarThumbHeight(sidebar);
         float hover = sidebar ? modScrollbarHover : listScrollbarHover;
         int w = Math.round(2.0F + 3.0F * hover);
-        // The track is intentionally transparent; only the white thumb is drawn.
+        // Semi-transparent black track with a solid white thumb.
+        graphics.fill(x - 2, scrollbarTop(sidebar), x + 3, scrollbarBottom(sidebar), 0x80000000);
         graphics.fill(x - w / 2, y, x - w / 2 + w, y + h, 0xFFFFFFFF);
     }
     private boolean scrollbarHovered(double mouseX, double mouseY, boolean sidebar) {
