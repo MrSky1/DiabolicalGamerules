@@ -58,6 +58,7 @@ public final class GameruleEditorScreen extends Screen {
     private int modScrollOffset;
     private int configScrollOffset;
     private float configScrollbarHover, listScrollbarHover;
+    private boolean configScrollbarHovered, listScrollbarHovered;
     private int draggingScrollbar;
     private double scrollbarDragOffset;
     private static final int ROW_HEIGHT = 26;
@@ -604,12 +605,8 @@ public final class GameruleEditorScreen extends Screen {
                 if (bannerOpacity <= 0.0F) setStatus("");
             }
         }
-        float configTarget = isScrollbarHovered(minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth(),
-                minecraft.mouseHandler.ypos() * height / minecraft.getWindow().getScreenHeight(), true) ? 1.0F : 0.0F;
-        float listTarget = isScrollbarHovered(minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth(),
-                minecraft.mouseHandler.ypos() * height / minecraft.getWindow().getScreenHeight(), false) ? 1.0F : 0.0F;
-        configScrollbarHover += (configTarget - configScrollbarHover) * 0.35F;
-        listScrollbarHover += (listTarget - listScrollbarHover) * 0.35F;
+        configScrollbarHover += ((configScrollbarHovered ? 1.0F : 0.0F) - configScrollbarHover) * 0.35F;
+        listScrollbarHover += ((listScrollbarHovered ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
         // Keep the buttons in place throughout the fade; snap them down only
         // after the banner has completely disappeared, and snap them back when it returns.
         int buttonY = height - 52 + (bannerOpacity <= 0.0F ? 20 : 0);
@@ -663,6 +660,8 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        configScrollbarHovered = isScrollbarHovered(mouseX, mouseY, true);
+        listScrollbarHovered = isScrollbarHovered(mouseX, mouseY, false);
         renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
