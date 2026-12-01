@@ -113,8 +113,8 @@ public final class GameruleSelectionScreen extends Screen {
         if (scrollbarMax(sidebar) <= 0) return;
         int x = scrollbarX(sidebar), y = scrollbarThumbY(sidebar), h = scrollbarThumbHeight(sidebar);
         float hover = sidebar ? modScrollbarHover : listScrollbarHover;
-        int trackWidth = Math.round(5.0F + 4.0F * hover);
-        int thumbWidth = Math.round(3.0F + 4.0F * hover);
+        int trackWidth = Math.round(4.0F + 3.0F * hover);
+        int thumbWidth = Math.round(4.0F + 3.0F * hover);
         int centerX = x;
         // Expand the semi-transparent track and solid white thumb together on hover.
         graphics.fill(centerX - trackWidth / 2, scrollbarTop(sidebar),
@@ -165,7 +165,7 @@ public final class GameruleSelectionScreen extends Screen {
             String item = rows.get(scrollOffset + i);
             if (item.startsWith("#")) continue;
             String id = item.substring(0, item.indexOf('='));
-            int buttonWidth = Math.max(60, listWidth() - 12);
+            int buttonWidth = Math.max(60, listWidth() - 24);
             addRenderableWidget(new GamerulePickerButton(listLeft(), TOP + i * ROW + 3, buttonWidth, 20,
                     Component.literal(fitText(path(item), buttonWidth - 20)), b -> {
                 parent.addGamerule(id, item.substring(item.indexOf('=') + 1));
@@ -175,7 +175,7 @@ public final class GameruleSelectionScreen extends Screen {
         int sideCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < sideCount; i++) {
             String mod = mods.get(modScrollOffset + i);
-            int buttonWidth = Math.max(48, sidebarWidth() - 10);
+            int buttonWidth = Math.max(48, sidebarWidth() - 18);
             addRenderableWidget(Button.builder(Component.literal(fitText(mod, buttonWidth - 12)), b -> jumpToMod(mod))
                     .bounds(sidebarX(), TOP + i * ROW + 3, buttonWidth, 20).build());
         }
