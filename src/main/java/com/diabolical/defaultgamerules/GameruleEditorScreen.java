@@ -251,8 +251,8 @@ public final class GameruleEditorScreen extends Screen {
         int top = scrollbarTrackTop(config), bottom = scrollbarTrackBottom(config);
         int x = scrollbarX(), thumbY = scrollbarThumbY(config), thumbHeight = scrollbarThumbHeight(config);
         float hover = config ? configScrollbarHover : listScrollbarHover;
-        int trackWidth = Math.round(5.0F + 4.0F * hover);
-        int thumbWidth = Math.round(3.0F + 4.0F * hover);
+        int trackWidth = Math.round(4.0F + 3.0F * hover);
+        int thumbWidth = Math.round(4.0F + 3.0F * hover);
         int centerX = x + 1;
         // Expand the semi-transparent track and solid white thumb together on hover.
         graphics.fill(centerX - trackWidth / 2, top, centerX - trackWidth / 2 + trackWidth, bottom, 0x80000000);
