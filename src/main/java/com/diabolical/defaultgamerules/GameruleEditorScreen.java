@@ -592,7 +592,7 @@ public final class GameruleEditorScreen extends Screen {
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), listTop() - 15, GameruleDefaults.editorHeadersColor());
 
         List<String> rows = displayRows();
-        graphics.enableScissor(listLeft(), LIST_TOP - 2, listRight(), listBottom());
+        graphics.enableScissor(listLeft(), listTop() - 2, listRight(), listBottom());
         int rowStart = Math.min(scrollOffset, maxScroll());
         int renderCount = Math.min(visibleRows(), rows.size() - rowStart);
         for (int i = 0; i < renderCount; i++) {
