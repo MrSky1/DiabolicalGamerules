@@ -285,8 +285,9 @@ public final class GameruleSelectionScreen extends Screen {
             if (item.startsWith("#")) {
                 int y = TOP + i * ROW;
                 graphics.fill(listLeft(), y + 1, listRight(), y + ROW - 2, 0x88000000);
-                String heading = fitText(item.substring(1), listWidth() - 16);
-                int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
+                int buttonWidth = Math.max(60, listWidth() - 24);
+                String heading = fitText(item.substring(1), buttonWidth - 16);
+                int headingX = listLeft() + (buttonWidth - font.width(heading)) / 2;
                 graphics.drawString(font, heading, headingX, y + 8, GameruleDefaults.editorModHeadersColor(), true);
             }
         }
