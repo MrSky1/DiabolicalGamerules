@@ -205,7 +205,7 @@ public final class GameruleEditorScreen extends Screen {
     private int configLabelY(int normalY) { return normalY - configScrollOffset; }
     private boolean configWidgetVisible(int normalY) {
         int y = configWidgetY(normalY);
-        return y + 20 > configViewportTop() && y < configViewportBottom();
+        return y >= configViewportTop() && y + 20 <= configViewportBottom();
     }
     private int gamerulesHeaderY() { return configViewportBottom() + 10; }
     private int gamerulesDividerY() { return gamerulesHeaderY() + 12; }
