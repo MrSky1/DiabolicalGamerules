@@ -253,7 +253,8 @@ public final class GameruleEditorScreen extends Screen {
         float hover = config ? configScrollbarHover : listScrollbarHover;
         int thumbWidth = Math.round(2.0F + 3.0F * hover);
         int left = x + 1 - thumbWidth / 2;
-        // Transparent track; the white thumb alone expands and contracts on hover.
+        // Semi-transparent black track behind the white thumb.
+        graphics.fill(x - 1, top, x + 4, bottom, 0x80000000);
         graphics.fill(left, thumbY, left + thumbWidth, thumbY + thumbHeight, 0xFFFFFFFF);
     }
     private boolean isScrollbarHovered(double mouseX, double mouseY, boolean config) {
