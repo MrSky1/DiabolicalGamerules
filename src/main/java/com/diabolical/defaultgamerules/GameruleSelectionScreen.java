@@ -175,7 +175,7 @@ public final class GameruleSelectionScreen extends Screen {
         int sideCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < sideCount; i++) {
             String mod = mods.get(modScrollOffset + i);
-            int buttonWidth = Math.max(48, sidebarWidth() - 18);
+            int buttonWidth = Math.max(48, sidebarWidth() - 16);
             addRenderableWidget(Button.builder(Component.literal(fitText(mod, buttonWidth - 12)), b -> jumpToMod(mod))
                     .bounds(sidebarX(), TOP + i * ROW + 3, buttonWidth, 20).build());
         }
@@ -266,8 +266,10 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        listScrollbarHovered = scrollbarHovered(mouseX, mouseY, true);
-        modScrollbarHovered = showModSidebar() && scrollbarHovered(mouseX, mouseY, false);
+        // The list scrollbar is on the right; the mod-sidebar scrollbar is on the left.
+        // Keep each hover animation wired to its matching scrollbar.
+        listScrollbarHovered = scrollbarHovered(mouseX, mouseY, false);
+        modScrollbarHovered = showModSidebar() && scrollbarHovered(mouseX, mouseY, true);
         renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
