@@ -113,10 +113,13 @@ public final class GameruleSelectionScreen extends Screen {
         if (scrollbarMax(sidebar) <= 0) return;
         int x = scrollbarX(sidebar), y = scrollbarThumbY(sidebar), h = scrollbarThumbHeight(sidebar);
         float hover = sidebar ? modScrollbarHover : listScrollbarHover;
-        int w = Math.round(2.0F + 3.0F * hover);
-        // Semi-transparent black track with a solid white thumb.
-        graphics.fill(x - 2, scrollbarTop(sidebar), x + 3, scrollbarBottom(sidebar), 0x80000000);
-        graphics.fill(x - w / 2, y, x - w / 2 + w, y + h, 0xFFFFFFFF);
+        int trackWidth = Math.round(5.0F + 4.0F * hover);
+        int thumbWidth = Math.round(3.0F + 4.0F * hover);
+        int centerX = x;
+        // Expand the semi-transparent track and solid white thumb together on hover.
+        graphics.fill(centerX - trackWidth / 2, scrollbarTop(sidebar),
+                centerX - trackWidth / 2 + trackWidth, scrollbarBottom(sidebar), 0x80000000);
+        graphics.fill(centerX - thumbWidth / 2, y, centerX - thumbWidth / 2 + thumbWidth, y + h, 0xFFFFFFFF);
     }
     private boolean scrollbarHovered(double mouseX, double mouseY, boolean sidebar) {
         if (scrollbarMax(sidebar) <= 0) return false;
