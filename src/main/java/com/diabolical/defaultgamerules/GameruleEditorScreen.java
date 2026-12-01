@@ -434,6 +434,8 @@ public final class GameruleEditorScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && isScrollbarHovered(mouseX, mouseY, true)) {
             draggingScrollbar = 1;
+            configScrollbarHover = 1.0F;
+            configScrollbarHovered = true;
             scrollbarDragOffset = mouseY - scrollbarThumbY(true);
             if (mouseY < scrollbarThumbY(true) || mouseY > scrollbarThumbY(true) + scrollbarThumbHeight(true)) {
                 scrollbarDragOffset = scrollbarThumbHeight(true) / 2.0;
@@ -443,6 +445,8 @@ public final class GameruleEditorScreen extends Screen {
         }
         if (button == 0 && isScrollbarHovered(mouseX, mouseY, false)) {
             draggingScrollbar = 2;
+            listScrollbarHover = 1.0F;
+            listScrollbarHovered = true;
             scrollbarDragOffset = mouseY - scrollbarThumbY(false);
             if (mouseY < scrollbarThumbY(false) || mouseY > scrollbarThumbY(false) + scrollbarThumbHeight(false)) {
                 scrollbarDragOffset = scrollbarThumbHeight(false) / 2.0;
@@ -607,8 +611,11 @@ public final class GameruleEditorScreen extends Screen {
                 if (bannerOpacity <= 0.0F) setStatus("");
             }
         }
-        configScrollbarHover += ((configScrollbarHovered ? 1.0F : 0.0F) - configScrollbarHover) * 0.35F;
-        listScrollbarHover += ((listScrollbarHovered ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
+        // Drag ID 1 is the Config scrollbar; drag ID 2 is the Gamerules scrollbar.
+        boolean configHeld = draggingScrollbar == 1;
+        boolean listHeld = draggingScrollbar == 2;
+        configScrollbarHover += (((configScrollbarHovered || configHeld) ? 1.0F : 0.0F) - configScrollbarHover) * 0.35F;
+        listScrollbarHover += (((listScrollbarHovered || listHeld) ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
         // Keep the buttons in place throughout the fade; snap them down only
         // after the banner has completely disappeared, and snap them back when it returns.
         int buttonY = height - 52 + (bannerOpacity <= 0.0F ? 20 : 0);
@@ -662,8 +669,8 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        configScrollbarHovered = isScrollbarHovered(mouseX, mouseY, true);
-        listScrollbarHovered = isScrollbarHovered(mouseX, mouseY, false);
+        configScrollbarHovered = isScrollbarHovered(mouseX, mouseY, true) || draggingScrollbar == 1;
+        listScrollbarHovered = isScrollbarHovered(mouseX, mouseY, false) || draggingScrollbar == 2;
         renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
