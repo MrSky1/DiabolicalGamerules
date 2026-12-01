@@ -196,6 +196,8 @@ public final class GameruleSelectionScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && scrollbarHovered(mouseX, mouseY, true)) {
             draggingScrollbar = 1;
+            modScrollbarHover = 1.0F;
+            modScrollbarHovered = true;
             scrollbarDragOffset = mouseY - scrollbarThumbY(true);
             if (mouseY < scrollbarThumbY(true) || mouseY > scrollbarThumbY(true) + scrollbarThumbHeight(true)) {
                 scrollbarDragOffset = scrollbarThumbHeight(true) / 2.0;
@@ -203,8 +205,10 @@ public final class GameruleSelectionScreen extends Screen {
             }
             return true;
         }
-        if (button == 0 && showModSidebar() && scrollbarHovered(mouseX, mouseY, false)) {
+        if (button == 0 && scrollbarHovered(mouseX, mouseY, false)) {
             draggingScrollbar = 2;
+            listScrollbarHover = 1.0F;
+            listScrollbarHovered = true;
             scrollbarDragOffset = mouseY - scrollbarThumbY(false);
             if (mouseY < scrollbarThumbY(false) || mouseY > scrollbarThumbY(false) + scrollbarThumbHeight(false)) {
                 scrollbarDragOffset = scrollbarThumbHeight(false) / 2.0;
@@ -231,8 +235,9 @@ public final class GameruleSelectionScreen extends Screen {
     @Override public void tick() {
         // Keep the scrollbar fully expanded for the entire time its thumb/track is being dragged,
         // even if the pointer briefly moves outside the hover detection area.
-        boolean listHeld = draggingScrollbar == 1;
-        boolean modHeld = draggingScrollbar == 2;
+        // Drag ID 1 is the left mod-sidebar scrollbar; ID 2 is the right gamerule-list scrollbar.
+        boolean listHeld = draggingScrollbar == 2;
+        boolean modHeld = draggingScrollbar == 1;
         listScrollbarHover += (((listScrollbarHovered || listHeld) ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
         modScrollbarHover += (((modScrollbarHovered || modHeld) ? 1.0F : 0.0F) - modScrollbarHover) * 0.35F;
     }
@@ -272,8 +277,8 @@ public final class GameruleSelectionScreen extends Screen {
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // The list scrollbar is on the right; the mod-sidebar scrollbar is on the left.
         // Keep each hover animation wired to its matching scrollbar.
-        listScrollbarHovered = scrollbarHovered(mouseX, mouseY, false);
-        modScrollbarHovered = showModSidebar() && scrollbarHovered(mouseX, mouseY, true);
+        listScrollbarHovered = scrollbarHovered(mouseX, mouseY, false) || draggingScrollbar == 2;
+        modScrollbarHovered = (showModSidebar() && scrollbarHovered(mouseX, mouseY, true)) || draggingScrollbar == 1;
         renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
