@@ -24,6 +24,10 @@ public final class GameruleSelectionScreen extends Screen {
     private final List<String> available = new ArrayList<>();
     private final List<String> mods = new ArrayList<>();
     private int scrollOffset, modScrollOffset;
+    private float listScrollbarHover, modScrollbarHover;
+    private boolean listScrollbarHovered, modScrollbarHovered;
+    private int draggingScrollbar;
+    private double scrollbarDragOffset;
     private static final int TOP = 62, ROW = 26;
 
     public GameruleSelectionScreen(GameruleEditorScreen parent, Map<String, String> existing) {
@@ -88,6 +92,47 @@ public final class GameruleSelectionScreen extends Screen {
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
 
+    private int scrollbarX(boolean sidebar) { return sidebar ? sidebarX() + sidebarWidth() - 3 : listRight() - 3; }
+    private int scrollbarTop(boolean sidebar) { return TOP; }
+    private int scrollbarBottom(boolean sidebar) { return listBottom(); }
+    private int scrollbarMax(boolean sidebar) { return sidebar ? maxModScroll() : maxScroll(); }
+    private int scrollbarThumbHeight(boolean sidebar) {
+        int track = Math.max(1, scrollbarBottom(sidebar) - scrollbarTop(sidebar));
+        int content = sidebar ? mods.size() : displayRows().size();
+        int visible = visibleRows();
+        if (content <= visible) return track;
+        return Math.max(14, Math.min(track, track * visible / content));
+    }
+    private int scrollbarThumbY(boolean sidebar) {
+        int top = scrollbarTop(sidebar), track = Math.max(1, scrollbarBottom(sidebar) - top);
+        int thumb = scrollbarThumbHeight(sidebar), max = scrollbarMax(sidebar);
+        int offset = sidebar ? modScrollOffset : scrollOffset;
+        return top + (max == 0 ? 0 : (track - thumb) * offset / max);
+    }
+    private void renderScrollbar(GuiGraphics graphics, boolean sidebar) {
+        if (scrollbarMax(sidebar) <= 0) return;
+        int x = scrollbarX(sidebar), y = scrollbarThumbY(sidebar), h = scrollbarThumbHeight(sidebar);
+        float hover = sidebar ? modScrollbarHover : listScrollbarHover;
+        int w = Math.round(2.0F + 3.0F * hover);
+        // The track is intentionally transparent; only the white thumb is drawn.
+        graphics.fill(x - w / 2, y, x - w / 2 + w, y + h, 0xFFFFFFFF);
+    }
+    private boolean scrollbarHovered(double mouseX, double mouseY, boolean sidebar) {
+        if (scrollbarMax(sidebar) <= 0) return false;
+        int x = scrollbarX(sidebar);
+        return mouseX >= x - 6 && mouseX <= x + 6
+                && mouseY >= scrollbarTop(sidebar) && mouseY <= scrollbarBottom(sidebar);
+    }
+    private void setScrollbarFromMouse(boolean sidebar, double mouseY) {
+        int top = scrollbarTop(sidebar), track = Math.max(1, scrollbarBottom(sidebar) - top);
+        int thumb = scrollbarThumbHeight(sidebar), travel = Math.max(1, track - thumb);
+        int desiredTop = (int)Math.round(mouseY - scrollbarDragOffset);
+        int position = clamp(desiredTop - top, travel);
+        int value = Math.round((float)position / travel * scrollbarMax(sidebar));
+        if (sidebar) modScrollOffset = value; else scrollOffset = value;
+        rebuildWidgets();
+    }
+
     private String fitText(String value, int maxWidth) {
         if (font.width(value) <= maxWidth) return value;
         String ellipsis = "...";
@@ -141,6 +186,47 @@ public final class GameruleSelectionScreen extends Screen {
     }
     private static int clamp(int v, int max) { return Math.max(0, Math.min(max, v)); }
 
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && scrollbarHovered(mouseX, mouseY, true)) {
+            draggingScrollbar = 1;
+            scrollbarDragOffset = mouseY - scrollbarThumbY(true);
+            if (mouseY < scrollbarThumbY(true) || mouseY > scrollbarThumbY(true) + scrollbarThumbHeight(true)) {
+                scrollbarDragOffset = scrollbarThumbHeight(true) / 2.0;
+                setScrollbarFromMouse(true, mouseY);
+            }
+            return true;
+        }
+        if (button == 0 && showModSidebar() && scrollbarHovered(mouseX, mouseY, false)) {
+            draggingScrollbar = 2;
+            scrollbarDragOffset = mouseY - scrollbarThumbY(true);
+            if (mouseY < scrollbarThumbY(false) || mouseY > scrollbarThumbY(false) + scrollbarThumbHeight(false)) {
+                scrollbarDragOffset = scrollbarThumbHeight(false) / 2.0;
+                setScrollbarFromMouse(false, mouseY);
+            }
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingScrollbar == 1) { setScrollbarFromMouse(true, mouseY); return true; }
+        if (draggingScrollbar == 2) { setScrollbarFromMouse(false, mouseY); return true; }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingScrollbar != 0) { draggingScrollbar = 0; return true; }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override public void tick() {
+        listScrollbarHover += ((listScrollbarHovered ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
+        modScrollbarHover += ((modScrollbarHovered ? 1.0F : 0.0F) - modScrollbarHover) * 0.35F;
+    }
+
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (mouseY >= TOP && mouseY < height - 36) {
             if (mouseX >= sidebarX() && mouseX < listLeft()) modScrollOffset = clamp(modScrollOffset - (int)Math.signum(scrollY) * 3, maxModScroll());
@@ -174,6 +260,8 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        listScrollbarHovered = scrollbarHovered(mouseX, mouseY, true);
+        modScrollbarHovered = showModSidebar() && scrollbarHovered(mouseX, mouseY, false);
         renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
@@ -195,6 +283,8 @@ public final class GameruleSelectionScreen extends Screen {
             }
         }
         graphics.disableScissor();
+        renderScrollbar(graphics, true);
+        if (showModSidebar()) renderScrollbar(graphics, false);
 
     }
     @Override public boolean isPauseScreen() { return false; }
