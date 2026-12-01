@@ -57,6 +57,9 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollOffset;
     private int modScrollOffset;
     private int configScrollOffset;
+    private float configScrollbarHover, listScrollbarHover;
+    private int draggingScrollbar;
+    private double scrollbarDragOffset;
     private static final int ROW_HEIGHT = 26;
     private static final int LIST_TOP = 296;
     private static final int ROWS_VISIBLE_MIN = 1;
@@ -214,6 +217,58 @@ public final class GameruleEditorScreen extends Screen {
     private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - listTop()) / ROW_HEIGHT); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
+
+    private int scrollbarTrackTop(boolean config) { return config ? configViewportTop() : listTop(); }
+    private int scrollbarTrackBottom(boolean config) { return config ? configViewportBottom() : listBottom(); }
+    private int scrollbarMaxScroll(boolean config) { return config ? configScrollMax() : maxScroll(); }
+    private int scrollbarContentSize(boolean config) {
+        return config ? 250 - configViewportTop() : displayRows().size();
+    }
+    private int scrollbarVisibleSize(boolean config) {
+        return config ? configViewportBottom() - configViewportTop() : visibleRows();
+    }
+    private int scrollbarX() { return width - 7; }
+    private int scrollbarThumbHeight(boolean config) {
+        int track = Math.max(1, scrollbarTrackBottom(config) - scrollbarTrackTop(config));
+        int content = scrollbarContentSize(config);
+        int visible = scrollbarVisibleSize(config);
+        if (content <= visible) return track;
+        int unit = config ? 1 : ROW_HEIGHT;
+        return Math.max(14, Math.min(track, track * visible / Math.max(1, content)));
+    }
+    private int scrollbarThumbY(boolean config) {
+        int top = scrollbarTrackTop(config);
+        int track = Math.max(1, scrollbarTrackBottom(config) - top);
+        int thumb = scrollbarThumbHeight(config);
+        int max = scrollbarMaxScroll(config);
+        int offset = config ? configScrollOffset : scrollOffset;
+        return top + (max == 0 ? 0 : (track - thumb) * offset / max);
+    }
+    private void renderScrollbar(GuiGraphics graphics, boolean config) {
+        int max = scrollbarMaxScroll(config);
+        if (max <= 0) return;
+        int top = scrollbarTrackTop(config), bottom = scrollbarTrackBottom(config);
+        int x = scrollbarX(), thumbY = scrollbarThumbY(config), thumbHeight = scrollbarThumbHeight(config);
+        float hover = config ? configScrollbarHover : listScrollbarHover;
+        int thumbWidth = Math.round(2.0F + 3.0F * hover);
+        graphics.fill(x - 1, top, x + 4, bottom, 0xCC000000);
+        int left = x + 1 - thumbWidth / 2;
+        graphics.fill(left, thumbY, left + thumbWidth, thumbY + thumbHeight, 0xFFFFFFFF);
+    }
+    private boolean isScrollbarHovered(double mouseX, double mouseY, boolean config) {
+        return scrollbarMaxScroll(config) > 0 && mouseX >= scrollbarX() - 4
+                && mouseX <= scrollbarX() + 5
+                && mouseY >= scrollbarTrackTop(config) && mouseY <= scrollbarTrackBottom(config);
+    }
+    private void setScrollbarFromMouse(boolean config, double mouseY) {
+        int top = scrollbarTrackTop(config), track = Math.max(1, scrollbarTrackBottom(config) - top);
+        int thumb = scrollbarThumbHeight(config), travel = Math.max(1, track - thumb);
+        int desiredTop = (int)Math.round(mouseY - scrollbarDragOffset);
+        int position = clamp(desiredTop - top, 0, travel);
+        int value = Math.round((float)position / travel * scrollbarMaxScroll(config));
+        if (config) configScrollOffset = value; else scrollOffset = value;
+        rebuildWidgets();
+    }
 
     private String fitText(String value, int maxWidth) {
         if (font.width(value) <= maxWidth) return value;
@@ -374,6 +429,24 @@ public final class GameruleEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && isScrollbarHovered(mouseX, mouseY, true)) {
+            draggingScrollbar = 1;
+            scrollbarDragOffset = mouseY - scrollbarThumbY(true);
+            if (mouseY < scrollbarThumbY(true) || mouseY > scrollbarThumbY(true) + scrollbarThumbHeight(true)) {
+                scrollbarDragOffset = scrollbarThumbHeight(true) / 2.0;
+                setScrollbarFromMouse(true, mouseY);
+            }
+            return true;
+        }
+        if (button == 0 && isScrollbarHovered(mouseX, mouseY, false)) {
+            draggingScrollbar = 2;
+            scrollbarDragOffset = mouseY - scrollbarThumbY(false);
+            if (mouseY < scrollbarThumbY(false) || mouseY > scrollbarThumbY(false) + scrollbarThumbHeight(false)) {
+                scrollbarDragOffset = scrollbarThumbHeight(false) / 2.0;
+                setScrollbarFromMouse(false, mouseY);
+            }
+            return true;
+        }
         if (button == 0 && isTitleHovered(mouseX, mouseY)) {
             Util.getPlatform().openFile(GameruleDefaults.getConfigPath().toFile());
             return true;
@@ -386,6 +459,22 @@ public final class GameruleEditorScreen extends Screen {
         int titleLeft = (width - titleWidth) / 2;
         return mouseX >= titleLeft && mouseX <= titleLeft + titleWidth
                 && mouseY >= 16 && mouseY <= 29;
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingScrollbar == 1) { setScrollbarFromMouse(true, mouseY); return true; }
+        if (draggingScrollbar == 2) { setScrollbarFromMouse(false, mouseY); return true; }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingScrollbar != 0) {
+            draggingScrollbar = 0;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -515,6 +604,12 @@ public final class GameruleEditorScreen extends Screen {
                 if (bannerOpacity <= 0.0F) setStatus("");
             }
         }
+        float configTarget = isScrollbarHovered(minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth(),
+                minecraft.mouseHandler.ypos() * height / minecraft.getWindow().getScreenHeight(), true) ? 1.0F : 0.0F;
+        float listTarget = isScrollbarHovered(minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth(),
+                minecraft.mouseHandler.ypos() * height / minecraft.getWindow().getScreenHeight(), false) ? 1.0F : 0.0F;
+        configScrollbarHover += (configTarget - configScrollbarHover) * 0.35F;
+        listScrollbarHover += (listTarget - listScrollbarHover) * 0.35F;
         // Keep the buttons in place throughout the fade; snap them down only
         // after the banner has completely disappeared, and snap them back when it returns.
         int buttonY = height - 52 + (bannerOpacity <= 0.0F ? 20 : 0);
@@ -589,6 +684,7 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Interface header color", "editorHeadersColor", headersColor != originalHeadersColor, configLabelY(209));
         drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, configLabelY(233));
         graphics.disableScissor();
+        renderScrollbar(graphics, true);
         graphics.drawCenteredString(font, "Gamerules", center, gamerulesHeaderY(),  GameruleDefaults.editorHeadersColor());
         graphics.fill(listLeft(), gamerulesDividerY(), listRight(), gamerulesDividerY() + 1, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), listTop() - 15, GameruleDefaults.editorHeadersColor());
@@ -611,6 +707,7 @@ public final class GameruleEditorScreen extends Screen {
             }
         }
         graphics.disableScissor();
+        renderScrollbar(graphics, false);
 
         if (!status.isEmpty() && bannerOpacity > 0.0F) {
             int alpha = Math.round(255.0F * bannerOpacity);
