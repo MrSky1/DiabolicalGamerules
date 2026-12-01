@@ -195,29 +195,20 @@ public final class GameruleEditorScreen extends Screen {
     private int controlX() { return listRight() - 28 - controlWidth() - 8; }
     private int labelX() { return listLeft() + 8; }
     private int labelWidth() { return Math.max(24, controlX() - labelX() - 10); }
-    // At small GUI-scaled heights, compress the Config section so the gamerule
-    // list still has enough vertical room to show its headers and multiple rows.
-    private boolean compactLayout() { return height < 500; }
-    private int configWidgetY(int normalY) {
-        if (!compactLayout()) return normalY;
-        return switch (normalY) {
-            case 58 -> 54; case 82 -> 74; case 106 -> 94; case 130 -> 114;
-            case 154 -> 134; case 180 -> 154; case 204 -> 174; case 228 -> 194;
-            default -> normalY;
-        };
+    // Compress vertical spacing continuously as the GUI-scaled window gets
+    // shorter. Text and controls retain their normal size for readability.
+    private float verticalLayoutScale() {
+        return Math.max(0.55F, Math.min(1.0F, (height - 220.0F) / 260.0F));
     }
-    private int configLabelY(int normalY) {
-        if (!compactLayout()) return normalY;
-        return switch (normalY) {
-            case 64 -> 60; case 88 -> 80; case 112 -> 100; case 136 -> 120;
-            case 160 -> 140; case 185 -> 165; case 209 -> 185; case 233 -> 205;
-            default -> normalY;
-        };
+    private int responsiveY(int normalY) {
+        return Math.round(50.0F + (normalY - 50) * verticalLayoutScale());
     }
-    private int gamerulesHeaderY() { return compactLayout() ? 220 : 268; }
-    private int gamerulesDividerY() { return compactLayout() ? 232 : 280; }
-    private int listTop() { return compactLayout() ? 246 : LIST_TOP; }
-    private int listBottom() { return height - (compactLayout() ? 60 : 80); }
+    private int configWidgetY(int normalY) { return responsiveY(normalY); }
+    private int configLabelY(int normalY) { return responsiveY(normalY); }
+    private int gamerulesHeaderY() { return responsiveY(268); }
+    private int gamerulesDividerY() { return responsiveY(280); }
+    private int listTop() { return responsiveY(LIST_TOP); }
+    private int listBottom() { return height - 60; }
     private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - listTop()) / ROW_HEIGHT); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
