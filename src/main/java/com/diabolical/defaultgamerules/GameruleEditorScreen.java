@@ -251,11 +251,12 @@ public final class GameruleEditorScreen extends Screen {
         int top = scrollbarTrackTop(config), bottom = scrollbarTrackBottom(config);
         int x = scrollbarX(), thumbY = scrollbarThumbY(config), thumbHeight = scrollbarThumbHeight(config);
         float hover = config ? configScrollbarHover : listScrollbarHover;
-        int thumbWidth = Math.round(2.0F + 3.0F * hover);
-        int left = x + 1 - thumbWidth / 2;
-        // Semi-transparent black track behind the white thumb.
-        graphics.fill(x - 1, top, x + 4, bottom, 0x80000000);
-        graphics.fill(left, thumbY, left + thumbWidth, thumbY + thumbHeight, 0xFFFFFFFF);
+        int trackWidth = Math.round(5.0F + 4.0F * hover);
+        int thumbWidth = Math.round(3.0F + 4.0F * hover);
+        int centerX = x + 1;
+        // Expand the semi-transparent track and solid white thumb together on hover.
+        graphics.fill(centerX - trackWidth / 2, top, centerX - trackWidth / 2 + trackWidth, bottom, 0x80000000);
+        graphics.fill(centerX - thumbWidth / 2, thumbY, centerX - thumbWidth / 2 + thumbWidth, thumbY + thumbHeight, 0xFFFFFFFF);
     }
     private boolean isScrollbarHovered(double mouseX, double mouseY, boolean config) {
         return scrollbarMaxScroll(config) > 0 && mouseX >= scrollbarX() - 4
