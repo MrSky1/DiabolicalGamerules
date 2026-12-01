@@ -199,7 +199,7 @@ public final class GameruleSelectionScreen extends Screen {
         }
         if (button == 0 && showModSidebar() && scrollbarHovered(mouseX, mouseY, false)) {
             draggingScrollbar = 2;
-            scrollbarDragOffset = mouseY - scrollbarThumbY(true);
+            scrollbarDragOffset = mouseY - scrollbarThumbY(false);
             if (mouseY < scrollbarThumbY(false) || mouseY > scrollbarThumbY(false) + scrollbarThumbHeight(false)) {
                 scrollbarDragOffset = scrollbarThumbHeight(false) / 2.0;
                 setScrollbarFromMouse(false, mouseY);
