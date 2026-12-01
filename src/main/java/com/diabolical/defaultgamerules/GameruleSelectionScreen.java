@@ -229,8 +229,12 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     @Override public void tick() {
-        listScrollbarHover += ((listScrollbarHovered ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
-        modScrollbarHover += ((modScrollbarHovered ? 1.0F : 0.0F) - modScrollbarHover) * 0.35F;
+        // Keep the scrollbar fully expanded for the entire time its thumb/track is being dragged,
+        // even if the pointer briefly moves outside the hover detection area.
+        boolean listHeld = draggingScrollbar == 1;
+        boolean modHeld = draggingScrollbar == 2;
+        listScrollbarHover += (((listScrollbarHovered || listHeld) ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
+        modScrollbarHover += (((modScrollbarHovered || modHeld) ? 1.0F : 0.0F) - modScrollbarHover) * 0.35F;
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
