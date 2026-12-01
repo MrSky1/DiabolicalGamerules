@@ -165,8 +165,9 @@ public final class GameruleSelectionScreen extends Screen {
             String item = rows.get(scrollOffset + i);
             if (item.startsWith("#")) continue;
             String id = item.substring(0, item.indexOf('='));
-            addRenderableWidget(new GamerulePickerButton(listLeft(), TOP + i * ROW + 3, listWidth(), 20,
-                    Component.literal(fitText(path(item), listWidth() - 20)), b -> {
+            int buttonWidth = Math.max(60, listWidth() - 12);
+            addRenderableWidget(new GamerulePickerButton(listLeft(), TOP + i * ROW + 3, buttonWidth, 20,
+                    Component.literal(fitText(path(item), buttonWidth - 20)), b -> {
                 parent.addGamerule(id, item.substring(item.indexOf('=') + 1));
                 minecraft.setScreen(parent);
             }));
@@ -174,8 +175,9 @@ public final class GameruleSelectionScreen extends Screen {
         int sideCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < sideCount; i++) {
             String mod = mods.get(modScrollOffset + i);
-            addRenderableWidget(Button.builder(Component.literal(fitText(mod, sidebarWidth() - 12)), b -> jumpToMod(mod))
-                    .bounds(sidebarX(), TOP + i * ROW + 3, sidebarWidth(), 20).build());
+            int buttonWidth = Math.max(48, sidebarWidth() - 10);
+            addRenderableWidget(Button.builder(Component.literal(fitText(mod, buttonWidth - 12)), b -> jumpToMod(mod))
+                    .bounds(sidebarX(), TOP + i * ROW + 3, buttonWidth, 20).build());
         }
         addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.setScreen(parent))
                 .bounds(center - 45, height - 30, 90, 20).build());
