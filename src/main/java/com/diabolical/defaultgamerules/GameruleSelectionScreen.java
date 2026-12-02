@@ -90,7 +90,8 @@ public final class GameruleSelectionScreen extends Screen {
     private int listBottom() { return height - 42; }
     private int visibleRows() { return Math.max(1, (listBottom() - TOP) / ROW); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
-    private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
+    private int visibleModRows() { return Math.max(1, (listBottom() - TOP) / ROW); }
+    private int maxModScroll() { return Math.max(0, mods.size() - visibleModRows()); }
 
     private int scrollbarX(boolean sidebar) { return sidebar ? sidebarX() + sidebarWidth() - 3 : listRight() - 3; }
     private int scrollbarTop(boolean sidebar) { return TOP; }
@@ -172,7 +173,7 @@ public final class GameruleSelectionScreen extends Screen {
                 minecraft.setScreen(parent);
             }));
         }
-        int sideCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
+        int sideCount = showModSidebar() ? Math.min(visibleModRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < sideCount; i++) {
             String mod = mods.get(modScrollOffset + i);
             int buttonWidth = Math.max(48, sidebarWidth() - 16);
@@ -280,15 +281,13 @@ public final class GameruleSelectionScreen extends Screen {
         listScrollbarHovered = scrollbarHovered(mouseX, mouseY, false) || draggingScrollbar == 2;
         modScrollbarHovered = (showModSidebar() && scrollbarHovered(mouseX, mouseY, true)) || draggingScrollbar == 1;
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        if (showModSidebar()) graphics.fill(sidebarX(), TOP - 2, sidebarX() + sidebarWidth(), listBottom(), 0x80000000);
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
         int panelCenter = listLeft() + listWidth() / 2;
         graphics.drawCenteredString(font, title, panelCenter, 20, 0xFFFFFF);
         graphics.drawCenteredString(font, "Select a gamerule to add", panelCenter, 38, 0xAAAAAA);
-        if (showModSidebar()) {
-            graphics.fill(sidebarX(), TOP - 2, sidebarX() + sidebarWidth(), listBottom(), 0x80000000);
-            graphics.drawString(font, "Scroll to Mod", sidebarX(), TOP - 15, GameruleDefaults.editorHeadersColor());
-        }
+        if (showModSidebar()) graphics.drawString(font, "Scroll to Mod", sidebarX(), TOP - 15, GameruleDefaults.editorHeadersColor());
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
         int count = Math.min(visibleRows(), rows.size() - rowStart);
