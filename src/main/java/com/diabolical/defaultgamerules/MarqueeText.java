@@ -6,7 +6,10 @@ import net.minecraft.network.chat.Component;
 
 /** Draws long labels in a clipped viewport, smoothly moving back and forth. */
 final class MarqueeText {
-    private static final long CYCLE_NANOS = 5_000_000_000L;
+    // Each direction takes 3.2 seconds, followed by a 2.2-second pause.
+    private static final long TRAVEL_NANOS = 3_200_000_000L;
+    private static final long REST_NANOS = 2_200_000_000L;
+    private static final long CYCLE_NANOS = 2L * (TRAVEL_NANOS + REST_NANOS);
 
     private MarqueeText() {}
 
@@ -21,9 +24,18 @@ final class MarqueeText {
         } else {
             long phase = Math.floorMod(System.nanoTime() + (long) text.getString().hashCode() * 1_000_000L,
                     CYCLE_NANOS);
-            double progress = phase / (double) CYCLE_NANOS;
-            double pingPong = progress < 0.5 ? progress * 2.0 : (1.0 - progress) * 2.0;
-            int offset = (int) Math.round((textWidth - maxWidth) * pingPong);
+            long travelAndRest = TRAVEL_NANOS + REST_NANOS;
+            long positionInHalf = phase % travelAndRest;
+            boolean movingForward = phase < travelAndRest;
+            double eased;
+            if (positionInHalf >= TRAVEL_NANOS) {
+                eased = 1.0; // Rest at the far end before reversing.
+            } else {
+                double t = positionInHalf / (double) TRAVEL_NANOS;
+                eased = t * t * (3.0 - 2.0 * t); // Smooth acceleration and deceleration.
+            }
+            double progress = movingForward ? eased : 1.0 - eased;
+            int offset = (int) Math.round((textWidth - maxWidth) * progress);
             graphics.drawString(font, text, x - offset, y, color, false);
         }
         graphics.disableScissor();
