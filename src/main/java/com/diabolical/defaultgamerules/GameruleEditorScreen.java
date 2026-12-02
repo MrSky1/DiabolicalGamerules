@@ -447,7 +447,7 @@ public final class GameruleEditorScreen extends Screen {
                     buttonWidth, 18, Component.literal(fitText(mod, buttonWidth - 12)), b -> jumpToMod(mod)));
         }
 
-        int bottom = height - 52 + Math.round(20.0F * (1.0F - bannerOpacity));
+        int bottom = height - 72 + Math.round(20.0F * (1.0F - bannerOpacity));
         addGameruleButton = addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
                 b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
                 .bounds(center - 186, bottom, 90, 20).build());
