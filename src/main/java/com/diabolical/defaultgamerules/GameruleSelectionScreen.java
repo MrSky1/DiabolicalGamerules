@@ -93,7 +93,7 @@ public final class GameruleSelectionScreen extends Screen {
     private int visibleModRows() { return Math.max(1, (listBottom() - TOP) / ROW); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleModRows()); }
 
-    private int scrollbarX(boolean sidebar) { return sidebar ? sidebarX() + sidebarWidth() - 3 : listRight() - 3; }
+    private int scrollbarX(boolean sidebar) { return sidebar ? sidebarX() + sidebarWidth() - 3 : listRight() + 3; }
     private int scrollbarTop(boolean sidebar) { return TOP; }
     private int scrollbarBottom(boolean sidebar) { return listBottom(); }
     private int scrollbarMax(boolean sidebar) { return sidebar ? maxModScroll() : maxScroll(); }
@@ -167,7 +167,8 @@ public final class GameruleSelectionScreen extends Screen {
             if (item.startsWith("#")) continue;
             String id = item.substring(0, item.indexOf('='));
             int buttonWidth = Math.max(60, listWidth() - 24);
-            addRenderableWidget(new GamerulePickerButton(listLeft(), TOP + i * ROW + 3, buttonWidth, 20,
+            addRenderableWidget(new GamerulePickerButton(listLeft() + (listWidth() - buttonWidth) / 2,
+                    TOP + i * ROW + 3, buttonWidth, 20,
                     Component.literal(fitText(path(item), buttonWidth - 20)), b -> {
                 parent.addGamerule(id, item.substring(item.indexOf('=') + 1));
                 minecraft.setScreen(parent);
@@ -297,9 +298,8 @@ public final class GameruleSelectionScreen extends Screen {
             if (item.startsWith("#")) {
                 int y = TOP + i * ROW;
                 graphics.fill(listLeft(), y + 1, listRight(), y + ROW - 2, 0x88000000);
-                int buttonWidth = Math.max(60, listWidth() - 24);
-                String heading = fitText(item.substring(1), buttonWidth - 16);
-                int headingX = listLeft() + (buttonWidth - font.width(heading)) / 2;
+                String heading = fitText(item.substring(1), listWidth() - 16);
+                int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
                 graphics.drawString(font, heading, headingX, y + 8, GameruleDefaults.editorModHeadersColor(), true);
             }
         }
