@@ -44,6 +44,8 @@ public final class GameruleEditorScreen extends Screen {
     private int activityStatusTicks;
     private int statusIdleTicks;
     private float bannerOpacity;
+    private float versionLabelOpacity = 0.60F;
+    private long lastVersionOpacityNanos;
     private Button addGameruleButton, saveButton, resetButton, doneButton;
     private int statusPriority;
     private boolean pendingAutosave;
@@ -406,8 +408,8 @@ public final class GameruleEditorScreen extends Screen {
         for (int i = 0; i < modCount; i++) {
             String mod = mods.get(modScrollOffset + i);
             int y = listTop() + i * ROW_HEIGHT + 3;
-            addRenderableWidget(Button.builder(Component.literal(fitText(mod, sidebarWidth() - 12)), b -> jumpToMod(mod))
-                    .bounds(sidebarX(), y, sidebarWidth(), 20).build());
+            addRenderableWidget(new ModJumpButton(sidebarX(), y, sidebarWidth(), 20,
+                    Component.literal(fitText(mod, sidebarWidth() - 12)), b -> jumpToMod(mod)));
         }
 
         int bottom = height - 52 + Math.round(20.0F * (1.0F - bannerOpacity));
@@ -693,9 +695,12 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, configLabelY(233));
         graphics.disableScissor();
         renderScrollbar(graphics, true);
-        graphics.drawCenteredString(font, "Gamerules", center, gamerulesHeaderY(),  GameruleDefaults.editorHeadersColor());
+        graphics.drawCenteredString(font, "Gamerules", listLeft() + listWidth() / 2, gamerulesHeaderY(), GameruleDefaults.editorHeadersColor());
         graphics.fill(listLeft(), gamerulesDividerY(), listRight(), gamerulesDividerY() + 1, 0xFFFFFFFF);
-        if (showModSidebar()) graphics.drawString(font, "Mods", sidebarX(), listTop() - 15, GameruleDefaults.editorHeadersColor());
+        if (showModSidebar()) {
+            graphics.fill(sidebarX(), listTop() - 2, sidebarX() + sidebarWidth(), listBottom(), 0x80000000);
+            graphics.drawString(font, "Scroll to Mod", sidebarX(), listTop() - 15, GameruleDefaults.editorHeadersColor());
+        }
 
         List<String> rows = displayRows();
         graphics.enableScissor(listLeft(), listTop() - 2, listRight(), listBottom());
@@ -731,6 +736,21 @@ public final class GameruleEditorScreen extends Screen {
         if (titleHovered) {
             graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
         }
+        String version = net.neoforged.fml.ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID)
+                .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
+        String versionLabel = "Diabolical Default Gamerules | v" + version;
+        int versionX = width - font.width(versionLabel) - 5;
+        int versionY = height - font.lineHeight - 4;
+        boolean versionHovered = mouseX >= versionX - 2 && mouseX <= width - 3
+                && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
+        long opacityNow = System.nanoTime();
+        if (lastVersionOpacityNanos == 0L) lastVersionOpacityNanos = opacityNow;
+        float opacityStep = Math.min(1.0F, (opacityNow - lastVersionOpacityNanos) / 370_000_000.0F);
+        float targetOpacity = versionHovered ? 1.0F : 0.60F;
+        versionLabelOpacity += (targetOpacity - versionLabelOpacity) * opacityStep;
+        lastVersionOpacityNanos = opacityNow;
+        int versionAlpha = Math.round(255.0F * versionLabelOpacity);
+        graphics.drawString(font, versionLabel, versionX, versionY, (versionAlpha << 24) | 0x00C0C0C0, false);
     }
 
     public void setSaveResult(boolean success) {
