@@ -789,16 +789,12 @@ public final class GameruleEditorScreen extends Screen {
         String version = net.neoforged.fml.ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID)
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
-        // Keep the version label independently anchored to the bottom-right corner.
-        // When the centered status banner is visible, reserve its horizontal area.
-        int versionMaxWidth = Math.max(40, Math.min(width - 10, width / 3));
-        int versionX = width - 5 - versionMaxWidth;
-        if (bannerOpacity > 0.0F) {
-            int bannerRight = width / 2 + 165;
-            versionMaxWidth = Math.max(40, Math.min(versionMaxWidth, width - bannerRight - 5));
-            versionX = width - 5 - versionMaxWidth;
-        }
-        int versionY = height - font.lineHeight - 5;
+        // Use the full available screen width so the label only scrolls when it
+        // genuinely cannot fit. Keep it independently anchored to the bottom-right;
+        // lift it above the status banner while that banner is visible.
+        int versionMaxWidth = Math.max(40, width - 10);
+        int versionX = 5;
+        int versionY = height - font.lineHeight - 5 - (bannerOpacity > 0.0F ? 24 : 0);
         boolean versionHovered = mouseX >= versionX && mouseX <= width - 5
                 && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
         long opacityNow = System.nanoTime();
