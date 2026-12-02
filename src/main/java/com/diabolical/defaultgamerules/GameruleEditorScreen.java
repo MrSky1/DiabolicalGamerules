@@ -216,16 +216,7 @@ public final class GameruleEditorScreen extends Screen {
     private int gamerulesHeaderY() { return configViewportBottom() + 10; }
     private int gamerulesDividerY() { return gamerulesHeaderY() + 12; }
     private int listTop() { return gamerulesDividerY() + 16; }
-    private int listBottom() {
-        // Reserve a footer strip for the version label when the status banner
-        // lifts the action buttons, keeping the label outside the scrollable list.
-        int bottom = height - 60;
-        if (bannerOpacity > 0.0F) {
-            int versionY = actionButtonY() - font.lineHeight - 4;
-            bottom = Math.min(bottom, versionY - 4);
-        }
-        return Math.max(listTop() + ROW_HEIGHT, bottom);
-    }
+    private int listBottom() { return height - 60; }
     private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - listTop()) / ROW_HEIGHT); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int visibleModRows() { return Math.max(1, (listBottom() - listTop()) / ROW_HEIGHT); }
@@ -798,12 +789,25 @@ public final class GameruleEditorScreen extends Screen {
         String version = net.neoforged.fml.ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID)
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
-        // Place the label in its own footer strip above the action row. The list
-        // viewport reserves room for it whenever the banner lifts the buttons.
-        int versionY = actionButtonY() - font.lineHeight - 4;
+        // Prefer the gap between the status banner and action row. If that
+        // space is too short, return the label to the bottom-right corner and
+        // constrain its width horizontally rather than changing the gamerule list.
         int versionMaxWidth = Math.max(40, width - 10);
-        if (listBottom() <= listTop() + ROW_HEIGHT) {
-            versionMaxWidth = Math.max(40, width / 4);
+        int versionY = height - font.lineHeight - 5;
+        if (bannerOpacity > 0.0F) {
+            int buttonTop = actionButtonY();
+            int bannerTop = height - 48;
+            int gapTop = bannerTop + 24;
+            int gapBottom = buttonTop - 4;
+            int gapHeight = gapBottom - gapTop;
+            if (gapHeight >= font.lineHeight) {
+                versionY = gapBottom - font.lineHeight;
+                int horizontalLimit = Math.max(40, width - 10);
+                versionMaxWidth = Math.min(versionMaxWidth, horizontalLimit);
+            } else {
+                int reservedRight = Math.min(width - 10, width / 2 + 165);
+                versionMaxWidth = Math.max(40, width - reservedRight - 5);
+            }
         }
         int versionX = width - 5 - versionMaxWidth;
         boolean versionHovered = mouseX >= versionX && mouseX <= width - 5
