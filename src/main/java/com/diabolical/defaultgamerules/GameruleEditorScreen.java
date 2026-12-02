@@ -253,7 +253,11 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollbarVisibleSize(boolean config) {
         return config ? configViewportBottom() - configViewportTop() : visibleRows();
     }
-    private int scrollbarX() { return listRight() - 7; }
+    private int scrollbarX(boolean config) {
+        // Keep the Config scrollbar outside the right edge of its controls.
+        // The gamerule scrollbar sits just beyond the list viewport.
+        return config ? configLeft() + configPanelWidth() + 6 : listRight() + 3;
+    }
     private int scrollbarThumbHeight(boolean config) {
         int track = Math.max(1, scrollbarTrackBottom(config) - scrollbarTrackTop(config));
         int content = scrollbarContentSize(config);
@@ -274,7 +278,7 @@ public final class GameruleEditorScreen extends Screen {
         int max = scrollbarMaxScroll(config);
         if (max <= 0) return;
         int top = scrollbarTrackTop(config), bottom = scrollbarTrackBottom(config);
-        int x = scrollbarX(), thumbY = scrollbarThumbY(config), thumbHeight = scrollbarThumbHeight(config);
+        int x = scrollbarX(config), thumbY = scrollbarThumbY(config), thumbHeight = scrollbarThumbHeight(config);
         float hover = config ? configScrollbarHover : listScrollbarHover;
         int trackWidth = Math.round(4.0F + 3.0F * hover);
         int thumbWidth = Math.round(4.0F + 3.0F * hover);
@@ -284,8 +288,8 @@ public final class GameruleEditorScreen extends Screen {
         graphics.fill(centerX - thumbWidth / 2, thumbY, centerX - thumbWidth / 2 + thumbWidth, thumbY + thumbHeight, 0xFFFFFFFF);
     }
     private boolean isScrollbarHovered(double mouseX, double mouseY, boolean config) {
-        return scrollbarMaxScroll(config) > 0 && mouseX >= scrollbarX() - 4
-                && mouseX <= scrollbarX() + 5
+        return scrollbarMaxScroll(config) > 0 && mouseX >= scrollbarX(config) - 5
+                && mouseX <= scrollbarX(config) + 5
                 && mouseY >= scrollbarTrackTop(config) && mouseY <= scrollbarTrackBottom(config);
     }
     private void setModScrollbarFromMouse(double mouseY) {
