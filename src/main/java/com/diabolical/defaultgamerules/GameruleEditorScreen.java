@@ -789,24 +789,22 @@ public final class GameruleEditorScreen extends Screen {
         String version = net.neoforged.fml.ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID)
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
-        // Prefer the gap between the status banner and action row. If that
-        // space is too short, return the label to the bottom-right corner and
-        // constrain its width horizontally rather than changing the gamerule list.
-        int versionMaxWidth = Math.max(40, width - 10);
+        // Keep the gamerule viewport unchanged. Use the gap above the buttons
+        // only when it can contain the full label height; otherwise place the
+        // label at the bottom-right and narrow its horizontal viewport to the
+        // area beside the centered status banner.
         int versionY = height - font.lineHeight - 5;
+        int versionMaxWidth = Math.max(40, width - 10);
         if (bannerOpacity > 0.0F) {
-            int buttonTop = actionButtonY();
-            int bannerTop = height - 48;
-            int gapTop = bannerTop + 24;
-            int gapBottom = buttonTop - 4;
-            int gapHeight = gapBottom - gapTop;
-            if (gapHeight >= font.lineHeight) {
+            int bannerTop = height - 25;
+            int buttonBottom = actionButtonY() + 20;
+            int gapTop = buttonBottom + 4;
+            int gapBottom = bannerTop - 4;
+            if (gapBottom - gapTop >= font.lineHeight) {
                 versionY = gapBottom - font.lineHeight;
-                int horizontalLimit = Math.max(40, width - 10);
-                versionMaxWidth = Math.min(versionMaxWidth, horizontalLimit);
             } else {
-                int reservedRight = Math.min(width - 10, width / 2 + 165);
-                versionMaxWidth = Math.max(40, width - reservedRight - 5);
+                int bannerRight = width / 2 + 165;
+                versionMaxWidth = Math.max(40, width - bannerRight - 5);
             }
         }
         int versionX = width - 5 - versionMaxWidth;
