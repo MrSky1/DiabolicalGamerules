@@ -177,7 +177,8 @@ public final class GameruleSelectionScreen extends Screen {
         for (int i = 0; i < sideCount; i++) {
             String mod = mods.get(modScrollOffset + i);
             int buttonWidth = Math.max(48, sidebarWidth() - 16);
-            addRenderableWidget(new ModJumpButton(sidebarX(), TOP + i * ROW + 3, buttonWidth, 20,
+            addRenderableWidget(new ModJumpButton(sidebarX() + (sidebarWidth() - buttonWidth) / 2,
+                    TOP + i * ROW + 3, buttonWidth, 18,
                     Component.literal(fitText(mod, buttonWidth - 12)), b -> jumpToMod(mod)));
         }
         addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.setScreen(parent))
@@ -284,9 +285,8 @@ public final class GameruleSelectionScreen extends Screen {
         if (showModSidebar()) graphics.fill(sidebarX(), TOP - 2, sidebarX() + sidebarWidth(), listBottom(), 0x80000000);
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
-        int panelCenter = listLeft() + listWidth() / 2;
-        graphics.drawCenteredString(font, title, panelCenter, 20, 0xFFFFFF);
-        graphics.drawCenteredString(font, "Select a gamerule to add", panelCenter, 38, 0xAAAAAA);
+        graphics.drawCenteredString(font, title, center, 20, 0xFFFFFF);
+        graphics.drawCenteredString(font, "Select a gamerule to add", center, 38, 0xAAAAAA);
         if (showModSidebar()) graphics.drawString(font, "Scroll to Mod", sidebarX(), TOP - 15, GameruleDefaults.editorHeadersColor());
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
