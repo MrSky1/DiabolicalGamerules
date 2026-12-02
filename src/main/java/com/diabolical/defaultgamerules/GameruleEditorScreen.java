@@ -196,7 +196,7 @@ public final class GameruleEditorScreen extends Screen {
     private boolean showModSidebar() { return !gamerules.isEmpty() && mods.size() > 1; }
     private int sidebarWidth() { return showModSidebar() ? Math.min(SIDEBAR_WIDTH, Math.max(64, (width - 48) / 4)) : 0; }
     private int listLeft() { return showModSidebar() ? sidebarX() + sidebarWidth() + 12 : 12; }
-    private int listRight() { return width - 12; }
+    private int listRight() { return showModSidebar() ? width - listLeft() : width - 12; }
     private int listWidth() { return Math.max(80, listRight() - listLeft()); }
     private int controlWidth() { return Math.min(80, Math.max(52, listWidth() / 3)); }
     private int controlX() { return listRight() - 28 - controlWidth() - 8; }
@@ -253,7 +253,7 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollbarVisibleSize(boolean config) {
         return config ? configViewportBottom() - configViewportTop() : visibleRows();
     }
-    private int scrollbarX() { return width - 7; }
+    private int scrollbarX() { return listRight() - 7; }
     private int scrollbarThumbHeight(boolean config) {
         int track = Math.max(1, scrollbarTrackBottom(config) - scrollbarTrackTop(config));
         int content = scrollbarContentSize(config);
