@@ -553,7 +553,7 @@ public final class GameruleEditorScreen extends Screen {
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
     private int actionButtonY() {
-        return height - 52 - (bannerOpacity > 0.0F ? 20 : 0);
+        return height - 42 - (bannerOpacity > 0.0F ? 20 : 0);
     }
 
     private void setStatus(String message) {
@@ -789,11 +789,16 @@ public final class GameruleEditorScreen extends Screen {
         String version = net.neoforged.fml.ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID)
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
-        // Place the label immediately above the action row, whether raised for the banner or not.
-        int buttonY = actionButtonY();
-        int versionMaxWidth = Math.max(80, Math.min(width - 10, width / 3));
+        // Keep the version label independently anchored to the bottom-right corner.
+        // When the centered status banner is visible, reserve its horizontal area.
+        int versionMaxWidth = Math.max(40, Math.min(width - 10, width / 3));
         int versionX = width - 5 - versionMaxWidth;
-        int versionY = buttonY - font.lineHeight - 4;
+        if (bannerOpacity > 0.0F) {
+            int bannerRight = width / 2 + 165;
+            versionMaxWidth = Math.max(40, Math.min(versionMaxWidth, width - bannerRight - 5));
+            versionX = width - 5 - versionMaxWidth;
+        }
+        int versionY = height - font.lineHeight - 5;
         boolean versionHovered = mouseX >= versionX && mouseX <= width - 5
                 && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
         long opacityNow = System.nanoTime();
