@@ -438,8 +438,9 @@ public final class GameruleEditorScreen extends Screen {
         for (int i = 0; i < modCount; i++) {
             String mod = mods.get(modScrollOffset + i);
             int y = listTop() + i * ROW_HEIGHT + 3;
-            addRenderableWidget(new ModJumpButton(sidebarX(), y, sidebarWidth(), 20,
-                    Component.literal(fitText(mod, sidebarWidth() - 12)), b -> jumpToMod(mod)));
+            int buttonWidth = Math.max(40, sidebarWidth() - 16);
+            addRenderableWidget(new ModJumpButton(sidebarX() + (sidebarWidth() - buttonWidth) / 2, y,
+                    buttonWidth, 18, Component.literal(fitText(mod, buttonWidth - 12)), b -> jumpToMod(mod)));
         }
 
         int bottom = height - 52 + Math.round(20.0F * (1.0F - bannerOpacity));
@@ -738,7 +739,7 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, configLabelY(233));
         graphics.disableScissor();
         renderScrollbar(graphics, true);
-        graphics.drawCenteredString(font, "Gamerules", listLeft() + listWidth() / 2, gamerulesHeaderY(), GameruleDefaults.editorHeadersColor());
+        graphics.drawCenteredString(font, "Gamerules", center, gamerulesHeaderY(), GameruleDefaults.editorHeadersColor());
         graphics.fill(listLeft(), gamerulesDividerY(), listRight(), gamerulesDividerY() + 1, 0xFFFFFFFF);
         if (showModSidebar()) graphics.drawString(font, "Scroll to Mod", sidebarX(), listTop() - 15, GameruleDefaults.editorHeadersColor());
 
