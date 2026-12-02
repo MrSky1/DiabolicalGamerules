@@ -18,7 +18,8 @@ final class GamerulePickerButton extends Button {
         Component text = hovered
                 ? getMessage().copy().withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD, ChatFormatting.UNDERLINE)
                 : getMessage();
-        graphics.drawCenteredString(Minecraft.getInstance().font, text,
-                getX() + width / 2, getY() + (height - 8) / 2, hovered ? 0xFF55FFFF : 0xFFE0E0E0);
+        MarqueeText.draw(graphics, Minecraft.getInstance().font, text,
+                getX() + 4, getY() + (height - 8) / 2, width - 8,
+                hovered ? 0xFF55FFFF : 0xFFE0E0E0, true);
     }
 }
