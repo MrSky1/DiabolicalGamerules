@@ -447,7 +447,7 @@ public final class GameruleEditorScreen extends Screen {
                     buttonWidth, 18, Component.literal(fitText(mod, buttonWidth - 12)), b -> jumpToMod(mod)));
         }
 
-        int bottom = height - 52;
+        int bottom = actionButtonY();
         addGameruleButton = addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
                 b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
                 .bounds(center - 186, bottom, 90, 20).build());
@@ -551,6 +551,10 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
+
+    private int actionButtonY() {
+        return height - 52 - (bannerOpacity > 0.0F ? 20 : 0);
+    }
 
     private void setStatus(String message) {
         status = message;
@@ -665,8 +669,8 @@ public final class GameruleEditorScreen extends Screen {
         boolean listHeld = draggingScrollbar == 2 || draggingScrollbar == 3;
         configScrollbarHover += (((configScrollbarHovered || configHeld) ? 1.0F : 0.0F) - configScrollbarHover) * 0.35F;
         listScrollbarHover += (((listScrollbarHovered || listHeld) ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
-        // Keep the action row anchored at the bottom; the version label adapts above it.
-        int buttonY = height - 52;
+        // The status banner temporarily lifts the action row; keep this in sync with rendering.
+        int buttonY = actionButtonY();
         if (addGameruleButton != null) addGameruleButton.setY(buttonY);
         if (saveButton != null) saveButton.setY(buttonY);
         if (resetButton != null) resetButton.setY(buttonY);
@@ -785,9 +789,8 @@ public final class GameruleEditorScreen extends Screen {
         String version = net.neoforged.fml.ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID)
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
-        // Place the label immediately above the anchored action row. Give it a
-        // bounded viewport so it cannot collide with the gamerule list or buttons.
-        int buttonY = height - 52;
+        // Place the label immediately above the action row, whether raised for the banner or not.
+        int buttonY = actionButtonY();
         int versionMaxWidth = Math.max(80, Math.min(width - 10, width / 3));
         int versionX = width - 5 - versionMaxWidth;
         int versionY = buttonY - font.lineHeight - 4;
