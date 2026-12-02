@@ -665,9 +665,9 @@ public final class GameruleEditorScreen extends Screen {
         boolean listHeld = draggingScrollbar == 2 || draggingScrollbar == 3;
         configScrollbarHover += (((configScrollbarHovered || configHeld) ? 1.0F : 0.0F) - configScrollbarHover) * 0.35F;
         listScrollbarHover += (((listScrollbarHovered || listHeld) ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
-        // Keep the buttons in place throughout the fade; snap them down only
-        // after the banner has completely disappeared, and snap them back when it returns.
-        int buttonY = height - 52 + (bannerOpacity <= 0.0F ? 20 : 0);
+        // Match the initial layout: raise buttons while the banner is visible,
+        // then move them down 20px only after the banner has fully disappeared.
+        int buttonY = height - 72 + (bannerOpacity <= 0.0F ? 20 : 0);
         if (addGameruleButton != null) addGameruleButton.setY(buttonY);
         if (saveButton != null) saveButton.setY(buttonY);
         if (resetButton != null) resetButton.setY(buttonY);
@@ -787,8 +787,8 @@ public final class GameruleEditorScreen extends Screen {
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
         int versionX = width - font.width(versionLabel) - 5;
-        // Keep the version label above the bottom action buttons with a clear gap.
-        int versionY = height - 88;
+        // Keep the version label tucked into the bottom-right corner.
+        int versionY = height - font.lineHeight - 5;
         boolean versionHovered = mouseX >= versionX - 2 && mouseX <= width - 3
                 && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
         long opacityNow = System.nanoTime();
