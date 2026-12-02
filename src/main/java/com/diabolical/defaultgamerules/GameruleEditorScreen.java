@@ -447,7 +447,7 @@ public final class GameruleEditorScreen extends Screen {
                     buttonWidth, 18, Component.literal(fitText(mod, buttonWidth - 12)), b -> jumpToMod(mod)));
         }
 
-        int bottom = height - 72 + Math.round(20.0F * (1.0F - bannerOpacity));
+        int bottom = height - 52;
         addGameruleButton = addRenderableWidget(Button.builder(Component.literal("Add Gamerule"),
                 b -> minecraft.setScreen(new GameruleSelectionScreen(this, gamerules)))
                 .bounds(center - 186, bottom, 90, 20).build());
@@ -665,9 +665,8 @@ public final class GameruleEditorScreen extends Screen {
         boolean listHeld = draggingScrollbar == 2 || draggingScrollbar == 3;
         configScrollbarHover += (((configScrollbarHovered || configHeld) ? 1.0F : 0.0F) - configScrollbarHover) * 0.35F;
         listScrollbarHover += (((listScrollbarHovered || listHeld) ? 1.0F : 0.0F) - listScrollbarHover) * 0.35F;
-        // Match the initial layout: raise buttons while the banner is visible,
-        // then move them down 20px only after the banner has fully disappeared.
-        int buttonY = height - 72 + (bannerOpacity <= 0.0F ? 20 : 0);
+        // Keep the action row anchored at the bottom; the version label adapts above it.
+        int buttonY = height - 52;
         if (addGameruleButton != null) addGameruleButton.setY(buttonY);
         if (saveButton != null) saveButton.setY(buttonY);
         if (resetButton != null) resetButton.setY(buttonY);
@@ -786,11 +785,13 @@ public final class GameruleEditorScreen extends Screen {
         String version = net.neoforged.fml.ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID)
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
-        int versionX = width - font.width(versionLabel) - 5;
-        // Keep the version label in the bottom-right corner, but lift it above
-        // the status banner while that banner is visible.
-        int versionY = height - font.lineHeight - 5 - (bannerOpacity > 0.0F ? 24 : 0);
-        boolean versionHovered = mouseX >= versionX - 2 && mouseX <= width - 3
+        // Place the label immediately above the anchored action row. Give it a
+        // bounded viewport so it cannot collide with the gamerule list or buttons.
+        int buttonY = height - 52;
+        int versionMaxWidth = Math.max(80, Math.min(width - 10, width / 3));
+        int versionX = width - 5 - versionMaxWidth;
+        int versionY = buttonY - font.lineHeight - 4;
+        boolean versionHovered = mouseX >= versionX && mouseX <= width - 5
                 && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
         long opacityNow = System.nanoTime();
         if (lastVersionOpacityNanos == 0L) lastVersionOpacityNanos = opacityNow;
@@ -799,7 +800,13 @@ public final class GameruleEditorScreen extends Screen {
         versionLabelOpacity += (targetOpacity - versionLabelOpacity) * opacityStep;
         lastVersionOpacityNanos = opacityNow;
         int versionAlpha = Math.round(255.0F * versionLabelOpacity);
-        graphics.drawString(font, versionLabel, versionX, versionY, (versionAlpha << 24) | 0x00C0C0C0, false);
+        int versionColor = (versionAlpha << 24) | 0x00C0C0C0;
+        if (font.width(versionLabel) <= versionMaxWidth) {
+            graphics.drawString(font, versionLabel, width - 5 - font.width(versionLabel), versionY, versionColor, false);
+        } else {
+            MarqueeText.draw(graphics, font, Component.literal(versionLabel), versionX, versionY,
+                    versionMaxWidth, versionColor, false);
+        }
     }
 
     public void setSaveResult(boolean success) {
