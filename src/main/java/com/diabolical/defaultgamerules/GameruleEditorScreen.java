@@ -787,8 +787,9 @@ public final class GameruleEditorScreen extends Screen {
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
         int versionX = width - font.width(versionLabel) - 5;
-        // Keep the version label tucked into the bottom-right corner.
-        int versionY = height - font.lineHeight - 5;
+        // Keep the version label in the bottom-right corner, but lift it above
+        // the status banner while that banner is visible.
+        int versionY = height - font.lineHeight - 5 - (bannerOpacity > 0.0F ? 24 : 0);
         boolean versionHovered = mouseX >= versionX - 2 && mouseX <= width - 3
                 && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
         long opacityNow = System.nanoTime();
