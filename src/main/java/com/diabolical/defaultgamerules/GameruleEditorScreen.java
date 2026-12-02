@@ -553,7 +553,7 @@ public final class GameruleEditorScreen extends Screen {
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
     private int actionButtonY() {
-        return height - 42 - (bannerOpacity > 0.0F ? 20 : 0);
+        return height - 32 - (bannerOpacity > 0.0F ? 20 : 0);
     }
 
     private void setStatus(String message) {
