@@ -761,7 +761,8 @@ public final class GameruleEditorScreen extends Screen {
                 graphics.drawString(font, heading, headingX, y + 8, GameruleDefaults.editorModHeadersColor(), true);
             } else {
                 String path = row.substring(row.indexOf(':') + 1);
-                graphics.drawString(font, Component.literal(fitText(path, labelWidth())).withStyle(style -> style.withItalic(!java.util.Objects.equals(gamerules.get(row), originalGamerules.get(row)))), labelX(), y + 8, 0xFFDDDDDD);
+                Component label = Component.literal(path).withStyle(style -> style.withItalic(!java.util.Objects.equals(gamerules.get(row), originalGamerules.get(row))));
+                MarqueeText.draw(graphics, font, label, labelX(), y + 8, labelWidth(), 0xFFDDDDDD, false);
             }
         }
         graphics.disableScissor();
@@ -786,7 +787,8 @@ public final class GameruleEditorScreen extends Screen {
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
         int versionX = width - font.width(versionLabel) - 5;
-        int versionY = height - font.lineHeight - 4;
+        // Keep the version label above the bottom action buttons with a clear gap.
+        int versionY = height - 88;
         boolean versionHovered = mouseX >= versionX - 2 && mouseX <= width - 3
                 && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
         long opacityNow = System.nanoTime();
