@@ -85,7 +85,7 @@ public final class GameruleSelectionScreen extends Screen {
     private boolean showModSidebar() { return mods.size() > 1; }
     private int sidebarWidth() { return showModSidebar() ? Math.min(112, Math.max(64, (width - 48) / 4)) : 0; }
     private int listLeft() { return showModSidebar() ? sidebarX() + sidebarWidth() + 12 : 12; }
-    private int listRight() { return width - 12; }
+    private int listRight() { return showModSidebar() ? width - listLeft() : width - 12; }
     private int listWidth() { return Math.max(80, listRight() - listLeft()); }
     private int listBottom() { return height - 42; }
     private int visibleRows() { return Math.max(1, (listBottom() - TOP) / ROW); }
