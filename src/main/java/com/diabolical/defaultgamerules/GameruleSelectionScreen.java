@@ -169,7 +169,7 @@ public final class GameruleSelectionScreen extends Screen {
             int buttonWidth = Math.max(60, listWidth() - 24);
             addRenderableWidget(new GamerulePickerButton(listLeft() + (listWidth() - buttonWidth) / 2,
                     TOP + i * ROW + 3, buttonWidth, 20,
-                    Component.literal(fitText(path(item), buttonWidth - 20)), b -> {
+                    Component.literal(path(item)), b -> {
                 parent.addGamerule(id, item.substring(item.indexOf('=') + 1));
                 minecraft.setScreen(parent);
             }));
@@ -298,9 +298,9 @@ public final class GameruleSelectionScreen extends Screen {
             if (item.startsWith("#")) {
                 int y = TOP + i * ROW;
                 graphics.fill(listLeft(), y + 1, listRight(), y + ROW - 2, 0x88000000);
-                String heading = fitText(item.substring(1), listWidth() - 16);
-                int headingX = listLeft() + (listWidth() - font.width(heading)) / 2;
-                graphics.drawString(font, heading, headingX, y + 8, GameruleDefaults.editorModHeadersColor(), true);
+                Component heading = Component.literal(item.substring(1));
+                MarqueeText.draw(graphics, font, heading, listLeft() + 8, y + 8,
+                        listWidth() - 16, GameruleDefaults.editorModHeadersColor(), true);
             }
         }
         graphics.disableScissor();
