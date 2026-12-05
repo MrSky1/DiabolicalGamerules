@@ -688,7 +688,7 @@ public final class GameruleEditorScreen extends Screen {
         if (saveButton != null) saveButton.setY(buttonY);
         if (resetButton != null) resetButton.setY(buttonY);
         if (doneButton != null) doneButton.setY(buttonY);
-        if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save(true);
+        if (autoSave && dirty && hasUnsavedChanges() && ++autosaveTicks >= autoSaveInterval * 20) save(true);
     }
 
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
