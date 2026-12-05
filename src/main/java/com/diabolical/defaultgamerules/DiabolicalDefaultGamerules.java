@@ -22,6 +22,10 @@ public class DiabolicalDefaultGamerules {
         NeoForge.EVENT_BUS.addListener(this::onCreateSpawnPosition);
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(this::onLevelLoad);
+        NeoForge.EVENT_BUS.addListener(this::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(this::onServerStopped);
         modEventBus.addListener(NetworkHandler::register);
         GameruleDefaults.initialize();
     }
@@ -34,9 +38,30 @@ public class DiabolicalDefaultGamerules {
     }
 
     private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || !GameruleDefaults.shouldPromptOldWorlds()) return;
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) return;
+        GameruleDefaults.beginWorldSession(player.getServer());
+        if (!GameruleDefaults.shouldPromptOldWorlds()) return;
         DefaultGameruleWorldData data = DefaultGameruleWorldData.get(player.getServer().overworld());
         if (!data.isSynced()) NetworkHandler.openPrompt(player, true, false);
+    }
+
+    private void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && player.getServer().getPlayerList().getPlayers().isEmpty()) {
+            GameruleDefaults.endWorldSession();
+        }
+    }
+
+    private void onLevelLoad(LevelEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel level) GameruleDefaults.captureWorldLevel(level);
+    }
+
+    private void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level) GameruleDefaults.removeWorldLevel(level);
+    }
+
+    private void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        GameruleDefaults.endWorldSession();
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
