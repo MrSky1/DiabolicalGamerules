@@ -89,14 +89,14 @@ public final class GameruleSelectionScreen extends Screen {
     private int scrollbarX(boolean sidebar) { return sidebar ? sidebarX() + sidebarWidth() - 3 : listRight() + 3; }
     private int scrollbarMax(boolean sidebar) { return sidebar ? maxModScroll() : maxScroll(); }
     private int scrollbarThumbHeight(boolean sidebar) {
-        int track = Math.max(1, scrollbarBottom(sidebar) - scrollbarTop(sidebar));
+        int track = Math.max(1, listBottom() - TOP);
         int content = sidebar ? mods.size() : displayRows().size();
         int visible = visibleRows();
         if (content <= visible) return track;
         return Math.max(14, Math.min(track, track * visible / content));
     }
     private int scrollbarThumbY(boolean sidebar) {
-        int top = scrollbarTop(sidebar), track = Math.max(1, scrollbarBottom(sidebar) - top);
+        int top = TOP, track = Math.max(1, listBottom() - top);
         int thumb = scrollbarThumbHeight(sidebar), max = scrollbarMax(sidebar);
         int offset = sidebar ? modScrollOffset : scrollOffset;
         return top + (max == 0 ? 0 : (track - thumb) * offset / max);
@@ -109,18 +109,18 @@ public final class GameruleSelectionScreen extends Screen {
         int thumbWidth = Math.round(4.0F + 3.0F * hover);
         int centerX = x;
         // Expand the semi-transparent track and solid white thumb together on hover.
-        graphics.fill(centerX - trackWidth / 2, scrollbarTop(sidebar),
-                centerX - trackWidth / 2 + trackWidth, scrollbarBottom(sidebar), 0x80000000);
+        graphics.fill(centerX - trackWidth / 2, TOP,
+                centerX - trackWidth / 2 + trackWidth, listBottom(), 0x80000000);
         graphics.fill(centerX - thumbWidth / 2, y, centerX - thumbWidth / 2 + thumbWidth, y + h, 0xFFFFFFFF);
     }
     private boolean scrollbarHovered(double mouseX, double mouseY, boolean sidebar) {
         if (scrollbarMax(sidebar) <= 0) return false;
         int x = scrollbarX(sidebar);
         return mouseX >= x - 6 && mouseX <= x + 6
-                && mouseY >= scrollbarTop(sidebar) && mouseY <= scrollbarBottom(sidebar);
+                && mouseY >= TOP && mouseY <= listBottom();
     }
     private void setScrollbarFromMouse(boolean sidebar, double mouseY) {
-        int top = scrollbarTop(sidebar), track = Math.max(1, scrollbarBottom(sidebar) - top);
+        int top = TOP, track = Math.max(1, listBottom() - top);
         int thumb = scrollbarThumbHeight(sidebar), travel = Math.max(1, track - thumb);
         int desiredTop = (int)Math.round(mouseY - scrollbarDragOffset);
         int position = clamp(desiredTop - top, travel);
