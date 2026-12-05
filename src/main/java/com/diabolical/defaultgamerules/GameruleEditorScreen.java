@@ -21,11 +21,7 @@ import net.minecraft.Util;
 /** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
     private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
-    private static final long PANORAMA_INTRO_DECELERATION_NANOS = 1_200_000_000L;
-    private static final float PANORAMA_INTRO_START_SPEED = 12.0F;
-    private static boolean panoramaIntroPlayedThisSession;
     private final Screen parent;
-    private long panoramaIntroStartNanos = -1L;
     private long lastPanoramaRenderNanos = -1L;
     private float panoramaSpinDegrees;
     private PanoramaRenderer customPanorama;
@@ -322,12 +318,6 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override protected void init() {
-        // Play the panorama speed-up once per game session, on the main editor only.
-        if (!panoramaIntroPlayedThisSession) {
-            panoramaIntroPlayedThisSession = true;
-            panoramaIntroStartNanos = System.nanoTime();
-        }
-
         // Keep the renderer instance across widget rebuilds so scrolling and resizing
         // never reset the panorama's current rotation.
         if (customPanorama == null) {
@@ -695,19 +685,13 @@ public final class GameruleEditorScreen extends Screen {
         return true;
     }
 
-    private float panoramaIntroSpeedMultiplier() {
-        if (panoramaIntroStartNanos < 0L) return 1.0F;
-
-        double elapsedNanos = System.nanoTime() - panoramaIntroStartNanos;
-        double progress = Math.min(1.0, elapsedNanos / PANORAMA_INTRO_DECELERATION_NANOS);
-
-        // Begin at full speed immediately, then ease out quickly to normal panning.
-        double eased = progress * progress * (3.0 - 2.0 * progress);
-        float speed = (float) (PANORAMA_INTRO_START_SPEED
-                - (PANORAMA_INTRO_START_SPEED - 1.0F) * eased);
-
-        if (progress >= 1.0) panoramaIntroStartNanos = -1L;
-        return speed;
+    private double panoramaScrollSpeed() {
+        if (minecraft == null || minecraft.options == null) return 1.0D;
+        try {
+            return minecraft.options.panoramaSpeed().get();
+        } catch (RuntimeException ignored) {
+            return 1.0D;
+        }
     }
 
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -720,7 +704,7 @@ public final class GameruleEditorScreen extends Screen {
             // PanoramaRenderer advances its private spin internally; tickDelta is
             // interpolation, not a speed control. Set the actual angle ourselves.
             panoramaSpinDegrees = (panoramaSpinDegrees
-                    + (float) (elapsedSeconds * 6.0 * panoramaIntroSpeedMultiplier())) % 360.0F;
+                    + (float) (elapsedSeconds * 2.0 * panoramaScrollSpeed())) % 360.0F;
             ((PanoramaRendererAccessor) customPanorama).diabolicalGamerules$setSpin(panoramaSpinDegrees);
             customPanorama.render(graphics, width, height, 1.0F, partialTick);
         } else {
