@@ -31,11 +31,23 @@ Change your world's gamerules like usual. When you're done, run `/diabolical_gam
 For an existing world, run `/diabolical_gamerules sync_gamerules` to apply the saved gamerules manually.
 You can also enable `syncDefaultsInOldWorld` in the config to show a prompt when joining an old world.
 
-The mod also has a gamerule gui editor! You can find it from a button in the Main Menu, Pause Menu from the Config button on the mod, or running `/diabolical_gamerules open_editor`.
+The mod also includes a gamerule editor. Open it from the Editor button on the Main Menu or Pause Menu, from the mod's Config button in the Mods list, or by running `/diabolical_gamerules open_editor`.
 
 ## Configuration
 
-The editor supports `rainbowOnHover`, `editorButtonTextAnimated`, `autoSaveEditorChanges`, `autoSaveEditorInterval`, `gameruleEditorButtonsVisible`, and `syncDefaultsInOldWorld`. The former `editorButtonTextGrowsAndShrinks` setting is still accepted for compatibility with existing configuration files and is migrated to `editorButtonTextAnimated` the next time the configuration is saved.
+The editor supports these settings:
+
+- `syncDefaultsInOldWorld` — Ask before applying configured gamerules to existing worlds (default: `false`).
+- `rainbowOnHover` — Animate the Editor button's text and outline on hover (default: `false`).
+- `editorButtonTextAnimated` — Animate the Editor button text on hover (default: `false`).
+- `autoSaveEditorChanges` — Automatically save editor changes (default: `true`).
+- `autoSaveEditorInterval` — Autosave interval in seconds (default: `30`, range: `1`–`300`).
+- `autoSyncChangedGamerules` — Apply saved gamerule changes to the current world automatically (default: `false`).
+- `gameruleEditorButtonsVisible` — Show the Editor buttons in the Main Menu and Pause Menu (default: `true`).
+- `editorHeadersColor` — Hexadecimal color for the Config and Gamerules headers (default: `6DD5BB`).
+- `editorModHeadersColor` — Hexadecimal color for mod headers (default: `FFD700`).
+
+The former `editorButtonTextGrowsAndShrinks` and `rainbowOutlineOnHover` setting names are still accepted for compatibility with existing configuration files.
 
 ## License
 
