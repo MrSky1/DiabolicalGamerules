@@ -9,18 +9,12 @@ import java.util.TreeSet;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.CubeMap;
-import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.GameRules;
 
 /** Scrollable registered-gamerule picker with owning-mod jump navigation. */
 public final class GameruleSelectionScreen extends Screen {
-    private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
     private final GameruleEditorScreen parent;
-    private PanoramaRenderer customPanorama;
-    private long lastPanoramaRenderNanos = -1L;
     private final List<String> available = new ArrayList<>();
     private final List<String> mods = new ArrayList<>();
     private int scrollOffset, modScrollOffset;
@@ -147,15 +141,6 @@ public final class GameruleSelectionScreen extends Screen {
     }
 
     @Override protected void init() {
-        // Keep the renderer instance across widget rebuilds so scrolling and resizing
-        // never reset the panorama's current rotation.
-        if (customPanorama == null) {
-            customPanorama = hasCompleteCustomPanorama()
-                    ? new PanoramaRenderer(new CubeMap(ResourceLocation.fromNamespaceAndPath(
-                            DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH)))
-                    : null;
-        }
-
         int center = width / 2;
         // A mod jump near the end can exceed the maximum scroll position.
         scrollOffset = clamp(scrollOffset, maxScroll());
@@ -256,33 +241,8 @@ public final class GameruleSelectionScreen extends Screen {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    private boolean hasCompleteCustomPanorama() {
-        for (int face = 0; face < 6; face++) {
-            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
-                    DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH + "_" + face + ".png");
-            if (minecraft.getResourceManager().getResource(texture).isEmpty()) return false;
-        }
-        return true;
-    }
-
-    private double panoramaScrollSpeed() {
-        if (minecraft == null || minecraft.options == null) return 1.0D;
-        try {
-            return minecraft.options.panoramaSpeed().get();
-        } catch (RuntimeException ignored) {
-            return 1.0D;
-        }
-    }
-
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        if (customPanorama != null) {
-            long now = System.nanoTime();
-            if (lastPanoramaRenderNanos < 0L) lastPanoramaRenderNanos = now;
-            float frameDeltaTicks = (float) ((now - lastPanoramaRenderNanos) / 1_000_000_000.0 * 20.0);
-            lastPanoramaRenderNanos = now;
-            customPanorama.render(graphics, width, height, 1.0F,
-                    frameDeltaTicks * (float) panoramaScrollSpeed());
-        } else {
+        if (!EditorPanoramaRenderer.render(graphics, width, height, partialTick)) {
             super.renderBackground(graphics, mouseX, mouseY, partialTick);
         }
     }
