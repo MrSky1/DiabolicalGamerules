@@ -31,6 +31,7 @@ public final class GameruleEditorScreen extends Screen {
     private int autosaveTicks;
     private int activityStatusTicks;
     private int statusIdleTicks;
+    private int statusDisplayTicks = 180;
     private float bannerOpacity;
     private float versionLabelOpacity = 0.60F;
     private long lastVersionOpacityNanos;
@@ -40,7 +41,9 @@ public final class GameruleEditorScreen extends Screen {
     private static final int STATUS_PRIORITY_ACTIVITY = 1;
     private static final int STATUS_PRIORITY_UNSAVED = 2;
     private static final int STATUS_PRIORITY_AUTOSAVED = 3;
-    private static final int STATUS_PRIORITY_SAVED = 4;
+    private static final int STATUS_PRIORITY_PERMISSION = 4;
+    private static final int STATUS_PRIORITY_NO_CHANGES = 5;
+    private static final int STATUS_PRIORITY_SAVED = 6;
     private static final int ACTIVITY_STATUS_DURATION_TICKS = 48;
     private static final int STATUS_IDLE_TIMEOUT_TICKS = 180;
     private static final int STATUS_FADE_DURATION_TICKS = 20;
@@ -532,13 +535,32 @@ public final class GameruleEditorScreen extends Screen {
 
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
-    private int actionButtonY() {
-        return height - 37 - (bannerOpacity > 0.0F ? 20 : 0);
+    private int actionButtonY() { return height - 24; }
+    private int bannerTop() { return actionButtonY() - 22; }
+    private boolean hasUnsavedChanges() {
+        return !gamerules.equals(originalGamerules)
+                || syncOldWorlds != originalSyncOldWorlds
+                || rainbowOnHover != originalRainbowOnHover
+                || animatedText != originalAnimatedText
+                || autoSave != originalAutoSave
+                || autoSyncChangedGamerules != originalAutoSyncChangedGamerules
+                || autoSaveInterval != originalAutoSaveInterval
+                || buttonsVisible != originalButtonsVisible
+                || headersColor != originalHeadersColor
+                || modHeadersColor != originalModHeadersColor;
+    }
+    private void showPriorityStatus(String message, int priority, int durationTicks) {
+        if (priority < statusPriority) return;
+        setStatus(message);
+        statusPriority = priority;
+        statusDisplayTicks = durationTicks;
+        statusIdleTicks = 0;
     }
 
     private void setStatus(String message) {
         status = message;
         statusIdleTicks = 0;
+        statusDisplayTicks = STATUS_IDLE_TIMEOUT_TICKS;
         bannerOpacity = message.isEmpty() ? 0.0F : 1.0F;
     }
 
@@ -612,6 +634,11 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     private void save(boolean autosave) {
+        if (!hasUnsavedChanges()) {
+            pendingAutosave = false;
+            showPriorityStatus("No changes made, didn't save", STATUS_PRIORITY_NO_CHANGES, 8 * 20);
+            return;
+        }
         pendingAutosave = autosave;
         try {
             if (serverMode) {
@@ -640,9 +667,12 @@ public final class GameruleEditorScreen extends Screen {
         }
         if (!status.isEmpty()) {
             statusIdleTicks++;
-            if (statusIdleTicks > STATUS_IDLE_TIMEOUT_TICKS) {
+            if (statusIdleTicks > statusDisplayTicks) {
                 bannerOpacity = Math.max(0.0F, bannerOpacity - 1.0F / STATUS_FADE_DURATION_TICKS);
-                if (bannerOpacity <= 0.0F) setStatus("");
+                if (bannerOpacity <= 0.0F) {
+                    setStatus("");
+                    statusPriority = 0;
+                }
             }
         }
         // Drag ID 1 is the Config scrollbar; drag ID 2 is the Gamerules scrollbar.
@@ -718,16 +748,21 @@ public final class GameruleEditorScreen extends Screen {
         renderScrollbar(graphics, false);
         if (showModSidebar()) renderModScrollbar(graphics);
 
-        if (!status.isEmpty() && bannerOpacity > 0.0F) {
+        if (!status.isEmpty()) {
+            int top = bannerTop();
             int alpha = Math.round(255.0F * bannerOpacity);
-            graphics.fill(center - 160, height - 25, center + 160, height - 5, (alpha * 200 / 255 << 24) | 0x00202020);
-            graphics.renderOutline(center - 160, height - 25, 320, 20, (alpha << 24) | 0x00777777);
-            int baseColor = status.equals("Gamerule removed") || status.equals("Config reset") || status.startsWith("Save failed")
+            // The banner surface remains fully visible; only its text fades out.
+            graphics.fill(center - 160, top, center + 160, top + 20, 0xC8202020);
+            graphics.renderOutline(center - 160, top, 320, 20, 0xFF777777);
+            int baseColor = status.equals("Gamerule removed") || status.equals("Config reset")
+                    || status.startsWith("Save failed") || status.equals("Gamerules can't be edited, no permissions")
                     ? 0xFFFF5555
+                    : status.equals("No changes made, didn't save") || status.startsWith("Unsaved")
+                    ? 0xFFFFFF55
                     : status.equals("Gamerule added") ? 0xFF55FF55
-                    : status.startsWith("Unsaved") ? 0xFFFFFF55
                     : status.startsWith("Saving") ? 0xFF55FFFF : 0xFF55FF55;
-            graphics.drawCenteredString(font, status, center, height - 19, (alpha << 24) | (baseColor & 0x00FFFFFF));
+            graphics.drawCenteredString(font, status, center, top + 6,
+                    (alpha << 24) | (baseColor & 0x00FFFFFF));
         }
         if (titleHovered) {
             graphics.renderTooltip(font, Component.literal("Click to open the config file."), mouseX, mouseY);
@@ -741,14 +776,10 @@ public final class GameruleEditorScreen extends Screen {
         // area beside the centered status banner.
         int versionY = height - font.lineHeight - 5;
         int versionMaxWidth = Math.max(40, width - 10);
-        if (bannerOpacity > 0.0F) {
-            int bannerTop = height - 25;
-            int buttonBottom = actionButtonY() + 20;
-            int gapTop = buttonBottom + 4;
-            int gapBottom = bannerTop - 4;
-            if (gapBottom - gapTop >= font.lineHeight) {
-                versionY = gapBottom - font.lineHeight;
-            } else {
+        if (!status.isEmpty()) {
+            int gapBottom = bannerTop() - 4;
+            if (gapBottom - versionY >= font.lineHeight) versionY = gapBottom - font.lineHeight;
+            else {
                 int bannerRight = width / 2 + 165;
                 versionMaxWidth = Math.max(40, width - bannerRight - 5);
             }
@@ -772,14 +803,22 @@ public final class GameruleEditorScreen extends Screen {
         }
     }
 
-    public void setSaveResult(boolean success) {
-        if (success) markSavedBaseline();
-        setStatus(success ? (dirty ? "Unsaved changes" : "Changes saved successfully") : "Save failed - check the server log");
-        statusPriority = success && dirty ? STATUS_PRIORITY_UNSAVED
-                : success && pendingAutosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
-        if (success && !dirty && pendingAutosave) setStatus("Changes autosaved");
+    public void setSaveResult(int resultCode) {
         pendingAutosave = false;
         activityStatusTicks = 0;
+        switch (resultCode) {
+            case 0 -> {
+                markSavedBaseline();
+                dirty = false;
+                showPriorityStatus("Changes saved successfully", STATUS_PRIORITY_SAVED, STATUS_IDLE_TIMEOUT_TICKS);
+            }
+            case 2 -> showPriorityStatus("Gamerules can't be edited, no permissions",
+                    STATUS_PRIORITY_PERMISSION, 15 * 20);
+            case 3 -> showPriorityStatus("No changes made, didn't save",
+                    STATUS_PRIORITY_NO_CHANGES, 8 * 20);
+            default -> showPriorityStatus("Save failed - check the server log",
+                    STATUS_PRIORITY_ACTIVITY, STATUS_IDLE_TIMEOUT_TICKS);
+        }
     }
     void addGamerule(String id, String value) {
         if (gamerules.putIfAbsent(id, value) == null) {
