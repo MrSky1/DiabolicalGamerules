@@ -750,12 +750,13 @@ public final class GameruleEditorScreen extends Screen {
         renderScrollbar(graphics, false);
         if (showModSidebar()) renderModScrollbar(graphics);
 
-        if (!status.isEmpty()) {
-            int top = bannerTop();
+        // Keep the banner surface anchored above the action buttons at all times.
+        // Status text fades independently, without fading or removing the surface.
+        int top = bannerTop();
+        graphics.fill(center - 160, top, center + 160, top + 20, 0xC8202020);
+        graphics.renderOutline(center - 160, top, 320, 20, 0xFF777777);
+        if (!status.isEmpty() && bannerOpacity > 0.0F) {
             int alpha = Math.round(255.0F * bannerOpacity);
-            // The banner surface remains fully visible; only its text fades out.
-            graphics.fill(center - 160, top, center + 160, top + 20, 0xC8202020);
-            graphics.renderOutline(center - 160, top, 320, 20, 0xFF777777);
             int baseColor = status.equals("Gamerule removed") || status.equals("Config reset")
                     || status.startsWith("Save failed") || status.equals("No permissions, gamerules can't be edited.")
                     ? 0xFFFF5555
@@ -772,20 +773,17 @@ public final class GameruleEditorScreen extends Screen {
         String version = net.neoforged.fml.ModList.get().getModContainerById(DiabolicalDefaultGamerules.MOD_ID)
                 .map(container -> container.getModInfo().getVersion().toString()).orElse("unknown");
         String versionLabel = "Diabolical Default Gamerules | v" + version;
-        // Keep the gamerule viewport unchanged. Use the gap above the buttons
-        // only when it can contain the full label height; otherwise place the
-        // label at the bottom-right and narrow its horizontal viewport to the
-        // area beside the centered status banner.
+        // Keep the version label at the bottom-right, using only the space
+        // to the right of the action-button row. If the window is too narrow
+        // for that space, move it above the buttons and use the full width.
         int versionY = height - font.lineHeight - 5;
-        int versionMaxWidth = Math.max(40, width - 10);
-        if (!status.isEmpty()) {
-            int gapBottom = bannerTop() - 4;
-            if (gapBottom - versionY >= font.lineHeight) versionY = gapBottom - font.lineHeight;
-            else {
-                int bannerRight = width / 2 + 165;
-                versionMaxWidth = Math.max(40, width - bannerRight - 5);
-            }
+        int buttonRowRight = width / 2 + 186;
+        int versionMaxWidth = width - buttonRowRight - 10;
+        if (versionMaxWidth < Math.min(font.width(versionLabel), 40)) {
+            versionY = actionButtonY() - font.lineHeight - 4;
+            versionMaxWidth = Math.max(40, width - 10);
         }
+        versionMaxWidth = Math.max(1, versionMaxWidth);
         int versionX = width - 5 - versionMaxWidth;
         boolean versionHovered = mouseX >= versionX && mouseX <= width - 5
                 && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
