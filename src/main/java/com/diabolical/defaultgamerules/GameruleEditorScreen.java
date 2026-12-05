@@ -780,7 +780,7 @@ public final class GameruleEditorScreen extends Screen {
         int buttonRowRight = width / 2 + 186;
         int versionMaxWidth = width - buttonRowRight - 10;
         if (versionMaxWidth < Math.min(font.width(versionLabel), 40)) {
-            versionY = actionButtonY() - font.lineHeight - 4;
+            versionY = bannerTop() - font.lineHeight - 4;
             versionMaxWidth = Math.max(40, width - 10);
         }
         versionMaxWidth = Math.max(1, versionMaxWidth);
