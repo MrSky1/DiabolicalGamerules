@@ -10,25 +10,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.CubeMap;
-import net.minecraft.client.renderer.PanoramaRenderer;
-import com.diabolical.defaultgamerules.mixin.PanoramaRendererAccessor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 
 /** Centered editor with a continuously scrollable gamerule list and mod jump navigation. */
 public final class GameruleEditorScreen extends Screen {
-    private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
     private final Screen parent;
-    private static final long PANORAMA_INTRO_DURATION_NANOS = 1_200_000_000L;
-    private static final float PANORAMA_INTRO_START_MULTIPLIER = 12.0F;
-    private static boolean panoramaIntroPlayedThisSession;
-    private long panoramaIntroStartNanos = -1L;
-    private long lastPanoramaRenderNanos = -1L;
-    private float panoramaSpinDegrees;
-    private PanoramaRenderer customPanorama;
     private final boolean serverMode;
     private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
     private final Map<String, String> originalGamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
@@ -322,20 +310,7 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override protected void init() {
-        // Play the opening pan only once per game session, on the main editor screen.
-        if (!panoramaIntroPlayedThisSession) {
-            panoramaIntroPlayedThisSession = true;
-            panoramaIntroStartNanos = System.nanoTime();
-        }
-
-        // Keep the renderer instance across widget rebuilds so scrolling and resizing
-        // never reset the panorama's current rotation.
-        if (customPanorama == null) {
-            customPanorama = hasCompleteCustomPanorama()
-                    ? new PanoramaRenderer(new CubeMap(ResourceLocation.fromNamespaceAndPath(
-                            DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH)))
-                    : null;
-        }
+        EditorPanoramaRenderer.beginMainEditorSession();
 
         // Keep offsets inside the current scrollable ranges before creating widgets.
         scrollOffset = clamp(scrollOffset, 0, maxScroll());
@@ -686,53 +661,8 @@ public final class GameruleEditorScreen extends Screen {
         if (autoSave && dirty && ++autosaveTicks >= autoSaveInterval * 20) save(true);
     }
 
-    private boolean hasCompleteCustomPanorama() {
-        for (int face = 0; face < 6; face++) {
-            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
-                    DiabolicalDefaultGamerules.MOD_ID, CUSTOM_PANORAMA_PATH + "_" + face + ".png");
-            if (minecraft.getResourceManager().getResource(texture).isEmpty()) return false;
-        }
-        return true;
-    }
-
-    private double panoramaScrollSpeed() {
-        if (minecraft == null || minecraft.options == null) return 1.0D;
-        try {
-            return minecraft.options.panoramaSpeed().get();
-        } catch (RuntimeException ignored) {
-            return 1.0D;
-        }
-    }
-
-    private float panoramaIntroSpeedMultiplier(long now) {
-        if (panoramaIntroStartNanos < 0L) return 1.0F;
-
-        double progress = (double) (now - panoramaIntroStartNanos) / PANORAMA_INTRO_DURATION_NANOS;
-        if (progress >= 1.0D) {
-            panoramaIntroStartNanos = -1L;
-            return 1.0F;
-        }
-
-        // Ease the speed from 12x down to the user's selected normal speed.
-        double remaining = 1.0D - Math.max(0.0D, progress);
-        return (float) (1.0D + (PANORAMA_INTRO_START_MULTIPLIER - 1.0D) * remaining * remaining);
-    }
-
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        if (customPanorama != null) {
-            long now = System.nanoTime();
-            if (lastPanoramaRenderNanos < 0L) lastPanoramaRenderNanos = now;
-            double elapsedSeconds = (now - lastPanoramaRenderNanos) / 1_000_000_000.0;
-            lastPanoramaRenderNanos = now;
-
-            // PanoramaRenderer advances its private spin internally; tickDelta is
-            // interpolation, not a speed control. Set the actual angle ourselves.
-            float introMultiplier = panoramaIntroSpeedMultiplier(now);
-            panoramaSpinDegrees = (panoramaSpinDegrees
-                    + (float) (elapsedSeconds * 2.0 * panoramaScrollSpeed() * introMultiplier)) % 360.0F;
-            ((PanoramaRendererAccessor) customPanorama).diabolicalGamerules$setSpin(panoramaSpinDegrees);
-            customPanorama.render(graphics, width, height, 1.0F, partialTick);
-        } else {
+        if (!EditorPanoramaRenderer.render(graphics, width, height, partialTick)) {
             super.renderBackground(graphics, mouseX, mouseY, partialTick);
         }
     }
