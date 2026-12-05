@@ -95,6 +95,11 @@ public final class ClientEditorHooks {
             // non-button widgets (including the vanilla copyright notice) must
             // remain at the positions assigned by Minecraft.
             if (!(listener instanceof net.minecraft.client.gui.components.AbstractButton button)) continue;
+            // Minecraft implements the copyright notice as a PlainTextButton.
+            // It is technically an AbstractButton, but it is not part of the
+            // menu layout and must stay anchored to the bottom of the screen.
+            if (button instanceof net.minecraft.client.gui.components.PlainTextButton) continue;
+
             AbstractWidget widget = button;
             if (widget == modsButton) continue;
 
