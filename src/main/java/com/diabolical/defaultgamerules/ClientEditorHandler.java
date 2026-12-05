@@ -20,12 +20,12 @@ public final class ClientEditorHandler {
         Minecraft.getInstance().setScreen(new GameruleEditorScreen(parent));
     }
 
-    public static void updateSaveResult(boolean success, boolean rainbowOutline, boolean animatedText, boolean buttonsVisible) {
+    public static void updateSaveResult(int resultCode, boolean rainbowOutline, boolean animatedText, boolean buttonsVisible) {
         GameruleDefaults.updateRuntimeMenuEffects(rainbowOutline, animatedText);
         GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible);
-        if (!success) pendingParent = null;
+        if (resultCode == 2) pendingParent = null;
         if (Minecraft.getInstance().screen instanceof GameruleEditorScreen screen) {
-            screen.setSaveResult(success);
+            screen.setSaveResult(resultCode);
         }
     }
 
