@@ -57,10 +57,11 @@ public final class NetworkHandler {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record EditorSaveResult(boolean success, boolean rainbowOutline, boolean animatedText, boolean buttonsVisible) implements CustomPacketPayload {
+    // 0 = success, 1 = save error, 2 = permission denied, 3 = no changes.
+    public record EditorSaveResult(int resultCode, boolean rainbowOutline, boolean animatedText, boolean buttonsVisible) implements CustomPacketPayload {
         public static final Type<EditorSaveResult> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(DiabolicalDefaultGamerules.MOD_ID, "editor_save_result"));
         public static final StreamCodec<RegistryFriendlyByteBuf, EditorSaveResult> STREAM_CODEC =
-                StreamCodec.composite(ByteBufCodecs.BOOL, EditorSaveResult::success,
+                StreamCodec.composite(ByteBufCodecs.VAR_INT, EditorSaveResult::resultCode,
                         ByteBufCodecs.BOOL, EditorSaveResult::rainbowOutline,
                         ByteBufCodecs.BOOL, EditorSaveResult::animatedText,
                         ByteBufCodecs.BOOL, EditorSaveResult::buttonsVisible,
@@ -88,7 +89,7 @@ public final class NetworkHandler {
                         if (player.hasPermissions(2)) openEditor(player);
                         else {
                             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("You need operator permission level 2 to edit gamerule defaults."));
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(2, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                         }
                     }
                 }));
@@ -101,7 +102,7 @@ public final class NetworkHandler {
         registrar.playToClient(EditorSaveResult.TYPE, EditorSaveResult.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> {
                     if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
-                        ClientEditorHandler.updateSaveResult(payload.success(), payload.rainbowOutline(), payload.animatedText(), payload.buttonsVisible());
+                        ClientEditorHandler.updateSaveResult(payload.resultCode(), payload.rainbowOutline(), payload.animatedText(), payload.buttonsVisible());
                     }
                 }));
         registrar.playToClient(OpenEditor.TYPE, OpenEditor.STREAM_CODEC, (payload, context) ->
@@ -114,15 +115,19 @@ public final class NetworkHandler {
                 context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         if (player.hasPermissions(2)) {
+                            if (payload.snapshot().equals(GameruleDefaults.editorSnapshot())) {
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(3, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                                return;
+                            }
                             try {
                                 GameruleDefaults.applyEditorSnapshot(payload.snapshot(), player.getServer());
-                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(true, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(0, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                             } catch (java.io.IOException exception) {
                                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Failed to save editor configuration."));
-                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                                PacketDistributor.sendToPlayer(player, new EditorSaveResult(1, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                             }
                         } else {
-                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(false, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
+                            PacketDistributor.sendToPlayer(player, new EditorSaveResult(2, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                         }
                     }
                 }));
