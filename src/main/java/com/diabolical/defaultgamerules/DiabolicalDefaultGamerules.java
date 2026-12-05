@@ -12,7 +12,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
 
 @Mod(DiabolicalDefaultGamerules.MOD_ID)
 public class DiabolicalDefaultGamerules {
@@ -23,8 +22,6 @@ public class DiabolicalDefaultGamerules {
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedOut);
-        NeoForge.EVENT_BUS.addListener(this::onLevelLoad);
-        NeoForge.EVENT_BUS.addListener(this::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
         modEventBus.addListener(NetworkHandler::register);
         GameruleDefaults.initialize();
@@ -50,14 +47,6 @@ public class DiabolicalDefaultGamerules {
                 && player.getServer().getPlayerList().getPlayers().isEmpty()) {
             GameruleDefaults.endWorldSession();
         }
-    }
-
-    private void onLevelLoad(LevelEvent.Load event) {
-        if (event.getLevel() instanceof ServerLevel level) GameruleDefaults.captureWorldLevel(level);
-    }
-
-    private void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel level) GameruleDefaults.removeWorldLevel(level);
     }
 
     private void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
