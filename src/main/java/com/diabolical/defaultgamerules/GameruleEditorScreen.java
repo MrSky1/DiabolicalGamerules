@@ -40,7 +40,7 @@ public final class GameruleEditorScreen extends Screen {
     private boolean pendingAutosave;
     private static final int STATUS_PRIORITY_ACTIVITY = 1;
     private static final int STATUS_PRIORITY_UNSAVED = 2;
-    private static final int STATUS_PRIORITY_AUTOSAVED = 3;
+    private static final int STATUS_PRIORITY_ERROR = 3;
     private static final int STATUS_PRIORITY_PERMISSION = 4;
     private static final int STATUS_PRIORITY_NO_CHANGES = 5;
     private static final int STATUS_PRIORITY_SAVED = 6;
@@ -636,6 +636,8 @@ public final class GameruleEditorScreen extends Screen {
     private void save(boolean autosave) {
         if (!hasUnsavedChanges()) {
             pendingAutosave = false;
+            dirty = false;
+            autosaveTicks = 0;
             showPriorityStatus("No changes made, didn't save", STATUS_PRIORITY_NO_CHANGES, 8 * 20);
             return;
         }
@@ -644,17 +646,17 @@ public final class GameruleEditorScreen extends Screen {
             if (serverMode) {
                 NetworkHandler.saveEditor(snapshot());
                 setStatus("Saving changes...");
-                statusPriority = autosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
+                statusPriority = 0;
             } else {
                 GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSyncChangedGamerules, autoSaveInterval, buttonsVisible, headersColor, modHeadersColor);
                 markSavedBaseline();
                 setStatus(autosave ? "Changes autosaved" : "Changes saved successfully");
-                statusPriority = autosave ? STATUS_PRIORITY_AUTOSAVED : STATUS_PRIORITY_SAVED;
+                statusPriority = STATUS_PRIORITY_SAVED;
             }
             dirty = false; autosaveTicks = 0;
         } catch (IOException exception) {
             setStatus("Save failed - check the log");
-            statusPriority = STATUS_PRIORITY_SAVED;
+            statusPriority = STATUS_PRIORITY_ERROR;
             pendingAutosave = false;
         }
     }
@@ -804,20 +806,25 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     public void setSaveResult(int resultCode) {
+        boolean wasAutosave = pendingAutosave;
         pendingAutosave = false;
         activityStatusTicks = 0;
         switch (resultCode) {
             case 0 -> {
                 markSavedBaseline();
                 dirty = false;
-                showPriorityStatus("Changes saved successfully", STATUS_PRIORITY_SAVED, STATUS_IDLE_TIMEOUT_TICKS);
+                showPriorityStatus(wasAutosave ? "Changes autosaved" : "Changes saved successfully",
+                        STATUS_PRIORITY_SAVED, STATUS_IDLE_TIMEOUT_TICKS);
             }
             case 2 -> showPriorityStatus("Gamerules can't be edited, no permissions",
                     STATUS_PRIORITY_PERMISSION, 15 * 20);
-            case 3 -> showPriorityStatus("No changes made, didn't save",
-                    STATUS_PRIORITY_NO_CHANGES, 8 * 20);
+            case 3 -> {
+                markSavedBaseline();
+                dirty = false;
+                showPriorityStatus("No changes made, didn't save", STATUS_PRIORITY_NO_CHANGES, 8 * 20);
+            }
             default -> showPriorityStatus("Save failed - check the server log",
-                    STATUS_PRIORITY_ACTIVITY, STATUS_IDLE_TIMEOUT_TICKS);
+                    STATUS_PRIORITY_ERROR, STATUS_IDLE_TIMEOUT_TICKS);
         }
     }
     void addGamerule(String id, String value) {
