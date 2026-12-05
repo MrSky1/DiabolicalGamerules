@@ -57,6 +57,7 @@ public final class GameruleDefaults {
 
     private GameruleDefaults() {}
 
+    public static Path getConfigPath() { return CONFIG; }
     public static boolean shouldPromptOldWorlds() { return syncDefaultsInOldWorld; }
     public static boolean rainbowOnHover() { return rainbowOnHover; }
     public static boolean editorButtonTextAnimated() { return editorButtonTextAnimated; }
