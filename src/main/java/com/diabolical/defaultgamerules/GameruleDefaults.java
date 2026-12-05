@@ -38,6 +38,7 @@ public final class GameruleDefaults {
     private static int editorHeadersColor = 0x6DD5BB;
     private static int editorModHeadersColor = 0xFFD700;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
+    private static final Map<String, RuleApplier> RULE_APPLIERS = new HashMap<>();
     private static final Map<String, WorldRuleSnapshot> WORLD_RULE_CACHE = new HashMap<>();
     private static final Map<String, String> LAST_EDITOR_OVERRIDES = new TreeMap<>();
     private static boolean worldCacheActive;
@@ -49,6 +50,11 @@ public final class GameruleDefaults {
             initialValues = new TreeMap<>(values);
             currentValues = new TreeMap<>(values);
         }
+    }
+
+    @FunctionalInterface
+    private interface RuleApplier {
+        boolean apply(ServerLevel level, String value, MinecraftServer server);
     }
 
     private GameruleDefaults() {}
@@ -455,10 +461,27 @@ public final class GameruleDefaults {
         Map<String, String> values = new TreeMap<>();
         GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
             @Override public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
-                values.put(editorRuleId(key.getId()), level.getGameRules().getRule(key).serialize());
+                String id = editorRuleId(key.getId());
+                values.put(id, level.getGameRules().getRule(key).serialize());
+                RULE_APPLIERS.putIfAbsent(id, (target, raw, server) -> {
+                    if (!raw.equalsIgnoreCase("true") && !raw.equalsIgnoreCase("false")) return false;
+                    GameRules.BooleanValue rule = target.getGameRules().getRule(key);
+                    boolean desired = Boolean.parseBoolean(raw);
+                    if (rule.get() != desired) rule.set(desired, server);
+                    return true;
+                });
             }
             @Override public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
-                values.put(editorRuleId(key.getId()), level.getGameRules().getRule(key).serialize());
+                String id = editorRuleId(key.getId());
+                values.put(id, level.getGameRules().getRule(key).serialize());
+                RULE_APPLIERS.putIfAbsent(id, (target, raw, server) -> {
+                    try {
+                        int desired = Integer.parseInt(raw);
+                        GameRules.IntegerValue rule = target.getGameRules().getRule(key);
+                        if (rule.get() != desired) rule.set(desired, server);
+                        return true;
+                    } catch (NumberFormatException ignored) { return false; }
+                });
             }
         });
         return values;
@@ -485,27 +508,8 @@ public final class GameruleDefaults {
     }
 
     private static boolean setRuleValue(ServerLevel level, String targetId, String value, MinecraftServer server) {
-        boolean[] applied = {false};
-        GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
-            @Override public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
-                if (!editorRuleId(key.getId()).equals(targetId)) return;
-                if (!value.equalsIgnoreCase("true") && !value.equalsIgnoreCase("false")) return;
-                GameRules.BooleanValue rule = level.getGameRules().getRule(key);
-                boolean desired = Boolean.parseBoolean(value);
-                if (rule.get() != desired) rule.set(desired, server);
-                applied[0] = true;
-            }
-            @Override public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
-                if (!editorRuleId(key.getId()).equals(targetId)) return;
-                try {
-                    int desired = Integer.parseInt(value);
-                    GameRules.IntegerValue rule = level.getGameRules().getRule(key);
-                    if (rule.get() != desired) rule.set(desired, server);
-                    applied[0] = true;
-                } catch (NumberFormatException ignored) { }
-            }
-        });
-        return applied[0];
+        RuleApplier applier = RULE_APPLIERS.get(targetId);
+        return applier != null && applier.apply(level, value, server);
     }
 
     /**
