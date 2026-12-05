@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
-@EventBusSubscriber(modid = DiabolicalDefaultGamerules.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = DiabolicalDefaultGamerules.MOD_ID, value = Dist.CLIENT)
 public final class ClientEditorHooks {
     private static final String EDITOR_LABEL = "Diabolical Gamerules Editor";
 
