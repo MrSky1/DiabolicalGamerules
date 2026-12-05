@@ -48,7 +48,8 @@ public final class ClientEditorHooks {
         if (modsButton == null) return;
 
         int editorX = modsButton.getX();
-        int editorY = modsButton.getY() + modsButton.getHeight() + 2;
+        int editorGap = pauseScreen ? 4 : 2;
+        int editorY = modsButton.getY() + modsButton.getHeight() + editorGap;
         int editorWidth = modsButton.getWidth();
         int editorHeight = modsButton.getHeight();
 
@@ -111,7 +112,8 @@ public final class ClientEditorHooks {
         int nextY = editorY + editorHeight;
         int bottomMargin = 32;
         int availableGap = event.getScreen().height - bottomMargin - nextY - totalRowHeight;
-        int gap = Math.max(0, Math.min(4, availableGap / (rows.size() + 1)));
+        int maxGap = event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen ? 2 : 4;
+        int gap = Math.max(0, Math.min(maxGap, availableGap / (rows.size() + 1)));
 
         nextY += gap;
         for (java.util.List<AbstractWidget> row : rows.values()) {
