@@ -850,6 +850,6 @@ public final class GameruleEditorScreen extends Screen {
             showActivityStatus("Gamerule added");
         }
     }
-    @Override public boolean isPauseScreen() { return false; }
+    @Override public boolean isPauseScreen() { return minecraft.hasSingleplayerServer(); }
     @Override public void onClose() { minecraft.setScreen(parent); }
 }
