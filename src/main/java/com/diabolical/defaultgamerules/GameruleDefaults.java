@@ -96,7 +96,8 @@ public final class GameruleDefaults {
     }
 
     public static synchronized void applyEditorSnapshot(String snapshot, MinecraftServer server) throws IOException {
-        Map<String, String> previousOverrides = new TreeMap<>(getEditorGamerules());
+        Map<String, String> previousOverrides = worldCacheActive
+                ? new TreeMap<>(LAST_EDITOR_OVERRIDES) : new TreeMap<>(getEditorGamerules());
         Map<String, String> values = new TreeMap<>();
         boolean sync = false, rainbow = false, animated = false, auto = true, autoSync = false, buttonsVisible = true;
         int interval = 30, headersColor = 0x6DD5BB, modHeadersColor = 0xFFD700;
@@ -374,7 +375,7 @@ public final class GameruleDefaults {
         output.append("# Automatically save editor changes after the configured interval.\n");
         output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n");
         output.append("\n");
-        output.append("# If enabled, apply gamerule changes saved in the editor to the active world.\n");
+        output.append("# If enabled, the mod will automatically sync default gamerule changes saved in the editor.\n");
         output.append("autoSyncChangedGamerules = ").append(autoSyncChangedGamerules).append("\n");
         output.append("\n");
         output.append("# Autosave interval in seconds (1-300).\n");
