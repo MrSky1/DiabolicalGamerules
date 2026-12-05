@@ -161,6 +161,51 @@ public final class GameruleDefaults {
         }
     }
 
+    /**
+     * Applies configured overrides to a client-side GameRules instance.
+     * Used by the New World gamerule editor so its controls display the
+     * values that will be applied when the world is created.
+     */
+    public static void applyConfiguredValues(GameRules rules) {
+        Map<String, String> configured = getEditorGamerules();
+        if (configured.isEmpty()) return;
+
+        Set<String> found = new HashSet<>();
+        GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+            @Override
+            public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key,
+                                     GameRules.Type<GameRules.BooleanValue> type) {
+                String id = editorRuleId(key.getId());
+                found.add(id);
+                String raw = configured.get(id);
+                if (raw == null) return;
+                if (!raw.equalsIgnoreCase("true") && !raw.equalsIgnoreCase("false")) {
+                    LOGGER.warn("Invalid boolean value for gamerule {}", id);
+                    return;
+                }
+                rules.getRule(key).set(Boolean.parseBoolean(raw), null);
+            }
+
+            @Override
+            public void visitInteger(GameRules.Key<GameRules.IntegerValue> key,
+                                     GameRules.Type<GameRules.IntegerValue> type) {
+                String id = editorRuleId(key.getId());
+                found.add(id);
+                String raw = configured.get(id);
+                if (raw == null) return;
+                try {
+                    rules.getRule(key).set(Integer.parseInt(raw), null);
+                } catch (NumberFormatException exception) {
+                    LOGGER.warn("Invalid integer value for gamerule {}", id);
+                }
+            }
+        });
+
+        configured.keySet().stream()
+                .filter(id -> !found.contains(id))
+                .forEach(id -> LOGGER.warn("Unknown gamerule in New World screen config: {}", id));
+    }
+
     public static synchronized Map<String, String> getEditorGamerules() {
         try {
             Map<String, String> loaded = load();
