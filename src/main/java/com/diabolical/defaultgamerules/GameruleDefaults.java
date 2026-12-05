@@ -45,10 +45,8 @@ public final class GameruleDefaults {
 
     private static final class WorldRuleSnapshot {
         private final Map<String, String> initialValues;
-        private final Map<String, String> currentValues;
         private WorldRuleSnapshot(Map<String, String> values) {
             initialValues = new TreeMap<>(values);
-            currentValues = new TreeMap<>(values);
         }
     }
 
@@ -536,7 +534,6 @@ public final class GameruleDefaults {
             if (desired == null) desired = worldRuleCache.initialValues.get(id);
             if (desired == null) continue;
             if (setRuleValue(worldLevel, id, desired, server)) {
-                worldRuleCache.currentValues.put(id, desired);
             }
         }
     }
