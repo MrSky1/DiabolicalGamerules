@@ -39,7 +39,7 @@ public final class GameruleDefaults {
     private static int editorModHeadersColor = 0xFFD700;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
     private static final Map<String, RuleApplier> RULE_APPLIERS = new HashMap<>();
-    private static final Map<String, WorldRuleSnapshot> WORLD_RULE_CACHE = new HashMap<>();
+    private static WorldRuleSnapshot worldRuleCache;
     private static final Map<String, String> LAST_EDITOR_OVERRIDES = new TreeMap<>();
     private static boolean worldCacheActive;
 
@@ -431,28 +431,18 @@ public final class GameruleDefaults {
         }
     }
 
-    /** Capture the live world's gamerules once for this connected server session. */
+    /** Capture the world's global gamerules once for this connected server session. */
     public static synchronized void beginWorldSession(MinecraftServer server) {
         if (worldCacheActive) return;
-        WORLD_RULE_CACHE.clear();
         worldCacheActive = true;
-        for (ServerLevel level : server.getAllLevels()) captureWorldLevel(level);
+        worldRuleCache = new WorldRuleSnapshot(captureRules(server.overworld()));
         LAST_EDITOR_OVERRIDES.clear();
         LAST_EDITOR_OVERRIDES.putAll(getEditorGamerules());
     }
 
-    public static synchronized void captureWorldLevel(ServerLevel level) {
-        if (!worldCacheActive) return;
-        WORLD_RULE_CACHE.put(level.dimension().location().toString(), new WorldRuleSnapshot(captureRules(level)));
-    }
-
-    public static synchronized void removeWorldLevel(ServerLevel level) {
-        WORLD_RULE_CACHE.remove(level.dimension().location().toString());
-    }
-
-    /** Drop per-world snapshots when the last player leaves or the server stops. */
+    /** Drop the single world snapshot when the last player leaves or the server stops. */
     public static synchronized void endWorldSession() {
-        WORLD_RULE_CACHE.clear();
+        worldRuleCache = null;
         LAST_EDITOR_OVERRIDES.clear();
         worldCacheActive = false;
     }
@@ -494,15 +484,14 @@ public final class GameruleDefaults {
         changedIds.removeIf(id -> java.util.Objects.equals(previous.get(id), updated.get(id)));
         if (changedIds.isEmpty()) return;
 
-        for (ServerLevel level : server.getAllLevels()) {
-            String dimension = level.dimension().location().toString();
-            WorldRuleSnapshot cached = WORLD_RULE_CACHE.computeIfAbsent(dimension,
-                    ignored -> new WorldRuleSnapshot(captureRules(level)));
-            for (String id : changedIds) {
-                String desired = updated.get(id);
-                if (desired == null) desired = cached.initialValues.get(id);
-                if (desired == null) continue;
-                if (setRuleValue(level, id, desired, server)) cached.currentValues.put(id, desired);
+        ServerLevel worldLevel = server.overworld();
+        if (worldRuleCache == null) worldRuleCache = new WorldRuleSnapshot(captureRules(worldLevel));
+        for (String id : changedIds) {
+            String desired = updated.get(id);
+            if (desired == null) desired = worldRuleCache.initialValues.get(id);
+            if (desired == null) continue;
+            if (setRuleValue(worldLevel, id, desired, server)) {
+                worldRuleCache.currentValues.put(id, desired);
             }
         }
     }
