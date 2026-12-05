@@ -757,7 +757,7 @@ public final class GameruleEditorScreen extends Screen {
             graphics.fill(center - 160, top, center + 160, top + 20, 0xC8202020);
             graphics.renderOutline(center - 160, top, 320, 20, 0xFF777777);
             int baseColor = status.equals("Gamerule removed") || status.equals("Config reset")
-                    || status.startsWith("Save failed") || status.equals("Gamerules can't be edited, no permissions")
+                    || status.startsWith("Save failed") || status.equals("No permissions, gamerules can't be edited.")
                     ? 0xFFFF5555
                     : status.equals("No changes made, didn't save") || status.startsWith("Unsaved")
                     ? 0xFFFFFF55
@@ -816,7 +816,7 @@ public final class GameruleEditorScreen extends Screen {
                 showPriorityStatus(wasAutosave ? "Changes autosaved" : "Changes saved successfully",
                         STATUS_PRIORITY_SAVED, STATUS_IDLE_TIMEOUT_TICKS);
             }
-            case 2 -> showPriorityStatus("Gamerules can't be edited, no permissions",
+            case 2 -> showPriorityStatus("No permissions, gamerules can't be edited.",
                     STATUS_PRIORITY_PERMISSION, 15 * 20);
             case 3 -> {
                 markSavedBaseline();
