@@ -88,7 +88,7 @@ public final class NetworkHandler {
                     if (context.player() instanceof ServerPlayer player) {
                         if (player.hasPermissions(2)) openEditor(player);
                         else {
-                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("You need operator permission level 2 to edit gamerule defaults."));
+                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("No permissions, gamerules can't be edited.").withStyle(net.minecraft.ChatFormatting.RED));
                             PacketDistributor.sendToPlayer(player, new EditorSaveResult(2, GameruleDefaults.rainbowOnHover(), GameruleDefaults.editorButtonTextAnimated(), GameruleDefaults.gameruleEditorButtonsVisible()));
                         }
                     }
