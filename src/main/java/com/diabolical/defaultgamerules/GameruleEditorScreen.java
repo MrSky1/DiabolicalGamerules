@@ -52,7 +52,6 @@ public final class GameruleEditorScreen extends Screen {
     private int draggingScrollbar;
     private double scrollbarDragOffset;
     private static final int ROW_HEIGHT = 26;
-    private static final int LIST_TOP = 296;
     private static final int ROWS_VISIBLE_MIN = 1;
     private static final int SIDEBAR_WIDTH = 112;
 
@@ -211,12 +210,11 @@ public final class GameruleEditorScreen extends Screen {
     private int listBottom() { return height - 60; }
     private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - listTop()) / ROW_HEIGHT); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
-    private int visibleModRows() { return Math.max(1, (listBottom() - listTop()) / ROW_HEIGHT); }
-    private int maxModScroll() { return Math.max(0, mods.size() - visibleModRows()); }
+    private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
     private int modScrollbarThumbHeight() {
         int track = Math.max(1, listBottom() - listTop());
-        return mods.size() <= visibleModRows() ? track
-                : Math.max(14, Math.min(track, track * visibleModRows() / mods.size()));
+        return mods.size() <= visibleRows() ? track
+                : Math.max(14, Math.min(track, track * visibleRows() / mods.size()));
     }
     private int modScrollbarThumbY() {
         int top = listTop(), track = Math.max(1, listBottom() - top), thumb = modScrollbarThumbHeight();
@@ -420,7 +418,7 @@ public final class GameruleEditorScreen extends Screen {
             }));
         }
 
-        int modCount = showModSidebar() ? Math.min(visibleModRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
+        int modCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < modCount; i++) {
             String mod = mods.get(modScrollOffset + i);
             int y = listTop() + i * ROW_HEIGHT + 3;
