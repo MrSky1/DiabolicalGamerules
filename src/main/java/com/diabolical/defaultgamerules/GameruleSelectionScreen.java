@@ -84,12 +84,9 @@ public final class GameruleSelectionScreen extends Screen {
     private int listBottom() { return height - 42; }
     private int visibleRows() { return Math.max(1, (listBottom() - TOP) / ROW); }
     private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
-    private int visibleModRows() { return Math.max(1, (listBottom() - TOP) / ROW); }
-    private int maxModScroll() { return Math.max(0, mods.size() - visibleModRows()); }
+    private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
 
     private int scrollbarX(boolean sidebar) { return sidebar ? sidebarX() + sidebarWidth() - 3 : listRight() + 3; }
-    private int scrollbarTop(boolean sidebar) { return TOP; }
-    private int scrollbarBottom(boolean sidebar) { return listBottom(); }
     private int scrollbarMax(boolean sidebar) { return sidebar ? maxModScroll() : maxScroll(); }
     private int scrollbarThumbHeight(boolean sidebar) {
         int track = Math.max(1, scrollbarBottom(sidebar) - scrollbarTop(sidebar));
@@ -159,7 +156,7 @@ public final class GameruleSelectionScreen extends Screen {
                 minecraft.setScreen(parent);
             }));
         }
-        int sideCount = showModSidebar() ? Math.min(visibleModRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
+        int sideCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
         for (int i = 0; i < sideCount; i++) {
             String mod = mods.get(modScrollOffset + i);
             int buttonWidth = Math.max(48, sidebarWidth() - 16);
