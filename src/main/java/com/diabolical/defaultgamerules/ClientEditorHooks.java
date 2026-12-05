@@ -117,7 +117,7 @@ public final class ClientEditorHooks {
         int nextY = editorY + editorHeight;
         int bottomMargin = 32;
         int availableGap = event.getScreen().height - bottomMargin - nextY - totalRowHeight;
-        int maxGap = event.getScreen() instanceof net.minecraft.client.gui.screens.PauseScreen ? 2 : 4;
+        int maxGap = 4;
         int gap = Math.max(0, Math.min(maxGap, availableGap / (rows.size() + 1)));
 
         nextY += gap;
