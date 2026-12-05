@@ -3,6 +3,8 @@ package com.diabolical.defaultgamerules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ChatFormatting;
+import net.minecraft.client.gui.components.Tooltip;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -54,9 +56,19 @@ public final class ClientEditorHooks {
         // Mods while preserving the horizontal arrangement of each row.
         reflowMenuRows(event, modsButton, editorX, editorY, editorWidth, editorHeight);
 
-        event.addListener(new AnimatedEditorButton(editorX, editorY, editorWidth, editorHeight,
+        AnimatedEditorButton editorButton = new AnimatedEditorButton(editorX, editorY, editorWidth, editorHeight,
                 Component.literal(EDITOR_LABEL),
-                button -> ClientEditorHandler.openFromMenu(event.getScreen())));
+                button -> ClientEditorHandler.openFromMenu(event.getScreen()));
+
+        if (pauseScreen && Minecraft.getInstance().player != null
+                && !Minecraft.getInstance().player.hasPermissions(2)) {
+            editorButton.active = false;
+            editorButton.setTooltip(Tooltip.create(Component.literal(
+                    "No permissions to edit the gamerules in this world"
+            ).withStyle(ChatFormatting.RED)));
+        }
+
+        event.addListener(editorButton);
     }
 
     private static boolean hasTrackedModsButton(ScreenEvent.Init.Post event) {
