@@ -536,7 +536,7 @@ public final class GameruleEditorScreen extends Screen {
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 
     private int actionButtonY() { return height - 24; }
-    private int bannerTop() { return actionButtonY() - 22; }
+    private int bannerTop() { return actionButtonY() - 24; }
     private boolean hasUnsavedChanges() {
         return !gamerules.equals(originalGamerules)
                 || syncOldWorlds != originalSyncOldWorlds
@@ -778,12 +778,9 @@ public final class GameruleEditorScreen extends Screen {
         // for that space, move it above the buttons and use the full width.
         int versionY = height - font.lineHeight - 5;
         int buttonRowRight = width / 2 + 186;
-        int versionMaxWidth = width - buttonRowRight - 10;
-        if (versionMaxWidth < Math.min(font.width(versionLabel), 40)) {
-            versionY = bannerTop() - font.lineHeight - 4;
-            versionMaxWidth = Math.max(40, width - 10);
-        }
-        versionMaxWidth = Math.max(1, versionMaxWidth);
+        // Keep the label anchored in the bottom-right corner. Its viewport
+        // contracts beside the button row and MarqueeText scrolls long text.
+        int versionMaxWidth = Math.max(1, width - buttonRowRight - 10);
         int versionX = width - 5 - versionMaxWidth;
         boolean versionHovered = mouseX >= versionX && mouseX <= width - 5
                 && mouseY >= versionY - 2 && mouseY <= versionY + font.lineHeight + 1;
