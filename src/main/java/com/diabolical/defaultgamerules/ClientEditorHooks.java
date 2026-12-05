@@ -91,12 +91,12 @@ public final class ClientEditorHooks {
         int modsBottom = modsButton.getY() + modsButton.getHeight();
 
         for (var listener : event.getScreen().children()) {
-            if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
-
-            // Keep standalone text labels (including the vanilla copyright
-            // notice) at their screen-defined positions. Only menu controls
-            // should participate in the row layout.
-            if (widget instanceof net.minecraft.client.gui.components.StringWidget) continue;
+            // Only reposition actual buttons. Title-screen labels and other
+            // non-button widgets (including the vanilla copyright notice) must
+            // remain at the positions assigned by Minecraft.
+            if (!(listener instanceof net.minecraft.client.gui.components.AbstractButton button)) continue;
+            AbstractWidget widget = button;
+            if (widget == modsButton) continue;
 
             // Reflow the entire row, not just widgets inside the Mods button's
             // horizontal bounds. Language and Accessibility sit beside the
