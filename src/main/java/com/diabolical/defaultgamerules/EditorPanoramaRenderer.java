@@ -15,7 +15,7 @@ import com.diabolical.defaultgamerules.mixin.PanoramaRendererAccessor;
 public final class EditorPanoramaRenderer {
     private static final String CUSTOM_PANORAMA_PATH = "textures/gui/title/background/panorama/panorama";
     private static final long INTRO_DURATION_NANOS = 1_550_000_000L;
-    private static final float INTRO_START_MULTIPLIER = 34.0F;
+    private static final float INTRO_START_MULTIPLIER = 74.0F;
 
     private static PanoramaRenderer renderer;
     private static boolean initialized;
