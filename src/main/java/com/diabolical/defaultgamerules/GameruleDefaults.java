@@ -98,6 +98,7 @@ public final class GameruleDefaults {
     public static synchronized void applyEditorSnapshot(String snapshot, MinecraftServer server) throws IOException {
         Map<String, String> previousOverrides = worldCacheActive
                 ? new TreeMap<>(LAST_EDITOR_OVERRIDES) : new TreeMap<>(getEditorGamerules());
+        if (server != null && !worldCacheActive) beginWorldSession(server);
         Map<String, String> values = new TreeMap<>();
         boolean sync = false, rainbow = false, animated = false, auto = true, autoSync = false, buttonsVisible = true;
         int interval = 30, headersColor = 0x6DD5BB, modHeadersColor = 0xFFD700;
