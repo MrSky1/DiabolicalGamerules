@@ -49,6 +49,8 @@ The editor supports these settings:
 
 The former `editorButtonTextGrowsAndShrinks` and `rainbowOutlineOnHover` setting names are still accepted for compatibility with existing configuration files.
 
+Configuration is stored in `config/diabolical_default_gamerules/`. General settings are in `config.toml`, while saved gamerule overrides are stored separately in `default_gamerules.toml`. Existing `diabolical_gamerule_defaults.toml` files are automatically migrated on first launch, with the original retained as a `.migrated` backup.
+
 ## License
 
 This project is licensed under the MIT License.
