@@ -265,13 +265,23 @@ public final class GameruleSelectionScreen extends Screen {
         return true;
     }
 
+    private double panoramaScrollSpeed() {
+        if (minecraft == null || minecraft.options == null) return 1.0D;
+        try {
+            return minecraft.options.panoramaSpeed().get();
+        } catch (RuntimeException ignored) {
+            return 1.0D;
+        }
+    }
+
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (customPanorama != null) {
             long now = System.nanoTime();
             if (lastPanoramaRenderNanos < 0L) lastPanoramaRenderNanos = now;
             float frameDeltaTicks = (float) ((now - lastPanoramaRenderNanos) / 1_000_000_000.0 * 20.0);
             lastPanoramaRenderNanos = now;
-            customPanorama.render(graphics, width, height, 1.0F, frameDeltaTicks);
+            customPanorama.render(graphics, width, height, 1.0F,
+                    frameDeltaTicks * (float) panoramaScrollSpeed());
         } else {
             super.renderBackground(graphics, mouseX, mouseY, partialTick);
         }
