@@ -4,6 +4,7 @@
   "screen.diabolical_default_gamerules.yes": "Yes",
   "screen.diabolical_default_gamerules.no": "No",
   "screen.diabolical_default_gamerules.dont_ask_again": "Don't ask again",
+  "config.diabolical_default_gamerules.autoSyncChangedGamerules": "Autosync saved gamerule changes",
   "message.diabolical_default_gamerules.sync_success": "Synced default gamerules to this world (%s changed).",
   "message.diabolical_default_gamerules.prompt_again": "This prompt will appear again the next time you join. If you don't want to see it again, click don't ask again.",
   "commands.diabolical_default_gamerules.help.header": "Diabolical Gamerules Commands",
