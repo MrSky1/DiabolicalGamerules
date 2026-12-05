@@ -48,7 +48,7 @@ public final class ClientEditorHooks {
         if (modsButton == null) return;
 
         int editorX = modsButton.getX();
-        int editorY = modsButton.getY() + modsButton.getHeight() + 4;
+        int editorY = modsButton.getY() + modsButton.getHeight() + 2;
         int editorWidth = modsButton.getWidth();
         int editorHeight = modsButton.getHeight();
 
