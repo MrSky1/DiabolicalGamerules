@@ -93,6 +93,11 @@ public final class ClientEditorHooks {
         for (var listener : event.getScreen().children()) {
             if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
 
+            // Keep standalone text labels (including the vanilla copyright
+            // notice) at their screen-defined positions. Only menu controls
+            // should participate in the row layout.
+            if (widget instanceof net.minecraft.client.gui.components.StringWidget) continue;
+
             // Reflow the entire row, not just widgets inside the Mods button's
             // horizontal bounds. Language and Accessibility sit beside the
             // Options/Quit row and must move with those buttons.
