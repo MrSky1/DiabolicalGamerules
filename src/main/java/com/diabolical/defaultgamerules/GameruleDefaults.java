@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -31,11 +32,24 @@ public final class GameruleDefaults {
     private static boolean rainbowOnHover = false;
     private static boolean editorButtonTextAnimated = false;
     private static boolean autoSaveEditorChanges = true;
+    private static boolean autoSyncChangedGamerules = false;
     private static int autoSaveEditorInterval = 30;
     private static boolean gameruleEditorButtonsVisible = true;
     private static int editorHeadersColor = 0x6DD5BB;
     private static int editorModHeadersColor = 0xFFD700;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
+    private static final Map<String, WorldRuleSnapshot> WORLD_RULE_CACHE = new HashMap<>();
+    private static final Map<String, String> LAST_EDITOR_OVERRIDES = new TreeMap<>();
+    private static boolean worldCacheActive;
+
+    private static final class WorldRuleSnapshot {
+        private final Map<String, String> initialValues;
+        private final Map<String, String> currentValues;
+        private WorldRuleSnapshot(Map<String, String> values) {
+            initialValues = new TreeMap<>(values);
+            currentValues = new TreeMap<>(values);
+        }
+    }
 
     private GameruleDefaults() {}
 
@@ -44,6 +58,7 @@ public final class GameruleDefaults {
     public static boolean rainbowOnHover() { return rainbowOnHover; }
     public static boolean editorButtonTextAnimated() { return editorButtonTextAnimated; }
     public static boolean autoSaveEditorChanges() { return autoSaveEditorChanges; }
+    public static boolean autoSyncChangedGamerules() { return autoSyncChangedGamerules; }
     public static int autoSaveEditorInterval() { return autoSaveEditorInterval; }
     public static boolean gameruleEditorButtonsVisible() { return gameruleEditorButtonsVisible; }
     public static int editorHeadersColor() { return 0xFF000000 | editorHeadersColor; }
@@ -71,6 +86,7 @@ public final class GameruleDefaults {
         snapshot.append("rainbowOnHover=").append(rainbowOnHover).append("\n");
         snapshot.append("editorButtonTextAnimated=").append(editorButtonTextAnimated).append("\n");
         snapshot.append("autoSaveEditorChanges=").append(autoSaveEditorChanges).append("\n");
+        snapshot.append("autoSyncChangedGamerules=").append(autoSyncChangedGamerules).append("\n");
         snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\n");
         snapshot.append("gameruleEditorButtonsVisible=").append(gameruleEditorButtonsVisible).append("\n");
         snapshot.append("editorHeadersColor=").append(String.format("%06X", editorHeadersColor)).append("\n");
@@ -79,9 +95,10 @@ public final class GameruleDefaults {
         return snapshot.toString();
     }
 
-    public static synchronized void applyEditorSnapshot(String snapshot) throws IOException {
+    public static synchronized void applyEditorSnapshot(String snapshot, MinecraftServer server) throws IOException {
+        Map<String, String> previousOverrides = new TreeMap<>(getEditorGamerules());
         Map<String, String> values = new TreeMap<>();
-        boolean sync = false, rainbow = false, animated = false, auto = true, buttonsVisible = true;
+        boolean sync = false, rainbow = false, animated = false, auto = true, autoSync = false, buttonsVisible = true;
         int interval = 30, headersColor = 0x6DD5BB, modHeadersColor = 0xFFD700;
         for (String line : snapshot.split("\n")) {
             int split = line.indexOf('=');
@@ -93,6 +110,7 @@ public final class GameruleDefaults {
                 case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbow = Boolean.parseBoolean(value);
                 case "editorButtonTextAnimated", "editorButtonTextGrowsAndShrinks" -> animated = Boolean.parseBoolean(value);
                 case "autoSaveEditorChanges" -> auto = Boolean.parseBoolean(value);
+                case "autoSyncChangedGamerules" -> autoSync = Boolean.parseBoolean(value);
                 case "gameruleEditorButtonsVisible" -> buttonsVisible = Boolean.parseBoolean(value);
                 case "editorHeadersColor" -> headersColor = parseHeaderColor(value);
                 case "editorModHeadersColor" -> modHeadersColor = parseModHeaderColor(value);
@@ -127,7 +145,12 @@ public final class GameruleDefaults {
                     && (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\d+"));
             return !validId || (!validBoolean && !validInteger && !validUnknown);
         });
-        saveEditorConfig(values, sync, rainbow, animated, auto, interval, buttonsVisible, headersColor, modHeadersColor);
+        saveEditorConfig(values, sync, rainbow, animated, auto, autoSync, interval, buttonsVisible, headersColor, modHeadersColor);
+        if (server != null && worldCacheActive) {
+            if (autoSyncChangedGamerules) applyChangedEditorRules(server, previousOverrides, values);
+            LAST_EDITOR_OVERRIDES.clear();
+            LAST_EDITOR_OVERRIDES.putAll(values);
+        }
     }
 
     public static synchronized Map<String, String> getEditorGamerules() {
@@ -144,11 +167,12 @@ public final class GameruleDefaults {
 
     public static synchronized void saveEditorConfig(Map<String, String> gamerules,
             boolean syncOldWorlds, boolean rainbowOutline, boolean animatedText,
-            boolean autoSave, int autoSaveInterval, boolean buttonsVisible, int headersColor, int modHeadersColor) throws IOException {
+            boolean autoSave, boolean autoSync, int autoSaveInterval, boolean buttonsVisible, int headersColor, int modHeadersColor) throws IOException {
         syncDefaultsInOldWorld = syncOldWorlds;
         rainbowOnHover = rainbowOutline;
         editorButtonTextAnimated = animatedText;
         autoSaveEditorChanges = autoSave;
+        autoSyncChangedGamerules = autoSync;
         autoSaveEditorInterval = Math.max(1, Math.min(300, autoSaveInterval));
         gameruleEditorButtonsVisible = buttonsVisible;
         editorHeadersColor = Math.max(0, Math.min(0xFFFFFF, headersColor));
@@ -179,6 +203,7 @@ public final class GameruleDefaults {
         rainbowOnHover = false;
         editorButtonTextAnimated = false;
         autoSaveEditorChanges = true;
+        autoSyncChangedGamerules = false;
         autoSaveEditorInterval = 30;
         gameruleEditorButtonsVisible = true;
         editorHeadersColor = 0x6DD5BB;
@@ -200,6 +225,7 @@ public final class GameruleDefaults {
                     case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
                     case "editorButtonTextAnimated", "editorButtonTextGrowsAndShrinks" -> editorButtonTextAnimated = Boolean.parseBoolean(value);
                     case "autoSaveEditorChanges" -> autoSaveEditorChanges = Boolean.parseBoolean(value);
+                    case "autoSyncChangedGamerules" -> autoSyncChangedGamerules = Boolean.parseBoolean(value);
                     case "gameruleEditorButtonsVisible" -> gameruleEditorButtonsVisible = Boolean.parseBoolean(value);
                     case "editorHeadersColor" -> editorHeadersColor = parseHeaderColor(value);
                     case "editorModHeadersColor" -> editorModHeadersColor = parseModHeaderColor(value);
@@ -348,6 +374,9 @@ public final class GameruleDefaults {
         output.append("# Automatically save editor changes after the configured interval.\n");
         output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n");
         output.append("\n");
+        output.append("# If enabled, apply gamerule changes saved in the editor to the active world.\n");
+        output.append("autoSyncChangedGamerules = ").append(autoSyncChangedGamerules).append("\n");
+        output.append("\n");
         output.append("# Autosave interval in seconds (1-300).\n");
         output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n");
         output.append("\n");
@@ -392,6 +421,89 @@ public final class GameruleDefaults {
         } catch (IOException exception) {
             Files.move(temporary, CONFIG, StandardCopyOption.REPLACE_EXISTING);
         }
+    }
+
+    /** Capture the live world's gamerules once for this connected server session. */
+    public static synchronized void beginWorldSession(MinecraftServer server) {
+        if (worldCacheActive) return;
+        WORLD_RULE_CACHE.clear();
+        for (ServerLevel level : server.getAllLevels()) captureWorldLevel(level);
+        LAST_EDITOR_OVERRIDES.clear();
+        LAST_EDITOR_OVERRIDES.putAll(getEditorGamerules());
+        worldCacheActive = true;
+    }
+
+    public static synchronized void captureWorldLevel(ServerLevel level) {
+        if (!worldCacheActive) return;
+        WORLD_RULE_CACHE.put(level.dimension().location().toString(), new WorldRuleSnapshot(captureRules(level)));
+    }
+
+    public static synchronized void removeWorldLevel(ServerLevel level) {
+        WORLD_RULE_CACHE.remove(level.dimension().location().toString());
+    }
+
+    /** Drop per-world snapshots when the last player leaves or the server stops. */
+    public static synchronized void endWorldSession() {
+        WORLD_RULE_CACHE.clear();
+        LAST_EDITOR_OVERRIDES.clear();
+        worldCacheActive = false;
+    }
+
+    private static Map<String, String> captureRules(ServerLevel level) {
+        Map<String, String> values = new TreeMap<>();
+        GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+            @Override public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
+                values.put(editorRuleId(key.getId()), level.getGameRules().getRule(key).serialize());
+            }
+            @Override public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
+                values.put(editorRuleId(key.getId()), level.getGameRules().getRule(key).serialize());
+            }
+        });
+        return values;
+    }
+
+    private static void applyChangedEditorRules(MinecraftServer server, Map<String, String> previous, Map<String, String> updated) {
+        Set<String> changedIds = new HashSet<>();
+        changedIds.addAll(previous.keySet());
+        changedIds.addAll(updated.keySet());
+        changedIds.removeIf(id -> java.util.Objects.equals(previous.get(id), updated.get(id)));
+        if (changedIds.isEmpty()) return;
+
+        for (ServerLevel level : server.getAllLevels()) {
+            String dimension = level.dimension().location().toString();
+            WorldRuleSnapshot cached = WORLD_RULE_CACHE.computeIfAbsent(dimension,
+                    ignored -> new WorldRuleSnapshot(captureRules(level)));
+            for (String id : changedIds) {
+                String desired = updated.get(id);
+                if (desired == null) desired = cached.initialValues.get(id);
+                if (desired == null) continue;
+                if (setRuleValue(level, id, desired, server)) cached.currentValues.put(id, desired);
+            }
+        }
+    }
+
+    private static boolean setRuleValue(ServerLevel level, String targetId, String value, MinecraftServer server) {
+        boolean[] applied = {false};
+        GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+            @Override public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
+                if (!editorRuleId(key.getId()).equals(targetId)) return;
+                if (!value.equalsIgnoreCase("true") && !value.equalsIgnoreCase("false")) return;
+                GameRules.BooleanValue rule = level.getGameRules().getRule(key);
+                boolean desired = Boolean.parseBoolean(value);
+                if (rule.get() != desired) rule.set(desired, server);
+                applied[0] = true;
+            }
+            @Override public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
+                if (!editorRuleId(key.getId()).equals(targetId)) return;
+                try {
+                    int desired = Integer.parseInt(value);
+                    GameRules.IntegerValue rule = level.getGameRules().getRule(key);
+                    if (rule.get() != desired) rule.set(desired, server);
+                    applied[0] = true;
+                } catch (NumberFormatException ignored) { }
+            }
+        });
+        return applied[0];
     }
 
     /**
