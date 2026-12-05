@@ -308,5 +308,5 @@ public final class GameruleSelectionScreen extends Screen {
         if (showModSidebar()) renderScrollbar(graphics, false);
 
     }
-    @Override public boolean isPauseScreen() { return false; }
+    @Override public boolean isPauseScreen() { return minecraft.hasSingleplayerServer(); }
 }
