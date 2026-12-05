@@ -8,7 +8,8 @@
   ],
   "client": [
     "ScreenWidgetTrackingMixin",
-    "PanoramaRendererAccessor"
+    "PanoramaRendererAccessor",
+    "EditGameRulesScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
