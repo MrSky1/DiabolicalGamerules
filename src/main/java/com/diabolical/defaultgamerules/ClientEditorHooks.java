@@ -3,7 +3,7 @@ package com.diabolical.defaultgamerules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ChatFormatting;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Tooltip;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
