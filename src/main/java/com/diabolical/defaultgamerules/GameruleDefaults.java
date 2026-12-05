@@ -427,10 +427,10 @@ public final class GameruleDefaults {
     public static synchronized void beginWorldSession(MinecraftServer server) {
         if (worldCacheActive) return;
         WORLD_RULE_CACHE.clear();
+        worldCacheActive = true;
         for (ServerLevel level : server.getAllLevels()) captureWorldLevel(level);
         LAST_EDITOR_OVERRIDES.clear();
         LAST_EDITOR_OVERRIDES.putAll(getEditorGamerules());
-        worldCacheActive = true;
     }
 
     public static synchronized void captureWorldLevel(ServerLevel level) {
