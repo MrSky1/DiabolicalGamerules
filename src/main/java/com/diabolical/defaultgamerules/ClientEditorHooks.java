@@ -91,9 +91,11 @@ public final class ClientEditorHooks {
 
         for (var listener : event.getScreen().children()) {
             if (!(listener instanceof AbstractWidget widget) || widget == modsButton) continue;
-            boolean overlapsColumn = widget.getX() < editorX + editorWidth
-                    && widget.getX() + widget.getWidth() > editorX;
-            if (!overlapsColumn || widget.getY() < modsBottom) continue;
+
+            // Reflow the entire row, not just widgets inside the Mods button's
+            // horizontal bounds. Language and Accessibility sit beside the
+            // Options/Quit row and must move with those buttons.
+            if (widget.getY() < modsBottom) continue;
             rows.computeIfAbsent(widget.getY(), ignored -> new java.util.ArrayList<>()).add(widget);
         }
 
