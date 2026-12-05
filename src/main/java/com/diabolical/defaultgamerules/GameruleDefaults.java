@@ -491,25 +491,25 @@ public final class GameruleDefaults {
     private static void saveConfig() throws IOException {
         Files.createDirectories(CONFIG_DIR);
         StringBuilder output = new StringBuilder();
-        output.append("# Diabolical Default Gamerules - general configuration\\n\\n");
-        output.append("# Ask before applying configured gamerules to existing worlds.\\n");
-        output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\\n\\n");
-        output.append("# Rainbow hover effect for the editor button.\\n");
-        output.append("rainbowOnHover = ").append(rainbowOnHover).append("\\n\\n");
-        output.append("# Animate the editor button text while hovered.\\n");
-        output.append("editorButtonTextAnimated = ").append(editorButtonTextAnimated).append("\\n\\n");
-        output.append("# Automatically save editor changes after the configured interval.\\n");
-        output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\\n\\n");
-        output.append("# Automatically sync saved gamerule changes to the active world.\\n");
-        output.append("autoSyncChangedGamerules = ").append(autoSyncChangedGamerules).append("\\n\\n");
-        output.append("# Autosave interval in seconds (1-300).\\n");
-        output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\\n\\n");
-        output.append("# Show the editor buttons in the main and pause menus.\\n");
-        output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\\n\\n");
-        output.append("# Hexadecimal color for editor headers.\\n");
-        output.append("editorHeadersColor = \\"").append(String.format("%06X", editorHeadersColor)).append("\\"\\n\\n");
-        output.append("# Hexadecimal color for mod headers.\\n");
-        output.append("editorModHeadersColor = \\"").append(String.format("%06X", editorModHeadersColor)).append("\\"\\n");
+        output.append("# Diabolical Default Gamerules - general configuration\n\n");
+        output.append("# Ask before applying configured gamerules to existing worlds.\n");
+        output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\n\n");
+        output.append("# Rainbow hover effect for the editor button.\n");
+        output.append("rainbowOnHover = ").append(rainbowOnHover).append("\n\n");
+        output.append("# Animate the editor button text while hovered.\n");
+        output.append("editorButtonTextAnimated = ").append(editorButtonTextAnimated).append("\n\n");
+        output.append("# Automatically save editor changes after the configured interval.\n");
+        output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n\n");
+        output.append("# Automatically sync saved gamerule changes to the active world.\n");
+        output.append("autoSyncChangedGamerules = ").append(autoSyncChangedGamerules).append("\n\n");
+        output.append("# Autosave interval in seconds (1-300).\n");
+        output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n\n");
+        output.append("# Show the editor buttons in the main and pause menus.\n");
+        output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\n\n");
+        output.append("# Hexadecimal color for editor headers.\n");
+        output.append("editorHeadersColor = \"").append(String.format("%06X", editorHeadersColor)).append("\"\n\n");
+        output.append("# Hexadecimal color for mod headers.\n");
+        output.append("editorModHeadersColor = \"").append(String.format("%06X", editorModHeadersColor)).append("\"\n");
         writeAtomically(CONFIG, output.toString());
     }
 
@@ -520,13 +520,13 @@ public final class GameruleDefaults {
             return first.compareTo(second);
         });
         values.forEach((id, value) -> grouped.computeIfAbsent(namespace(id), ignored -> new TreeMap<>()).put(path(id), value));
-        StringBuilder output = new StringBuilder("# Diabolical Default Gamerules - saved gamerule overrides\\n");
-        output.append("# Gamerules are grouped by their owning mod.\\n");
-        output.append("# Minecraft gamerules appear first.\\n");
-        if (grouped.isEmpty()) output.append("\\n# No gamerules are currently saved.\\n");
+        StringBuilder output = new StringBuilder("# Diabolical Default Gamerules - saved gamerule overrides\n");
+        output.append("# Gamerules are grouped by their owning mod.\n");
+        output.append("# Minecraft gamerules appear first.\n");
+        if (grouped.isEmpty()) output.append("\n# No gamerules are currently saved.\n");
         grouped.forEach((modId, rules) -> {
-            output.append("\\n[gamerules.").append(modId).append("]\\n");
-            rules.forEach((key, value) -> output.append("\\"").append(key).append("\\" = ").append(value).append("\\n"));
+            output.append("\n[gamerules.").append(modId).append("]\n");
+            rules.forEach((key, value) -> output.append("\"").append(key).append("\" = ").append(value).append("\n"));
         });
         writeAtomically(GAMERULES_CONFIG, output.toString());
     }
