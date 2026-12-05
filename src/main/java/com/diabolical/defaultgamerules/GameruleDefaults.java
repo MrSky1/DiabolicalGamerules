@@ -264,7 +264,7 @@ public final class GameruleDefaults {
     private static Map<String, String> load() throws IOException {
         resetConfigDefaults();
         if (Files.exists(CONFIG)) {
-            for (String original : Files.readAllLines(LEGACY_CONFIG)) {
+            for (String original : Files.readAllLines(CONFIG)) {
                 String line = original.trim();
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 int separator = line.indexOf('=');
@@ -348,7 +348,7 @@ public final class GameruleDefaults {
         editorHeadersColor = 0x6DD5BB;
         editorModHeadersColor = 0xFFD700;
 
-        for (String original : Files.readAllLines(CONFIG)) {
+        for (String original : Files.readAllLines(LEGACY_CONFIG)) {
             String line = original.trim();
 
             if (line.isEmpty() || line.startsWith("#")) {
