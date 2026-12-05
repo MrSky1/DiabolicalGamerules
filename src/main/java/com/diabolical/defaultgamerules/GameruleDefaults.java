@@ -25,7 +25,11 @@ public final class GameruleDefaults {
     private static final Logger LOGGER =
             LoggerFactory.getLogger(GameruleDefaults.class);
 
-    private static final Path CONFIG =
+    private static final Path CONFIG_DIR =
+            FMLPaths.CONFIGDIR.get().resolve(DiabolicalDefaultGamerules.MOD_ID);
+    private static final Path CONFIG = CONFIG_DIR.resolve("config.toml");
+    private static final Path GAMERULES_CONFIG = CONFIG_DIR.resolve("default_gamerules.toml");
+    private static final Path LEGACY_CONFIG =
             FMLPaths.CONFIGDIR.get().resolve("diabolical_gamerule_defaults.toml");
 
     private static boolean syncDefaultsInOldWorld = false;
@@ -228,13 +232,23 @@ public final class GameruleDefaults {
         gameruleEditorButtonsVisible = buttonsVisible;
         editorHeadersColor = Math.max(0, Math.min(0xFFFFFF, headersColor));
         editorModHeadersColor = Math.max(0, Math.min(0xFFFFFF, modHeadersColor));
-        save(new TreeMap<>(gamerules));
+        saveConfig();
+        saveGamerules(new TreeMap<>(gamerules));
     }
 
     public static void initialize() {
         try {
-            if (!Files.exists(CONFIG)) {
-                save(Map.of());
+            Files.createDirectories(CONFIG_DIR);
+            if (!Files.exists(CONFIG) && !Files.exists(GAMERULES_CONFIG) && Files.exists(LEGACY_CONFIG)) {
+                Map<String, String> legacyRules = loadLegacy();
+                saveConfig();
+                saveGamerules(legacyRules);
+                Path backup = LEGACY_CONFIG.resolveSibling(LEGACY_CONFIG.getFileName() + ".migrated");
+                Files.move(LEGACY_CONFIG, backup, StandardCopyOption.REPLACE_EXISTING);
+                LOGGER.info("Migrated legacy gamerule configuration to {}", CONFIG_DIR);
+            } else {
+                if (!Files.exists(CONFIG)) saveConfig();
+                if (!Files.exists(GAMERULES_CONFIG)) saveGamerules(Map.of());
             }
             load();
         } catch (Exception exception) {
@@ -248,6 +262,80 @@ public final class GameruleDefaults {
      * so existing installations retain their configured defaults.
      */
     private static Map<String, String> load() throws IOException {
+        resetConfigDefaults();
+        if (Files.exists(CONFIG)) {
+            for (String original : Files.readAllLines(LEGACY_CONFIG)) {
+                String line = original.trim();
+                if (line.isEmpty() || line.startsWith("#")) continue;
+                int separator = line.indexOf('=');
+                if (separator < 0) continue;
+                String option = line.substring(0, separator).trim();
+                String value = unquote(line.substring(separator + 1).trim());
+                readConfigOption(option, value);
+            }
+        }
+        return Files.exists(GAMERULES_CONFIG)
+                ? readGamerulesFile(GAMERULES_CONFIG) : new TreeMap<>();
+    }
+
+    private static void resetConfigDefaults() {
+        syncDefaultsInOldWorld = false;
+        rainbowOnHover = false;
+        editorButtonTextAnimated = false;
+        autoSaveEditorChanges = true;
+        autoSyncChangedGamerules = false;
+        autoSaveEditorInterval = 30;
+        gameruleEditorButtonsVisible = true;
+        editorHeadersColor = 0x6DD5BB;
+        editorModHeadersColor = 0xFFD700;
+    }
+
+    private static void readConfigOption(String option, String value) {
+        switch (option) {
+            case "syncDefaultsInOldWorld" -> syncDefaultsInOldWorld = Boolean.parseBoolean(value);
+            case "rainbowOnHover", "rainbowOutlineOnHover" -> rainbowOnHover = Boolean.parseBoolean(value);
+            case "editorButtonTextAnimated", "editorButtonTextGrowsAndShrinks" -> editorButtonTextAnimated = Boolean.parseBoolean(value);
+            case "autoSaveEditorChanges" -> autoSaveEditorChanges = Boolean.parseBoolean(value);
+            case "autoSyncChangedGamerules" -> autoSyncChangedGamerules = Boolean.parseBoolean(value);
+            case "gameruleEditorButtonsVisible" -> gameruleEditorButtonsVisible = Boolean.parseBoolean(value);
+            case "editorHeadersColor" -> editorHeadersColor = parseHeaderColor(value);
+            case "editorModHeadersColor" -> editorModHeadersColor = parseModHeaderColor(value);
+            case "autoSaveEditorInterval" -> {
+                try { autoSaveEditorInterval = Math.max(1, Math.min(300, Integer.parseInt(value))); }
+                catch (NumberFormatException ignored) { autoSaveEditorInterval = 30; }
+            }
+        }
+    }
+
+    private static Map<String, String> readGamerulesFile(Path file) throws IOException {
+        Map<String, String> result = new TreeMap<>();
+        String currentNamespace = null;
+        for (String original : Files.readAllLines(file)) {
+            String line = original.trim();
+            if (line.isEmpty() || line.startsWith("#")) continue;
+            if (line.startsWith("[") && line.endsWith("]")) {
+                String section = line.substring(1, line.length() - 1).trim();
+                if (section.equals("gamerules")) currentNamespace = "minecraft";
+                else if (section.startsWith("gamerules.")) currentNamespace = section.substring("gamerules.".length());
+                else currentNamespace = null;
+                continue;
+            }
+            if (currentNamespace == null) continue;
+            int separator = line.indexOf('=');
+            if (separator < 0) continue;
+            String key = unquote(line.substring(0, separator).trim());
+            String value = unquote(line.substring(separator + 1).trim());
+            if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\d+")) {
+                String id = key.contains(":") ? key : currentNamespace + ":" + key;
+                result.put(id, value);
+            } else {
+                LOGGER.warn("Invalid value for gamerule {}: {}", key, value);
+            }
+        }
+        return result;
+    }
+
+    private static Map<String, String> loadLegacy() throws IOException {
         Map<String, String> result = new TreeMap<>();
         String currentNamespace = null;
         syncDefaultsInOldWorld = false;
@@ -400,77 +488,56 @@ public final class GameruleDefaults {
         return separator >= 0 ? id.substring(separator + 1) : id;
     }
 
-    private static void save(Map<String, String> values) throws IOException {
+    private static void saveConfig() throws IOException {
+        Files.createDirectories(CONFIG_DIR);
+        StringBuilder output = new StringBuilder();
+        output.append("# Diabolical Default Gamerules - general configuration\\n\\n");
+        output.append("# Ask before applying configured gamerules to existing worlds.\\n");
+        output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\\n\\n");
+        output.append("# Rainbow hover effect for the editor button.\\n");
+        output.append("rainbowOnHover = ").append(rainbowOnHover).append("\\n\\n");
+        output.append("# Animate the editor button text while hovered.\\n");
+        output.append("editorButtonTextAnimated = ").append(editorButtonTextAnimated).append("\\n\\n");
+        output.append("# Automatically save editor changes after the configured interval.\\n");
+        output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\\n\\n");
+        output.append("# Automatically sync saved gamerule changes to the active world.\\n");
+        output.append("autoSyncChangedGamerules = ").append(autoSyncChangedGamerules).append("\\n\\n");
+        output.append("# Autosave interval in seconds (1-300).\\n");
+        output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\\n\\n");
+        output.append("# Show the editor buttons in the main and pause menus.\\n");
+        output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\\n\\n");
+        output.append("# Hexadecimal color for editor headers.\\n");
+        output.append("editorHeadersColor = \\"").append(String.format("%06X", editorHeadersColor)).append("\\"\\n\\n");
+        output.append("# Hexadecimal color for mod headers.\\n");
+        output.append("editorModHeadersColor = \\"").append(String.format("%06X", editorModHeadersColor)).append("\\"\\n");
+        writeAtomically(CONFIG, output.toString());
+    }
+
+    private static void saveGamerules(Map<String, String> values) throws IOException {
+        Files.createDirectories(CONFIG_DIR);
         Map<String, Map<String, String>> grouped = new TreeMap<>((first, second) -> {
             if (first.equals("minecraft") != second.equals("minecraft")) return first.equals("minecraft") ? -1 : 1;
             return first.compareTo(second);
         });
-        values.forEach((id, value) ->
-                grouped.computeIfAbsent(namespace(id), ignored -> new TreeMap<>())
-                        .put(path(id), value)
-        );
-
-        StringBuilder output = new StringBuilder();
-        output.append("# Diabolical Default Gamerules\n");
-        output.append("\n");
-        output.append("# Ask before applying configured gamerules to existing worlds.\n");
-        output.append("syncDefaultsInOldWorld = ").append(syncDefaultsInOldWorld).append("\n");
-        output.append("\n");
-        output.append("# If enabled, the Editor button outline and text scroll through colors of the rainbow while being hovered on.\n");
-        output.append("rainbowOnHover = ").append(rainbowOnHover).append("\n");
-        output.append("\n");
-        output.append("# If enabled, the Editor button text will animate while being hovered on.\n");
-        output.append("editorButtonTextAnimated = ").append(editorButtonTextAnimated).append("\n");
-        output.append("\n");
-        output.append("# Automatically save editor changes after the configured interval.\n");
-        output.append("autoSaveEditorChanges = ").append(autoSaveEditorChanges).append("\n");
-        output.append("\n");
-        output.append("# If enabled, the mod will automatically sync default gamerule changes saved in the editor.\n");
-        output.append("autoSyncChangedGamerules = ").append(autoSyncChangedGamerules).append("\n");
-        output.append("\n");
-        output.append("# Autosave interval in seconds (1-300).\n");
-        output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n");
-        output.append("\n");
-        output.append("# If enabled, the Editor button is visible on the main menu and pause menu.\n");
-        output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\n");
-        output.append("\n");
-        output.append("# Hexadecimal color for editor headers (000000-FFFFFF).\n");
-        output.append("editorHeadersColor = \"").append(String.format("%06X", editorHeadersColor)).append("\"\n");
-        output.append("\n");
-        output.append("# Hexadecimal color for mod headers in gamerule lists (000000-FFFFFF).\n");
-        output.append("editorModHeadersColor = \"").append(String.format("%06X", editorModHeadersColor)).append("\"\n");
-        output.append("\n");
-        output.append("# Any gamerules changed will be saved here\n");
-        output.append("# Gamerules are grouped by what mod they come from\n");
-        output.append("\n");
-        output.append("# Example\n");
-        output.append("# [gamerule.mod_name]\n");
-        output.append("# \"testGamerule\" = false\n");
-        output.append("# \"testGamerule2\" = 999\n");
-        output.append("\n");
-        output.append("# Saved Gamerules\n");
-
-        if (grouped.isEmpty()) {
-            output.append("\n# No gamerules are currently saved.\n");
-        }
-
+        values.forEach((id, value) -> grouped.computeIfAbsent(namespace(id), ignored -> new TreeMap<>()).put(path(id), value));
+        StringBuilder output = new StringBuilder("# Diabolical Default Gamerules - saved gamerule overrides\\n");
+        output.append("# Gamerules are grouped by their owning mod.\\n");
+        output.append("# Minecraft gamerules appear first.\\n");
+        if (grouped.isEmpty()) output.append("\\n# No gamerules are currently saved.\\n");
         grouped.forEach((modId, rules) -> {
-            output.append("\n[gamerules.").append(modId).append("]\n");
-            rules.forEach((key, value) ->
-                    output.append("\"").append(key).append("\" = ")
-                            .append(value).append("\n")
-            );
+            output.append("\\n[gamerules.").append(modId).append("]\\n");
+            rules.forEach((key, value) -> output.append("\\"").append(key).append("\\" = ").append(value).append("\\n"));
         });
+        writeAtomically(GAMERULES_CONFIG, output.toString());
+    }
 
-        Path temporary = CONFIG.resolveSibling(CONFIG.getFileName() + ".tmp");
-        Files.writeString(temporary, output.toString());
-
+    private static void writeAtomically(Path target, String content) throws IOException {
+        Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
+        Files.writeString(temporary, content);
         try {
-            Files.move(temporary, CONFIG,
-                    StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException exception) {
-            Files.move(temporary, CONFIG, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
@@ -628,7 +695,7 @@ public final class GameruleDefaults {
         try {
             Map<String, String> configured = load();
             int removed = configured.size();
-            save(Map.of());
+            saveGamerules(Map.of());
             return removed;
         } catch (IOException exception) {
             LOGGER.error("Failed to reset default gamerules!", exception);
@@ -667,7 +734,7 @@ public final class GameruleDefaults {
         });
 
         try {
-            save(changed);
+            saveGamerules(changed);
             return changed.size();
         } catch (IOException exception) {
             LOGGER.error("Failed to save default gamerules!", exception);
