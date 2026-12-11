@@ -748,6 +748,7 @@ public final class GameruleEditorScreen extends Screen {
             if (serverMode) {
                 if (!java.util.Objects.equals(gameRuleDescriptionHoverKeybind, originalGameRuleDescriptionHoverKeybind)) {
                     GameruleDefaults.saveLocalGameRuleDescriptionHoverKeybind(gameRuleDescriptionHoverKeybind);
+                    originalGameRuleDescriptionHoverKeybind = gameRuleDescriptionHoverKeybind;
                 }
                 if (!hasUnsavedServerChanges()) {
                     markSavedBaseline();
