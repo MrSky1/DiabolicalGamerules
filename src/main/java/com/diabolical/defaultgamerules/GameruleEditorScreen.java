@@ -243,7 +243,8 @@ public final class GameruleEditorScreen extends Screen {
     private int listTop() { return gamerulesDividerY() + 16; }
     private int listBottom() { return height - 60; }
     private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - listTop()) / ROW_HEIGHT); }
-    private int expandedDescriptionHeight() { return Math.round(descriptionFullHeight() * descriptionReveal); }
+    private int expandedDescriptionHeight() { return Math.round((descriptionPanelFullHeight() + 4) * descriptionReveal); }
+    private int expandedDescriptionPanelHeight() { return Math.round(descriptionPanelFullHeight() * descriptionReveal); }
     private int activeDescriptionIndex() { return activeDescriptionRule == null ? -1 : displayRows().indexOf(activeDescriptionRule); }
     private int rowY(int rowIndex) {
         int y = listTop() + (rowIndex - scrollOffset) * ROW_HEIGHT;
@@ -256,7 +257,7 @@ public final class GameruleEditorScreen extends Screen {
         if (key == null || !Language.getInstance().has(key)) return List.of();
         return font.split(Component.translatable(key), Math.max(40, listWidth() - 40));
     }
-    private int descriptionFullHeight() {
+    private int descriptionPanelFullHeight() {
         List<net.minecraft.util.FormattedCharSequence> lines = activeDescriptionRule == null
                 ? List.of() : descriptionLines(activeDescriptionRule);
         return lines.isEmpty() ? 0 : lines.size() * font.lineHeight + 10;
@@ -895,9 +896,9 @@ public final class GameruleEditorScreen extends Screen {
         if (descriptionKeyHeld && activeDescriptionRule != null) {
             int activeIndex = rows.indexOf(activeDescriptionRule);
             if (activeIndex >= rowStart && activeIndex < rows.size()) {
-                int descriptionTop = rowY(activeIndex) + ROW_HEIGHT - 2;
+                int descriptionTop = rowY(activeIndex) + ROW_HEIGHT + 2;
                 if (mouseX >= listLeft() && mouseX <= listRight()
-                        && mouseY >= descriptionTop && mouseY <= descriptionTop + expandedDescriptionHeight()) {
+                        && mouseY >= descriptionTop && mouseY <= descriptionTop + expandedDescriptionPanelHeight()) {
                     requestedDescriptionRule = activeDescriptionRule;
                 }
             }
@@ -934,11 +935,12 @@ public final class GameruleEditorScreen extends Screen {
                     List<net.minecraft.util.FormattedCharSequence> lines = descriptionLines(row);
                     int panelX = listLeft() + 8;
                     int panelWidth = listWidth() - 16;
-                    int panelY = y + ROW_HEIGHT - 2;
-                    int panelHeight = expandedDescriptionHeight();
-                    graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0x99000000);
-                    graphics.fill(panelX, panelY, panelX + panelWidth, panelY + 1, 0xCCFFFFFF);
-                    graphics.fill(panelX, panelY + panelHeight - 1, panelX + panelWidth, panelY + panelHeight, 0xCCFFFFFF);
+                    int panelY = y + ROW_HEIGHT + 2;
+                    int panelHeight = expandedDescriptionPanelHeight();
+                    int dividerColor = GameruleDefaults.editorModHeadersColor();
+                    graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0x80000000);
+                    graphics.fill(panelX, panelY, panelX + panelWidth, panelY + 1, dividerColor);
+                    graphics.fill(panelX, panelY + panelHeight - 1, panelX + panelWidth, panelY + panelHeight, dividerColor);
                     if (panelHeight >= font.lineHeight + 4) {
                         graphics.enableScissor(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + panelHeight - 1);
                         for (int line = 0; line < lines.size(); line++) {
