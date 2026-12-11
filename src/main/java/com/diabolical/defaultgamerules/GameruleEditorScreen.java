@@ -494,6 +494,7 @@ public final class GameruleEditorScreen extends Screen {
                 b -> resetGamerules()).bounds(center + 2, bottom, 90, 20).build());
         doneButton = addRenderableWidget(Button.builder(Component.literal("Done"), b -> doneAndSave())
                 .bounds(center + 96, bottom, 90, 20).build());
+        updateGameruleWidgetPositions();
     }
 
     private void jumpToMod(String mod) {
