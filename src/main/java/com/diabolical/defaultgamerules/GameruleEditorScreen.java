@@ -239,7 +239,7 @@ public final class GameruleEditorScreen extends Screen {
     private int rowY(int rowIndex) {
         int y = listTop() + (rowIndex - scrollOffset) * ROW_HEIGHT;
         int activeIndex = activeDescriptionIndex();
-        if (activeIndex >= 0 && rowIndex > activeIndex) y += expandedDescriptionHeight();
+        if (activeIndex >= scrollOffset && rowIndex > activeIndex) y += expandedDescriptionHeight();
         return y;
     }
     private List<net.minecraft.util.FormattedCharSequence> descriptionLines(String ruleId) {
