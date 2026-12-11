@@ -5,11 +5,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.HashMap;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.Language;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -23,6 +27,12 @@ public final class GameruleEditorScreen extends Screen {
     private boolean originalSyncOldWorlds, originalRainbowOnHover, originalAnimatedText, originalAutoSave, originalAutoSyncChangedGamerules, originalButtonsVisible, originalGameRuleDescriptionOnHover;
     private int originalAutoSaveInterval, originalHeadersColor, originalModHeadersColor;
     private final List<String> mods = new ArrayList<>();
+    private final Map<String, String> ruleDescriptionKeys = new HashMap<>();
+    private final Map<String, List<AbstractWidget>> gameruleWidgets = new HashMap<>();
+    private final Map<String, Integer> gameruleWidgetRows = new HashMap<>();
+    private String activeDescriptionRule;
+    private String requestedDescriptionRule;
+    private float descriptionReveal;
     private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSyncChangedGamerules, buttonsVisible, gameRuleDescriptionOnHover;
     private int autoSaveInterval;
     private int headersColor, modHeadersColor;
@@ -76,6 +86,14 @@ public final class GameruleEditorScreen extends Screen {
         headersColor = GameruleDefaults.editorHeadersColor() & 0xFFFFFF;
         modHeadersColor = GameruleDefaults.editorModHeadersColor() & 0xFFFFFF;
         if (serverSnapshot != null) loadSnapshot(serverSnapshot);
+        GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+            @Override public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
+                ruleDescriptionKeys.put(GameruleDefaults.editorRuleId(key.getId()), key.getDescriptionId() + ".description");
+            }
+            @Override public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
+                ruleDescriptionKeys.put(GameruleDefaults.editorRuleId(key.getId()), key.getDescriptionId() + ".description");
+            }
+        });
         originalGamerules.putAll(gamerules);
         originalSyncOldWorlds = syncOldWorlds;
         originalRainbowOnHover = rainbowOnHover;
@@ -133,6 +151,7 @@ public final class GameruleEditorScreen extends Screen {
         out.append("autoSyncChangedGamerules=").append(autoSyncChangedGamerules).append("\n");
         out.append("autoSaveEditorInterval=").append(autoSaveInterval).append("\n");
         out.append("gameruleEditorButtonsVisible=").append(buttonsVisible).append("\n");
+        out.append("gameRuleDescriptionOnHover=").append(gameRuleDescriptionOnHover).append("\n");
         out.append("editorHeadersColor=").append(String.format("%06X", headersColor)).append("\n");
         out.append("editorModHeadersColor=").append(String.format("%06X", modHeadersColor)).append("\n");
         gamerules.forEach((id, value) -> out.append("rule:").append(id).append("=").append(value).append("\n"));
@@ -215,7 +234,28 @@ public final class GameruleEditorScreen extends Screen {
     private int listTop() { return gamerulesDividerY() + 16; }
     private int listBottom() { return height - 60; }
     private int visibleRows() { return Math.max(ROWS_VISIBLE_MIN, (listBottom() - listTop()) / ROW_HEIGHT); }
-    private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
+    private int expandedDescriptionHeight() { return Math.round(descriptionFullHeight() * descriptionReveal); }
+    private int activeDescriptionIndex() { return activeDescriptionRule == null ? -1 : displayRows().indexOf(activeDescriptionRule); }
+    private int rowY(int rowIndex) {
+        int y = listTop() + (rowIndex - scrollOffset) * ROW_HEIGHT;
+        int activeIndex = activeDescriptionIndex();
+        if (activeIndex >= 0 && rowIndex > activeIndex) y += expandedDescriptionHeight();
+        return y;
+    }
+    private List<net.minecraft.util.FormattedCharSequence> descriptionLines(String ruleId) {
+        String key = ruleDescriptionKeys.get(ruleId);
+        if (key == null || !Language.getInstance().has(key)) return List.of();
+        return font.split(Component.translatable(key), Math.max(40, listWidth() - 40));
+    }
+    private int descriptionFullHeight() {
+        List<net.minecraft.util.FormattedCharSequence> lines = activeDescriptionRule == null
+                ? List.of() : descriptionLines(activeDescriptionRule);
+        return lines.isEmpty() ? 0 : lines.size() * font.lineHeight + 10;
+    }
+    private int maxScroll() {
+        int extraRows = (int)Math.ceil(expandedDescriptionHeight() / (double)ROW_HEIGHT);
+        return Math.max(0, displayRows().size() + extraRows - visibleRows());
+    }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
     private int modScrollbarThumbHeight() {
         int track = Math.max(1, listBottom() - listTop());
@@ -244,7 +284,7 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollbarTrackBottom(boolean config) { return config ? configViewportBottom() : listBottom(); }
     private int scrollbarMaxScroll(boolean config) { return config ? configScrollMax() : maxScroll(); }
     private int scrollbarContentSize(boolean config) {
-        return config ? 298 - configViewportTop() : displayRows().size();
+        return config ? 298 - configViewportTop() : displayRows().size() + (int)Math.ceil(expandedDescriptionHeight() / (double)ROW_HEIGHT);
     }
     private int scrollbarVisibleSize(boolean config) {
         return config ? configViewportBottom() - configViewportTop() : visibleRows();
@@ -396,35 +436,41 @@ public final class GameruleEditorScreen extends Screen {
         });
         if (configWidgetVisible(276)) addRenderableWidget(modHeadersColorInput);
 
+        gameruleWidgets.clear();
+        gameruleWidgetRows.clear();
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
-        int count = Math.min(visibleRows(), rows.size() - rowStart);
+        int count = Math.min(visibleRows() + 4, rows.size() - rowStart);
         int rowControlX = controlX();
         int rowControlWidth = controlWidth();
         for (int i = 0; i < count; i++) {
-            String row = rows.get(rowStart + i);
+            int rowIndex = rowStart + i;
+            String row = rows.get(rowIndex);
             if (row.startsWith("#")) continue;
             String id = row, value = gamerules.get(id);
-            int y = listTop() + i * ROW_HEIGHT + 3;
+            int y = rowY(rowIndex) + 3;
+            List<AbstractWidget> widgets = new ArrayList<>();
             if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
-                addRenderableWidget(new EditorToggleButton(rowControlX, y, Math.min(68, rowControlWidth), 20,
+                widgets.add(addRenderableWidget(new EditorToggleButton(rowControlX, y, Math.min(68, rowControlWidth), 20,
                         b -> { gamerules.put(id, Boolean.toString(!Boolean.parseBoolean(gamerules.get(id)))); changed(); rebuildWidgets(); },
-                        () -> Boolean.parseBoolean(gamerules.get(id))));
+                        () -> Boolean.parseBoolean(gamerules.get(id)))));
             } else {
                 EditBox input = new EditBox(font, rowControlX, y, rowControlWidth, 20, Component.literal(id));
                 input.setValue(value);
                 input.setFilter(v -> v.isEmpty() || v.matches("-?\\d{0,10}"));
                 input.setResponder(v -> { if (v.matches("-?\\d+")) { gamerules.put(id, v); changed(); } });
-                addRenderableWidget(input);
+                widgets.add(addRenderableWidget(input));
             }
-            addRenderableWidget(new GameruleRemoveButton(listRight() - 24, y, 20, 20, b -> {
+            widgets.add(addRenderableWidget(new GameruleRemoveButton(listRight() - 24, y, 20, 20, b -> {
                 gamerules.remove(id);
                 rebuildMods();
                 scrollOffset = clamp(scrollOffset, 0, maxScroll());
                 modScrollOffset = clamp(modScrollOffset, 0, maxModScroll());
                 showActivityStatus("Gamerule removed");
                 rebuildWidgets();
-            }));
+            })));
+            gameruleWidgets.put(id, widgets);
+            gameruleWidgetRows.put(id, rowIndex);
         }
 
         int modCount = showModSidebar() ? Math.min(visibleRows(), mods.size() - Math.min(modScrollOffset, maxModScroll())) : 0;
@@ -556,6 +602,19 @@ public final class GameruleEditorScreen extends Screen {
                 || headersColor != originalHeadersColor
                 || modHeadersColor != originalModHeadersColor;
     }
+    private void updateGameruleWidgetPositions() {
+        for (Map.Entry<String, List<AbstractWidget>> entry : gameruleWidgets.entrySet()) {
+            Integer index = gameruleWidgetRows.get(entry.getKey());
+            if (index == null) continue;
+            int y = rowY(index) + 3;
+            boolean visible = y >= listTop() && y + 20 <= listBottom();
+            for (AbstractWidget widget : entry.getValue()) {
+                widget.setY(y);
+                widget.visible = visible;
+            }
+        }
+    }
+
     private void showPriorityStatus(String message, int priority, int durationTicks) {
         if (priority < statusPriority) return;
         setStatus(message);
@@ -670,6 +729,16 @@ public final class GameruleEditorScreen extends Screen {
     }
 
     @Override public void tick() {
+        if (activeDescriptionRule == null && requestedDescriptionRule != null) {
+            activeDescriptionRule = requestedDescriptionRule;
+            descriptionReveal = 0.0F;
+        } else if (!java.util.Objects.equals(activeDescriptionRule, requestedDescriptionRule)) {
+            descriptionReveal = Math.max(0.0F, descriptionReveal - 0.22F);
+            if (descriptionReveal <= 0.0F) activeDescriptionRule = requestedDescriptionRule;
+        } else if (activeDescriptionRule != null) {
+            descriptionReveal = Math.min(1.0F, descriptionReveal + 0.22F);
+        }
+        updateGameruleWidgetPositions();
         if (activityStatusTicks > 0 && --activityStatusTicks == 0
                 && statusPriority == STATUS_PRIORITY_ACTIVITY) {
             setStatus("Unsaved changes");
@@ -738,12 +807,36 @@ public final class GameruleEditorScreen extends Screen {
         if (showModSidebar()) graphics.drawString(font, "Scroll to Mod", sidebarX(), listTop() - 15, GameruleDefaults.editorHeadersColor());
 
         List<String> rows = displayRows();
-        graphics.enableScissor(listLeft(), listTop() - 2, listRight(), listBottom());
+        requestedDescriptionRule = null;
         int rowStart = Math.min(scrollOffset, maxScroll());
-        int renderCount = Math.min(visibleRows(), rows.size() - rowStart);
-        for (int i = 0; i < renderCount; i++) {
-            String row = rows.get(rowStart + i);
-            int y = listTop() + i * ROW_HEIGHT;
+        if (gameRuleDescriptionOnHover && activeDescriptionRule != null) {
+            int activeIndex = rows.indexOf(activeDescriptionRule);
+            if (activeIndex >= rowStart && activeIndex < rows.size()) {
+                int descriptionTop = rowY(activeIndex) + ROW_HEIGHT - 2;
+                if (mouseX >= listLeft() && mouseX <= listRight()
+                        && mouseY >= descriptionTop && mouseY <= descriptionTop + expandedDescriptionHeight()) {
+                    requestedDescriptionRule = activeDescriptionRule;
+                }
+            }
+        }
+        if (gameRuleDescriptionOnHover && mouseX >= listLeft() && mouseX <= listRight()
+                && mouseY >= listTop() && mouseY < listBottom()) {
+            for (int index = rowStart; index < rows.size(); index++) {
+                int y = rowY(index);
+                if (y >= listBottom()) break;
+                String row = rows.get(index);
+                if (!row.startsWith("#") && mouseY >= y && mouseY < y + ROW_HEIGHT
+                        && !descriptionLines(row).isEmpty()) {
+                    requestedDescriptionRule = row;
+                    break;
+                }
+            }
+        }
+        graphics.enableScissor(listLeft(), listTop() - 2, listRight(), listBottom());
+        for (int index = rowStart; index < rows.size(); index++) {
+            int y = rowY(index);
+            if (y >= listBottom()) break;
+            String row = rows.get(index);
             if (row.startsWith("#")) {
                 graphics.fill(listLeft(), y + 1, listRight(), y + ROW_HEIGHT - 2, 0x88000000);
                 String heading = fitText(row.substring(1), listWidth() - 16);
@@ -753,6 +846,22 @@ public final class GameruleEditorScreen extends Screen {
                 String path = row.substring(row.indexOf(':') + 1);
                 Component label = Component.literal(path).withStyle(style -> style.withItalic(!java.util.Objects.equals(gamerules.get(row), originalGamerules.get(row))));
                 MarqueeText.draw(graphics, font, label, labelX(), y + 8, labelWidth(), 0xFFDDDDDD, false);
+                if (row.equals(activeDescriptionRule) && expandedDescriptionHeight() > 0) {
+                    List<net.minecraft.util.FormattedCharSequence> lines = descriptionLines(row);
+                    int panelX = listLeft() + 8;
+                    int panelWidth = listWidth() - 16;
+                    int panelY = y + ROW_HEIGHT - 2;
+                    int panelHeight = expandedDescriptionHeight();
+                    graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0x99000000);
+                    graphics.fill(panelX, panelY, panelX + panelWidth, panelY + 1, 0xCCFFFFFF);
+                    graphics.fill(panelX, panelY + panelHeight - 1, panelX + panelWidth, panelY + panelHeight, 0xCCFFFFFF);
+                    graphics.enableScissor(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + panelHeight - 1);
+                    for (int line = 0; line < lines.size(); line++) {
+                        graphics.drawString(font, lines.get(line), panelX + 7, panelY + 4 + line * font.lineHeight, 0xFFFFFFFF, false);
+                    }
+                    graphics.disableScissor();
+                    graphics.enableScissor(listLeft(), listTop() - 2, listRight(), listBottom());
+                }
             }
         }
         graphics.disableScissor();
