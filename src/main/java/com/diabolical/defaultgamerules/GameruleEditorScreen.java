@@ -857,12 +857,13 @@ public final class GameruleEditorScreen extends Screen {
                     graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0x99000000);
                     graphics.fill(panelX, panelY, panelX + panelWidth, panelY + 1, 0xCCFFFFFF);
                     graphics.fill(panelX, panelY + panelHeight - 1, panelX + panelWidth, panelY + panelHeight, 0xCCFFFFFF);
-                    graphics.enableScissor(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + panelHeight - 1);
-                    for (int line = 0; line < lines.size(); line++) {
-                        graphics.drawString(font, lines.get(line), panelX + 7, panelY + 4 + line * font.lineHeight, 0xFFFFFFFF, false);
+                    if (panelHeight >= font.lineHeight + 4) {
+                        graphics.enableScissor(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + panelHeight - 1);
+                        for (int line = 0; line < lines.size(); line++) {
+                            graphics.drawString(font, lines.get(line), panelX + 7, panelY + 4 + line * font.lineHeight, 0xFFFFFFFF, false);
+                        }
+                        graphics.disableScissor();
                     }
-                    graphics.disableScissor();
-                    graphics.enableScissor(listLeft(), listTop() - 2, listRight(), listBottom());
                 }
             }
         }
