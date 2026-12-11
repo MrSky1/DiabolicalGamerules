@@ -893,16 +893,6 @@ public final class GameruleEditorScreen extends Screen {
         String descriptionHintRule = null;
         boolean descriptionKeyHeld = isDescriptionKeyDown();
         int rowStart = Math.min(scrollOffset, maxScroll());
-        if (descriptionKeyHeld && activeDescriptionRule != null) {
-            int activeIndex = rows.indexOf(activeDescriptionRule);
-            if (activeIndex >= rowStart && activeIndex < rows.size()) {
-                int descriptionTop = rowY(activeIndex) + ROW_HEIGHT + 2;
-                if (mouseX >= listLeft() && mouseX <= listRight()
-                        && mouseY >= descriptionTop && mouseY <= descriptionTop + expandedDescriptionPanelHeight()) {
-                    requestedDescriptionRule = activeDescriptionRule;
-                }
-            }
-        }
         if (gameRuleDescriptionOnHover && mouseX >= listLeft() && mouseX <= listRight()
                 && mouseY >= listTop() && mouseY < listBottom()) {
             for (int index = rowStart; index < rows.size(); index++) {
