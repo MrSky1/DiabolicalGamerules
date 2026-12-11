@@ -12,7 +12,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.Language;
+import net.minecraft.locale.Language;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
@@ -252,10 +252,12 @@ public final class GameruleEditorScreen extends Screen {
                 ? List.of() : descriptionLines(activeDescriptionRule);
         return lines.isEmpty() ? 0 : lines.size() * font.lineHeight + 10;
     }
-    private int maxScroll() {
-        int extraRows = (int)Math.ceil(expandedDescriptionHeight() / (double)ROW_HEIGHT);
-        return Math.max(0, displayRows().size() + extraRows - visibleRows());
+    private int maxDescriptionRows() {
+        int maximum = 0;
+        for (String id : gamerules.keySet()) maximum = Math.max(maximum, descriptionLines(id).size());
+        return Math.min(16, maximum);
     }
+    private int maxScroll() { return Math.max(0, displayRows().size() - visibleRows()); }
     private int maxModScroll() { return Math.max(0, mods.size() - visibleRows()); }
     private int modScrollbarThumbHeight() {
         int track = Math.max(1, listBottom() - listTop());
@@ -284,7 +286,7 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollbarTrackBottom(boolean config) { return config ? configViewportBottom() : listBottom(); }
     private int scrollbarMaxScroll(boolean config) { return config ? configScrollMax() : maxScroll(); }
     private int scrollbarContentSize(boolean config) {
-        return config ? 298 - configViewportTop() : displayRows().size() + (int)Math.ceil(expandedDescriptionHeight() / (double)ROW_HEIGHT);
+        return config ? 298 - configViewportTop() : displayRows().size();
     }
     private int scrollbarVisibleSize(boolean config) {
         return config ? configViewportBottom() - configViewportTop() : visibleRows();
@@ -440,7 +442,7 @@ public final class GameruleEditorScreen extends Screen {
         gameruleWidgetRows.clear();
         List<String> rows = displayRows();
         int rowStart = Math.min(scrollOffset, maxScroll());
-        int count = Math.min(visibleRows() + 4, rows.size() - rowStart);
+        int count = Math.min(visibleRows() + maxDescriptionRows() + 2, rows.size() - rowStart);
         int rowControlX = controlX();
         int rowControlWidth = controlWidth();
         for (int i = 0; i < count; i++) {
