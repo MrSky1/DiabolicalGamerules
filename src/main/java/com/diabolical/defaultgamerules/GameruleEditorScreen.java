@@ -385,7 +385,7 @@ public final class GameruleEditorScreen extends Screen {
         if (configWidgetVisible(130)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(130), 75, 20,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
                 "If enabled, the editor will autosave your changes at every interval."));
-        if (configWidgetVisible(202)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(226), 75, 20,
+        if (configWidgetVisible(226)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(226), 75, 20,
                 b -> { autoSyncChangedGamerules = !autoSyncChangedGamerules; changed(); }, () -> autoSyncChangedGamerules,
                 "If enabled, the mod will automatically sync default gamerule changes saved in the editor."));
         if (configWidgetVisible(154)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(154), 75, 20,
