@@ -513,7 +513,7 @@ public final class GameruleDefaults {
         output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n\n");
         output.append("# Show the editor buttons in the main and pause menus.\n");
         output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\n\n");
-        output.append("# Show a gamerule description beneath its entry while hovering in the editor.\n");
+        output.append("# If enabled, when you hover over gamerule in the list, you'll see it's description if available.\n");
         output.append("gameRuleDescriptionOnHover = ").append(gameRuleDescriptionOnHover).append("\n\n");
         output.append("# Hexadecimal color for editor headers.\n");
         output.append("editorHeadersColor = \"").append(String.format("%06X", editorHeadersColor)).append("\"\n\n");
