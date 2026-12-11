@@ -39,6 +39,7 @@ public final class GameruleDefaults {
     private static boolean autoSyncChangedGamerules = false;
     private static int autoSaveEditorInterval = 30;
     private static boolean gameruleEditorButtonsVisible = true;
+    private static boolean gameRuleDescriptionOnHover = false;
     private static int editorHeadersColor = 0x6DD5BB;
     private static int editorModHeadersColor = 0xFFD700;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
@@ -69,6 +70,7 @@ public final class GameruleDefaults {
     public static boolean autoSyncChangedGamerules() { return autoSyncChangedGamerules; }
     public static int autoSaveEditorInterval() { return autoSaveEditorInterval; }
     public static boolean gameruleEditorButtonsVisible() { return gameruleEditorButtonsVisible; }
+    public static boolean gameRuleDescriptionOnHover() { return gameRuleDescriptionOnHover; }
     public static int editorHeadersColor() { return 0xFF000000 | editorHeadersColor; }
     public static void updateRuntimeEditorHeadersColor(int color) { editorHeadersColor = Math.max(0, Math.min(0xFFFFFF, color)); }
     public static int editorModHeadersColor() { return 0xFF000000 | editorModHeadersColor; }
@@ -97,6 +99,7 @@ public final class GameruleDefaults {
         snapshot.append("autoSyncChangedGamerules=").append(autoSyncChangedGamerules).append("\n");
         snapshot.append("autoSaveEditorInterval=").append(autoSaveEditorInterval).append("\n");
         snapshot.append("gameruleEditorButtonsVisible=").append(gameruleEditorButtonsVisible).append("\n");
+        snapshot.append("gameRuleDescriptionOnHover=").append(gameRuleDescriptionOnHover).append("\n");
         snapshot.append("editorHeadersColor=").append(String.format("%06X", editorHeadersColor)).append("\n");
         snapshot.append("editorModHeadersColor=").append(String.format("%06X", editorModHeadersColor)).append("\n");
         rules.forEach((id, value) -> snapshot.append("rule:").append(id).append("=").append(value).append("\n"));
@@ -108,7 +111,7 @@ public final class GameruleDefaults {
                 ? new TreeMap<>(LAST_EDITOR_OVERRIDES) : new TreeMap<>(getEditorGamerules());
         if (server != null && !worldCacheActive) beginWorldSession(server);
         Map<String, String> values = new TreeMap<>();
-        boolean sync = false, rainbow = false, animated = false, auto = true, autoSync = false, buttonsVisible = true;
+        boolean sync = false, rainbow = false, animated = false, auto = true, autoSync = false, buttonsVisible = true, descriptionsOnHover = false;
         int interval = 30, headersColor = 0x6DD5BB, modHeadersColor = 0xFFD700;
         for (String line : snapshot.split("\n")) {
             int split = line.indexOf('=');
@@ -122,6 +125,7 @@ public final class GameruleDefaults {
                 case "autoSaveEditorChanges" -> auto = Boolean.parseBoolean(value);
                 case "autoSyncChangedGamerules" -> autoSync = Boolean.parseBoolean(value);
                 case "gameruleEditorButtonsVisible" -> buttonsVisible = Boolean.parseBoolean(value);
+                case "gameRuleDescriptionOnHover" -> descriptionsOnHover = Boolean.parseBoolean(value);
                 case "editorHeadersColor" -> headersColor = parseHeaderColor(value);
                 case "editorModHeadersColor" -> modHeadersColor = parseModHeaderColor(value);
                 case "autoSaveEditorInterval" -> {
@@ -155,7 +159,7 @@ public final class GameruleDefaults {
                     && (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") || value.matches("-?\\d+"));
             return !validId || (!validBoolean && !validInteger && !validUnknown);
         });
-        saveEditorConfig(values, sync, rainbow, animated, auto, autoSync, interval, buttonsVisible, headersColor, modHeadersColor);
+        saveEditorConfig(values, sync, rainbow, animated, auto, autoSync, interval, buttonsVisible, descriptionsOnHover, headersColor, modHeadersColor);
         if (server != null && worldCacheActive) {
             if (autoSyncChangedGamerules) applyChangedEditorRules(server, previousOverrides, values);
             LAST_EDITOR_OVERRIDES.clear();
@@ -222,7 +226,7 @@ public final class GameruleDefaults {
 
     public static synchronized void saveEditorConfig(Map<String, String> gamerules,
             boolean syncOldWorlds, boolean rainbowOutline, boolean animatedText,
-            boolean autoSave, boolean autoSync, int autoSaveInterval, boolean buttonsVisible, int headersColor, int modHeadersColor) throws IOException {
+            boolean autoSave, boolean autoSync, int autoSaveInterval, boolean buttonsVisible, boolean descriptionsOnHover, int headersColor, int modHeadersColor) throws IOException {
         syncDefaultsInOldWorld = syncOldWorlds;
         rainbowOnHover = rainbowOutline;
         editorButtonTextAnimated = animatedText;
@@ -230,6 +234,7 @@ public final class GameruleDefaults {
         autoSyncChangedGamerules = autoSync;
         autoSaveEditorInterval = Math.max(1, Math.min(300, autoSaveInterval));
         gameruleEditorButtonsVisible = buttonsVisible;
+        gameRuleDescriptionOnHover = descriptionsOnHover;
         editorHeadersColor = Math.max(0, Math.min(0xFFFFFF, headersColor));
         editorModHeadersColor = Math.max(0, Math.min(0xFFFFFF, modHeadersColor));
         saveConfig();
@@ -286,6 +291,7 @@ public final class GameruleDefaults {
         autoSyncChangedGamerules = false;
         autoSaveEditorInterval = 30;
         gameruleEditorButtonsVisible = true;
+        gameRuleDescriptionOnHover = false;
         editorHeadersColor = 0x6DD5BB;
         editorModHeadersColor = 0xFFD700;
     }
@@ -298,6 +304,7 @@ public final class GameruleDefaults {
             case "autoSaveEditorChanges" -> autoSaveEditorChanges = Boolean.parseBoolean(value);
             case "autoSyncChangedGamerules" -> autoSyncChangedGamerules = Boolean.parseBoolean(value);
             case "gameruleEditorButtonsVisible" -> gameruleEditorButtonsVisible = Boolean.parseBoolean(value);
+            case "gameRuleDescriptionOnHover" -> gameRuleDescriptionOnHover = Boolean.parseBoolean(value);
             case "editorHeadersColor" -> editorHeadersColor = parseHeaderColor(value);
             case "editorModHeadersColor" -> editorModHeadersColor = parseModHeaderColor(value);
             case "autoSaveEditorInterval" -> {
@@ -506,6 +513,8 @@ public final class GameruleDefaults {
         output.append("autoSaveEditorInterval = ").append(autoSaveEditorInterval).append("\n\n");
         output.append("# Show the editor buttons in the main and pause menus.\n");
         output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\n\n");
+        output.append("# Show a gamerule description beneath its entry while hovering in the editor.\n");
+        output.append("gameRuleDescriptionOnHover = ").append(gameRuleDescriptionOnHover).append("\n\n");
         output.append("# Hexadecimal color for editor headers.\n");
         output.append("editorHeadersColor = \"").append(String.format("%06X", editorHeadersColor)).append("\"\n\n");
         output.append("# Hexadecimal color for mod headers.\n");
