@@ -40,6 +40,7 @@ public final class GameruleDefaults {
     private static int autoSaveEditorInterval = 30;
     private static boolean gameruleEditorButtonsVisible = true;
     private static boolean gameRuleDescriptionOnHover = false;
+    private static String gameRuleDescriptionHoverKeybind = "key.keyboard.left.shift";
     private static int editorHeadersColor = 0x6DD5BB;
     private static int editorModHeadersColor = 0xFFD700;
     private static final Map<String, String> RULE_OWNERS = new ConcurrentHashMap<>();
@@ -71,6 +72,30 @@ public final class GameruleDefaults {
     public static int autoSaveEditorInterval() { return autoSaveEditorInterval; }
     public static boolean gameruleEditorButtonsVisible() { return gameruleEditorButtonsVisible; }
     public static boolean gameRuleDescriptionOnHover() { return gameRuleDescriptionOnHover; }
+    public static String gameRuleDescriptionHoverKeybind() { return gameRuleDescriptionHoverKeybind; }
+    public static void updateRuntimeGameRuleDescriptionHoverKeybind(String keybind) {
+        gameRuleDescriptionHoverKeybind = keybind == null || keybind.isBlank() ? "key.keyboard.left.shift" : keybind;
+    }
+    public static synchronized void saveLocalGameRuleDescriptionHoverKeybind(String keybind) throws IOException {
+        updateRuntimeGameRuleDescriptionHoverKeybind(keybind);
+        Files.createDirectories(CONFIG_DIR);
+        java.util.List<String> lines = Files.exists(CONFIG) ? new java.util.ArrayList<>(Files.readAllLines(CONFIG)) : new java.util.ArrayList<>();
+        String setting = "gameRuleDescriptionHoverKeybind = \"" + gameRuleDescriptionHoverKeybind + "\"";
+        boolean replaced = false;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).trim().startsWith("gameRuleDescriptionHoverKeybind")) {
+                lines.set(i, setting);
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) {
+            if (!lines.isEmpty() && !lines.getLast().isBlank()) lines.add("");
+            lines.add("# Key to hold while hovering over a gamerule to show its description.");
+            lines.add(setting);
+        }
+        writeAtomically(CONFIG, String.join(System.lineSeparator(), lines) + System.lineSeparator());
+    }
     public static int editorHeadersColor() { return 0xFF000000 | editorHeadersColor; }
     public static void updateRuntimeEditorHeadersColor(int color) { editorHeadersColor = Math.max(0, Math.min(0xFFFFFF, color)); }
     public static int editorModHeadersColor() { return 0xFF000000 | editorModHeadersColor; }
@@ -292,6 +317,7 @@ public final class GameruleDefaults {
         autoSaveEditorInterval = 30;
         gameruleEditorButtonsVisible = true;
         gameRuleDescriptionOnHover = false;
+        gameRuleDescriptionHoverKeybind = "key.keyboard.left.shift";
         editorHeadersColor = 0x6DD5BB;
         editorModHeadersColor = 0xFFD700;
     }
@@ -305,6 +331,7 @@ public final class GameruleDefaults {
             case "autoSyncChangedGamerules" -> autoSyncChangedGamerules = Boolean.parseBoolean(value);
             case "gameruleEditorButtonsVisible" -> gameruleEditorButtonsVisible = Boolean.parseBoolean(value);
             case "gameRuleDescriptionOnHover" -> gameRuleDescriptionOnHover = Boolean.parseBoolean(value);
+            case "gameRuleDescriptionHoverKeybind" -> gameRuleDescriptionHoverKeybind = value.isBlank() ? "key.keyboard.left.shift" : value;
             case "editorHeadersColor" -> editorHeadersColor = parseHeaderColor(value);
             case "editorModHeadersColor" -> editorModHeadersColor = parseModHeaderColor(value);
             case "autoSaveEditorInterval" -> {
@@ -515,6 +542,8 @@ public final class GameruleDefaults {
         output.append("gameruleEditorButtonsVisible = ").append(gameruleEditorButtonsVisible).append("\n\n");
         output.append("# If enabled, when you hover over gamerule in the list, you'll see it's description if available.\n");
         output.append("gameRuleDescriptionOnHover = ").append(gameRuleDescriptionOnHover).append("\n\n");
+        output.append("# Key to hold while hovering over a gamerule to show its description.\n");
+        output.append("gameRuleDescriptionHoverKeybind = \"").append(gameRuleDescriptionHoverKeybind).append("\"\n\n");
         output.append("# Hexadecimal color for editor headers.\n");
         output.append("editorHeadersColor = \"").append(String.format("%06X", editorHeadersColor)).append("\"\n\n");
         output.append("# Hexadecimal color for mod headers.\n");
