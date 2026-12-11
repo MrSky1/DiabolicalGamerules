@@ -11,6 +11,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.locale.Language;
 import net.minecraft.world.level.GameRules;
@@ -25,6 +28,7 @@ public final class GameruleEditorScreen extends Screen {
     private final Map<String, String> gamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
     private final Map<String, String> originalGamerules = new TreeMap<>(GameruleEditorScreen::compareRuleIds);
     private boolean originalSyncOldWorlds, originalRainbowOnHover, originalAnimatedText, originalAutoSave, originalAutoSyncChangedGamerules, originalButtonsVisible, originalGameRuleDescriptionOnHover;
+    private String originalGameRuleDescriptionHoverKeybind;
     private int originalAutoSaveInterval, originalHeadersColor, originalModHeadersColor;
     private final List<String> mods = new ArrayList<>();
     private final Map<String, String> ruleDescriptionKeys = new HashMap<>();
@@ -34,6 +38,9 @@ public final class GameruleEditorScreen extends Screen {
     private String requestedDescriptionRule;
     private float descriptionReveal;
     private boolean syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSyncChangedGamerules, buttonsVisible, gameRuleDescriptionOnHover;
+    private String gameRuleDescriptionHoverKeybind;
+    private boolean awaitingDescriptionKeybind;
+    private Button descriptionKeybindButton;
     private int autoSaveInterval;
     private int headersColor, modHeadersColor;
     private String status = "";
@@ -83,6 +90,7 @@ public final class GameruleEditorScreen extends Screen {
         autoSaveInterval = GameruleDefaults.autoSaveEditorInterval();
         buttonsVisible = GameruleDefaults.gameruleEditorButtonsVisible();
         gameRuleDescriptionOnHover = GameruleDefaults.gameRuleDescriptionOnHover();
+        gameRuleDescriptionHoverKeybind = GameruleDefaults.gameRuleDescriptionHoverKeybind();
         headersColor = GameruleDefaults.editorHeadersColor() & 0xFFFFFF;
         modHeadersColor = GameruleDefaults.editorModHeadersColor() & 0xFFFFFF;
         if (serverSnapshot != null) loadSnapshot(serverSnapshot);
@@ -103,6 +111,7 @@ public final class GameruleEditorScreen extends Screen {
         originalAutoSaveInterval = autoSaveInterval;
         originalButtonsVisible = buttonsVisible;
         originalGameRuleDescriptionOnHover = gameRuleDescriptionOnHover;
+        originalGameRuleDescriptionHoverKeybind = gameRuleDescriptionHoverKeybind;
         originalHeadersColor = headersColor;
         originalModHeadersColor = modHeadersColor;
         rebuildMods();
@@ -222,7 +231,7 @@ public final class GameruleEditorScreen extends Screen {
     // the Config panel becomes independently scrollable and gives the list more room.
     private int configViewportTop() { return 52; }
     private int configViewportBottom() { return Math.min(258, Math.max(110, height - 190)); }
-    private int configScrollMax() { return Math.max(0, 298 - configViewportBottom()); }
+    private int configScrollMax() { return Math.max(0, 322 - configViewportBottom()); }
     private int configWidgetY(int normalY) { return normalY - configScrollOffset; }
     private int configLabelY(int normalY) { return normalY - configScrollOffset; }
     private boolean configWidgetVisible(int normalY) {
@@ -286,7 +295,7 @@ public final class GameruleEditorScreen extends Screen {
     private int scrollbarTrackBottom(boolean config) { return config ? configViewportBottom() : listBottom(); }
     private int scrollbarMaxScroll(boolean config) { return config ? configScrollMax() : maxScroll(); }
     private int scrollbarContentSize(boolean config) {
-        return config ? 298 - configViewportTop() : displayRows().size();
+        return config ? 322 - configViewportTop() : displayRows().size();
     }
     private int scrollbarVisibleSize(boolean config) {
         return config ? configViewportBottom() - configViewportTop() : visibleRows();
@@ -376,16 +385,23 @@ public final class GameruleEditorScreen extends Screen {
         if (configWidgetVisible(130)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(130), 75, 20,
                 b -> { autoSave = !autoSave; changed(); }, () -> autoSave,
                 "If enabled, the editor will autosave your changes at every interval."));
-        if (configWidgetVisible(202)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(202), 75, 20,
+        if (configWidgetVisible(202)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(226), 75, 20,
                 b -> { autoSyncChangedGamerules = !autoSyncChangedGamerules; changed(); }, () -> autoSyncChangedGamerules,
                 "If enabled, the mod will automatically sync default gamerule changes saved in the editor."));
         if (configWidgetVisible(154)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(154), 75, 20,
                 b -> { gameRuleDescriptionOnHover = !gameRuleDescriptionOnHover; changed(); }, () -> gameRuleDescriptionOnHover,
                 "If enabled, when you hover over gamerule in the list, you'll see it's description if available."));
-        if (configWidgetVisible(178)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(178), 75, 20,
+        if (configWidgetVisible(202)) addRenderableWidget(new EditorToggleButton(configControlX, configWidgetY(202), 75, 20,
                 b -> { buttonsVisible = !buttonsVisible; GameruleDefaults.updateRuntimeEditorButtonsVisible(buttonsVisible); changed(); }, () -> buttonsVisible,
                 "If enabled, a button to bring up the Config / Gamerules editor will appear on the main and pause menu."));
-        EditBox intervalInput = new EditBox(font, configControlX - 10, configWidgetY(228), 85, 20, Component.literal("Autosave interval"));
+        descriptionKeybindButton = Button.builder(Component.literal(descriptionKeybindLabel()), b -> {
+            awaitingDescriptionKeybind = true;
+            b.setMessage(Component.literal("Press a key..."));
+        }).bounds(configControlX - 10, configWidgetY(178), 85, 20).tooltip(Tooltip.create(Component.literal(
+                "Keybind to press and hold to see gamerule descriptions when hovering over a gamerule."))).build();
+        if (configWidgetVisible(178)) addRenderableWidget(descriptionKeybindButton);
+
+        EditBox intervalInput = new EditBox(font, configControlX - 10, configWidgetY(252), 85, 20, Component.literal("Autosave interval"));
         intervalInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Interval between autosaves, in seconds. Default is 30 seconds.")));
         intervalInput.setValue(Integer.toString(autoSaveInterval));
@@ -397,9 +413,9 @@ public final class GameruleEditorScreen extends Screen {
                 if (clamped != autoSaveInterval) { autoSaveInterval = clamped; changed(); }
             } catch (NumberFormatException ignored) { }
         });
-        if (configWidgetVisible(228)) addRenderableWidget(intervalInput);
+        if (configWidgetVisible(252)) addRenderableWidget(intervalInput);
 
-        EditBox headersColorInput = new EditBox(font, configControlX - 10, configWidgetY(252), 85, 20, Component.literal("Interface header color"));
+        EditBox headersColorInput = new EditBox(font, configControlX - 10, configWidgetY(276), 85, 20, Component.literal("Interface header color"));
         headersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("The hexidecimal color of the various headers in the editor interface.")));
         headersColorInput.setMaxLength(6);
@@ -416,9 +432,9 @@ public final class GameruleEditorScreen extends Screen {
                 changed();
             }
         });
-        if (configWidgetVisible(252)) addRenderableWidget(headersColorInput);
+        if (configWidgetVisible(276)) addRenderableWidget(headersColorInput);
 
-        EditBox modHeadersColorInput = new EditBox(font, configControlX - 10, configWidgetY(276), 85, 20, Component.literal("Mod header color"));
+        EditBox modHeadersColorInput = new EditBox(font, configControlX - 10, configWidgetY(300), 85, 20, Component.literal("Mod header color"));
         modHeadersColorInput.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("The hexidecimal color of the mod headers found in the gamerule lists.")));
         modHeadersColorInput.setMaxLength(6);
@@ -436,7 +452,7 @@ public final class GameruleEditorScreen extends Screen {
                 changed();
             }
         });
-        if (configWidgetVisible(276)) addRenderableWidget(modHeadersColorInput);
+        if (configWidgetVisible(300)) addRenderableWidget(modHeadersColorInput);
 
         gameruleWidgets.clear();
         gameruleWidgetRows.clear();
@@ -602,6 +618,7 @@ public final class GameruleEditorScreen extends Screen {
                 || autoSaveInterval != originalAutoSaveInterval
                 || buttonsVisible != originalButtonsVisible
                 || gameRuleDescriptionOnHover != originalGameRuleDescriptionOnHover
+                || !java.util.Objects.equals(gameRuleDescriptionHoverKeybind, originalGameRuleDescriptionHoverKeybind)
                 || headersColor != originalHeadersColor
                 || modHeadersColor != originalModHeadersColor;
     }
@@ -679,6 +696,7 @@ public final class GameruleEditorScreen extends Screen {
         originalAutoSaveInterval = autoSaveInterval;
         originalButtonsVisible = buttonsVisible;
         originalGameRuleDescriptionOnHover = gameRuleDescriptionOnHover;
+        originalGameRuleDescriptionHoverKeybind = gameRuleDescriptionHoverKeybind;
         originalHeadersColor = headersColor;
         originalModHeadersColor = modHeadersColor;
     }
@@ -703,6 +721,20 @@ public final class GameruleEditorScreen extends Screen {
         save(false);
     }
 
+    private boolean hasUnsavedServerChanges() {
+        return !gamerules.equals(originalGamerules)
+                || syncOldWorlds != originalSyncOldWorlds
+                || rainbowOnHover != originalRainbowOnHover
+                || animatedText != originalAnimatedText
+                || autoSave != originalAutoSave
+                || autoSyncChangedGamerules != originalAutoSyncChangedGamerules
+                || autoSaveInterval != originalAutoSaveInterval
+                || buttonsVisible != originalButtonsVisible
+                || gameRuleDescriptionOnHover != originalGameRuleDescriptionOnHover
+                || headersColor != originalHeadersColor
+                || modHeadersColor != originalModHeadersColor;
+    }
+
     private void save(boolean autosave) {
         if (!hasUnsavedChanges()) {
             pendingAutosave = false;
@@ -714,10 +746,23 @@ public final class GameruleEditorScreen extends Screen {
         pendingAutosave = autosave;
         try {
             if (serverMode) {
+                if (!java.util.Objects.equals(gameRuleDescriptionHoverKeybind, originalGameRuleDescriptionHoverKeybind)) {
+                    GameruleDefaults.saveLocalGameRuleDescriptionHoverKeybind(gameRuleDescriptionHoverKeybind);
+                }
+                if (!hasUnsavedServerChanges()) {
+                    markSavedBaseline();
+                    dirty = false;
+                    showPriorityStatus(autosave ? "Changes autosaved" : "Changes saved successfully",
+                            STATUS_PRIORITY_SAVED, STATUS_IDLE_TIMEOUT_TICKS);
+                    autosaveTicks = 0;
+                    pendingAutosave = false;
+                    return;
+                }
                 NetworkHandler.saveEditor(snapshot());
                 setStatus("Saving changes...");
                 statusPriority = 0;
             } else {
+                GameruleDefaults.updateRuntimeGameRuleDescriptionHoverKeybind(gameRuleDescriptionHoverKeybind);
                 GameruleDefaults.saveEditorConfig(gamerules, syncOldWorlds, rainbowOnHover, animatedText, autoSave, autoSyncChangedGamerules, autoSaveInterval, buttonsVisible, gameRuleDescriptionOnHover, headersColor, modHeadersColor);
                 markSavedBaseline();
                 setStatus(autosave ? "Changes autosaved" : "Changes saved successfully");
@@ -729,6 +774,37 @@ public final class GameruleEditorScreen extends Screen {
             statusPriority = STATUS_PRIORITY_ERROR;
             pendingAutosave = false;
         }
+    }
+
+    private String descriptionKeybindLabel() {
+        try { return InputConstants.getKey(gameRuleDescriptionHoverKeybind).getDisplayName().getString(); }
+        catch (RuntimeException ignored) { return "Left Shift"; }
+    }
+
+    private boolean isDescriptionKeyDown() {
+        if (!gameRuleDescriptionOnHover || awaitingDescriptionKeybind || minecraft == null) return false;
+        try {
+            int keyCode = InputConstants.getKey(gameRuleDescriptionHoverKeybind).getValue();
+            return keyCode >= 0 && GLFW.glfwGetKey(minecraft.getWindow().getWindow(), keyCode) == GLFW.GLFW_PRESS;
+        } catch (RuntimeException ignored) { return false; }
+    }
+
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (awaitingDescriptionKeybind) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                awaitingDescriptionKeybind = false;
+                if (descriptionKeybindButton != null) descriptionKeybindButton.setMessage(Component.literal(descriptionKeybindLabel()));
+                return true;
+            }
+            if (keyCode >= 0) {
+                gameRuleDescriptionHoverKeybind = InputConstants.Type.KEYSYM.getOrCreate(keyCode).getName();
+                awaitingDescriptionKeybind = false;
+                if (descriptionKeybindButton != null) descriptionKeybindButton.setMessage(Component.literal(descriptionKeybindLabel()));
+                changed();
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override public void tick() {
@@ -798,11 +874,12 @@ public final class GameruleEditorScreen extends Screen {
         drawConfigOption(graphics, mouseX, mouseY, "Editor button text animated while hovering", "editorButtonTextAnimated", animatedText != originalAnimatedText, configLabelY(112));
         drawConfigOption(graphics, mouseX, mouseY, "Editor will autosave changes", "autoSaveEditorChanges", autoSave != originalAutoSave, configLabelY(136));
         drawConfigOption(graphics, mouseX, mouseY, "Game rule description on hover", "gameRuleDescriptionOnHover", gameRuleDescriptionOnHover != originalGameRuleDescriptionOnHover, configLabelY(160));
-        drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, configLabelY(184));
-        drawConfigOption(graphics, mouseX, mouseY, "Autosync saved gamerule changes", "autoSyncChangedGamerules", autoSyncChangedGamerules != originalAutoSyncChangedGamerules, configLabelY(208));
-        drawConfigOption(graphics, mouseX, mouseY, "Autosave interval (seconds)", "autoSaveEditorInterval", autoSaveInterval != originalAutoSaveInterval, configLabelY(233));
-        drawConfigOption(graphics, mouseX, mouseY, "Interface header color", "editorHeadersColor", headersColor != originalHeadersColor, configLabelY(257));
-        drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, configLabelY(281));
+        drawConfigOption(graphics, mouseX, mouseY, "Description hover keybind", "gameRuleDescriptionHoverKeybind", !java.util.Objects.equals(gameRuleDescriptionHoverKeybind, originalGameRuleDescriptionHoverKeybind), configLabelY(184));
+        drawConfigOption(graphics, mouseX, mouseY, "Editor buttons visible", "gameruleEditorButtonsVisible", buttonsVisible != originalButtonsVisible, configLabelY(208));
+        drawConfigOption(graphics, mouseX, mouseY, "Autosync saved gamerule changes", "autoSyncChangedGamerules", autoSyncChangedGamerules != originalAutoSyncChangedGamerules, configLabelY(232));
+        drawConfigOption(graphics, mouseX, mouseY, "Autosave interval (seconds)", "autoSaveEditorInterval", autoSaveInterval != originalAutoSaveInterval, configLabelY(257));
+        drawConfigOption(graphics, mouseX, mouseY, "Interface header color", "editorHeadersColor", headersColor != originalHeadersColor, configLabelY(281));
+        drawConfigOption(graphics, mouseX, mouseY, "Mod header color", "editorModHeadersColor", modHeadersColor != originalModHeadersColor, configLabelY(305));
         graphics.disableScissor();
         renderScrollbar(graphics, true);
         graphics.drawCenteredString(font, "Gamerules", center, gamerulesHeaderY(), GameruleDefaults.editorHeadersColor());
@@ -811,8 +888,10 @@ public final class GameruleEditorScreen extends Screen {
 
         List<String> rows = displayRows();
         requestedDescriptionRule = null;
+        String descriptionHintRule = null;
+        boolean descriptionKeyHeld = isDescriptionKeyDown();
         int rowStart = Math.min(scrollOffset, maxScroll());
-        if (gameRuleDescriptionOnHover && activeDescriptionRule != null) {
+        if (descriptionKeyHeld && activeDescriptionRule != null) {
             int activeIndex = rows.indexOf(activeDescriptionRule);
             if (activeIndex >= rowStart && activeIndex < rows.size()) {
                 int descriptionTop = rowY(activeIndex) + ROW_HEIGHT - 2;
@@ -830,7 +909,8 @@ public final class GameruleEditorScreen extends Screen {
                 String row = rows.get(index);
                 if (!row.startsWith("#") && mouseY >= y && mouseY < y + ROW_HEIGHT
                         && !descriptionLines(row).isEmpty()) {
-                    requestedDescriptionRule = row;
+                    if (descriptionKeyHeld) requestedDescriptionRule = row;
+                    else descriptionHintRule = row;
                     break;
                 }
             }
@@ -869,6 +949,9 @@ public final class GameruleEditorScreen extends Screen {
             }
         }
         graphics.disableScissor();
+        if (descriptionHintRule != null) {
+            graphics.renderTooltip(font, Component.literal("Hold " + descriptionKeybindLabel() + " to view description"), mouseX, mouseY);
+        }
         renderScrollbar(graphics, false);
         if (showModSidebar()) renderModScrollbar(graphics);
 
